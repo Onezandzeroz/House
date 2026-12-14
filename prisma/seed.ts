@@ -13,6 +13,9 @@
  *   - Åtte posisjoner med eierens foretrukne default portfolio
  *     (BTC + USDC + FLR + XRP + XLM + RLUSD + USDT + SOL).
  *   - En TrustMember-rad med role=trustee.
+ *   - Tre TrustWallet-rader på trusten (trinn 2b) — struktur "split"
+ *     ("Treasury + actions"): treasury på Flare, treasury på XRPL og
+ *     actions på Flare, med offentlige eksempeladresser.
  *   - Default MandateVersion (version=1) — moderate risk, dry powder 30%
  *     floor, 1.0x leverage cap. Universet er demo-portfolioens assets.
  *   - Default EthicsListVersion (version=1) — empty hard excludes, all soft
@@ -40,7 +43,9 @@
  * men mangler passwordHash (gammel seed fra Task 12), oppdaterer seeden
  * passwordHash med et friskt bcrypt-hash av `house-demo`. Hvis trusten
  * allerede eksisterer for brukeren, skriver seeden "Demo trust already
- * exists" og avslutter uten å skrive mer.
+ * exists" og avslutter uten å skrive mer — med ett unntak: en demo-trust
+ * fra før wallet-strukturer fantes (uten struktur) får demo-wallets-ene,
+ * slik at Wallets-fanen har noe å vise.
  *
  * Kjøring:
  *   bun prisma/seed.ts
@@ -53,6 +58,11 @@ import {
   mandateSummary,
 } from "../src/server/domain/mandate";
 import { EthicsListSchema } from "../src/server/domain/ethics";
+import {
+  validateWalletSetup,
+  type WalletEntry,
+  type WalletStructureId,
+} from "../src/server/domain/wallet-structures";
 
 const db = new PrismaClient();
 
@@ -100,6 +110,38 @@ const DEMO_POSITIONS: DemoPosition[] = [
   { assetId: "USDT", quantity: "25000", venue: "cold storage", venueKind: "xrp-wallet" as const },
   { assetId: "SOL", quantity: "100", venue: "cold storage", venueKind: "xrp-wallet", entryPrice: "130" },
 ];
+
+/**
+ * Demo-trustens wallets (trinn 2b; docs/wallet-structures.md).
+ *
+ * Struktur "split" — "Treasury + actions" — med trusteeens tre wallets.
+ * Demo-trusten har ingen beneficiaries, så den har ingen
+ * godkjennings-wallets. Adressene er offentlige eksempler, finnes ikke på
+ * noen kede og eier ingenting. Onboardingens "Load demo data" bruker de
+ * samme (src/components/onboarding/types.ts).
+ */
+const DEMO_WALLET_STRUCTURE: WalletStructureId = "split";
+const DEMO_WALLETS: WalletEntry[] = [
+  { role: "treasury", chain: "flare", address: "0x1111111111111111111111111111111111111111", label: "Example — replace" },
+  { role: "treasury", chain: "xrpl", address: "rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH", label: "Example — replace" },
+  { role: "actions", chain: "flare", address: "0x2222222222222222222222222222222222222222", label: "Example — replace" },
+];
+
+// Seed-dataene skal være form-korrekte: wallet-oppsettet må bestå de
+// samme reglene som onboarding og serveren bruker.
+{
+  const problems = validateWalletSetup(
+    { structure: DEMO_WALLET_STRUCTURE, wallets: DEMO_WALLETS },
+    [],
+  );
+  if (problems.length > 0) {
+    throw new Error(
+      `[seed] DEMO_WALLETS er ikke et gyldig wallet-oppsett: ${problems
+        .map((problem) => problem.message)
+        .join(" ")}`,
+    );
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Default mandate + ethics — per Task 37 spec.
@@ -559,6 +601,21 @@ async function main(): Promise<void> {
     include: { books: { include: { positions: true, accounts: true } } },
   });
   if (existing) {
+    // En demo-trust fra før wallet-strukturer fantes (trinn 2b) får
+    // demo-wallets-ene. Andre trusts røres ikke.
+    if (existing.name === DEMO_TRUST_NAME && existing.walletStructure === null) {
+      await db.trust.update({
+        where: { id: existing.id },
+        data: {
+          walletStructure: DEMO_WALLET_STRUCTURE,
+          wallets: { create: DEMO_WALLETS },
+        },
+      });
+      console.log(
+        `[seed] Demo wallets added to the existing demo trust: ${existing.name} (${existing.id}) — structure=${DEMO_WALLET_STRUCTURE}, wallets=${DEMO_WALLETS.length}`,
+      );
+      return;
+    }
     console.log(
       `[seed] Demo trust already exists: ${existing.name} (${existing.id}) — mode=${existing.mode}, books=${existing.books.length}, positions=${existing.books[0]?.positions.length ?? 0}`,
     );
@@ -574,6 +631,7 @@ async function main(): Promise<void> {
         name: DEMO_TRUST_NAME,
         trusteeId: user.id,
         mode: "observe",
+        walletStructure: DEMO_WALLET_STRUCTURE,
       },
     });
     console.log(`[seed] Trust created: ${trust.name} (${trust.id})`);
@@ -677,6 +735,16 @@ async function main(): Promise<void> {
       },
     });
     console.log(`[seed] TrustMember created: role=trustee (${member.id})`);
+
+    // Trust wallets (trinn 2b) — the structure and its public addresses.
+    for (const wallet of DEMO_WALLETS) {
+      const stored = await tx.trustWallet.create({
+        data: { trustId: trust.id, ...wallet },
+      });
+      console.log(
+        `[seed] TrustWallet created: ${wallet.role} on ${wallet.chain} (${stored.id})`,
+      );
+    }
 
     // --- Task 37: default mandate + ethics + decisions + snapshots ---
 

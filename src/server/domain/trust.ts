@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { OperatingMode } from "./modes";
 import { OperatingMode as OperatingModeEnum } from "./modes";
+import { WalletSetupSchema } from "./wallet-structures";
 
 /**
  * Trust — the tenant container (plan §5; owner direction Task 11).
@@ -120,9 +121,18 @@ export type TrustState = z.infer<typeof TrustStateSchema>;
  *   Side 3 — Beneficiaries:
  *     beneficiaries[] : named parties who receive reports; each with
  *                       name + email + optional relationship +
- *                       reportingLevel ("full" | "summary")
+ *                       reportingLevel ("full" | "summary").
+ *                       `ref` is the id the client gave the row, so a
+ *                       wallet can be linked to its beneficiary.
  *
- *   Side 4 — Positions (utvidet med DeFi-felter):
+ *   Side 4 — Wallet structure:
+ *     wallets : the structure chosen and one public address per wallet
+ *               it needs (WalletSetupSchema). Required: a trust is
+ *               created with its wallets or not at all. The service
+ *               checks the setup against the structure and these
+ *               beneficiaries before writing anything.
+ *
+ *   Side 5 — Positions (utvidet med DeFi-felter):
  *     positions[] : initiell portefølje; minst én posisjon; hver unik
  *                    kombinasjon av asset + venue + state + source må
  *                    være unik per book per Position-tabellens constraint.
@@ -156,6 +166,9 @@ export const OnboardingInputSchema = z.object({
   beneficiaries: z
     .array(
       z.object({
+        // The client's id for this row. A beneficiary's wallet is linked
+        // to them by this; the service swaps it for the stored member id.
+        ref: z.string().min(1).max(64),
         name: z.string().min(1),
         email: z.string().email(),
         relationship: z.string().optional(),
@@ -164,7 +177,10 @@ export const OnboardingInputSchema = z.object({
     )
     .default([]),
 
-  // Side 4 — Positions (utvidet med DeFi-felter)
+  // Side 4 — Wallet structure (which wallets, whose keys, which addresses)
+  wallets: WalletSetupSchema,
+
+  // Side 5 — Positions (utvidet med DeFi-felter)
   positions: z
     .array(
       z.object({

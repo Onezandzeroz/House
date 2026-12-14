@@ -57,12 +57,13 @@ The signer is **isolated** — the AI service has no IAM path to it. Model outpu
 - Bcrypt password hashing
 - Session-protected API routes (401 if unauthenticated)
 
-### Onboarding (5-page full-screen flow)
+### Onboarding (6-page full-screen flow)
 1. **Trust details** — name, type (Family Fund / Personal / Investment Club), book currency, description
 2. **Trustee information** — full name, email, phone, address
 3. **Beneficiaries** — name, email, relationship, reporting level (Full / Summary)
-4. **Assets & DeFi positions** — asset, quantity, entry price (non-stables only), venue, DeFi metadata (protocol, position type, APY, lock-end, contract address)
-5. **Review & confirm** — summary + pie-chart preview + confirmation
+4. **Wallet structure** — choose one of the structures House has ready, then enter the public address of every wallet it needs (see [Wallet structures](./docs/wallet-structures.md))
+5. **Assets & DeFi positions** — asset, quantity, entry price (non-stables only), venue, DeFi metadata (protocol, position type, APY, lock-end, contract address)
+6. **Review & confirm** — summary + pie-chart preview + confirmation
 
 After onboarding: full-screen golden checkmark success animation → lands on Portfolio.
 
@@ -96,6 +97,11 @@ After onboarding: full-screen golden checkmark success animation → lands on Po
 - Universe editor (add/remove allowed assets)
 - Ethics screen editor (hard excludes, soft preferences, toggles)
 - Immutable version history (every change creates a new version)
+
+### Wallets tab (Settings)
+- The trust's wallet structure drawn with the public address of every wallet: whose keys each wallet is, and whether House may ever act on it
+- Choose a structure for a trust that has none, or edit the addresses — the same cards and fields as onboarding page 4
+- Public addresses only. House never holds a key, and nothing reads a chain yet — see [Wallet structures](./docs/wallet-structures.md)
 
 ### History
 - **NAV history chart** (area chart with emerald gradient)
@@ -197,6 +203,8 @@ The demo trust "Smith Family Reserve" includes:
 - **USDT** 25,000 on Cold Storage (XRP wallet)
 - **SOL** 100 on Cold Storage (XRP wallet)
 
+It uses the wallet structure "Treasury + actions", with example addresses that are made up and hold nothing.
+
 ## Project Structure
 
 ```
@@ -220,7 +228,7 @@ The demo trust "Smith Family Reserve" includes:
 │   │   ├── globals.css           # Design system (dark mode, glassmorphism)
 │   │   └── api/                  # BFF API routes
 │   │       ├── auth/             # NextAuth + register
-│   │       ├── trust/            # Trust CRUD + positions + mandate + ethics + decisions + snapshots + mode
+│   │       ├── trust/            # Trust CRUD + positions + mandate + ethics + decisions + snapshots + mode + wallets
 │   │       ├── portfolio/        # Portfolio snapshot (3-level hierarchy)
 │   │       ├── advisory/         # Advisory opinion (regime + dry powder + allocation)
 │   │       ├── foundation/       # Foundation status
@@ -228,8 +236,9 @@ The demo trust "Smith Family Reserve" includes:
 │   ├── components/
 │   │   ├── ui/                   # shadcn/ui component library
 │   │   ├── auth/                 # Login/signup modal
-│   │   ├── onboarding/           # 5-page multi-page wizard + success overlay
-│   │   ├── house/                # Dashboard views (portfolio, trustee, mandate, history)
+│   │   ├── onboarding/           # 6-page multi-page wizard + success overlay
+│   │   ├── wallets/              # Wallet structure: the draft the forms edit, the drawing, the cards, the address fields
+│   │   ├── house/                # Dashboard views (portfolio, trustee, mandate, history, wallets)
 │   │   ├── portfolio/            # Pie chart + info cards + legend
 │   │   └── advisory/             # Regime banner + dry powder + sleeve allocation + warnings
 │   ├── server/

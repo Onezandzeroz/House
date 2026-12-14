@@ -10,6 +10,12 @@ import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 
 import { PortfolioPieChart } from "@/components/portfolio/portfolio-pie-chart";
+import {
+  draftWalletRows,
+  type WalletBeneficiary,
+} from "@/components/wallets/wallet-draft";
+import { WalletStructureDiagram } from "@/components/wallets/wallet-structure-diagram";
+import { walletStructure } from "@/server/domain/wallet-structures";
 
 import {
   SLEEVE_META,
@@ -26,17 +32,18 @@ import {
 const DRY_POWDER_FLOOR_BPS = 3000;
 
 /**
- * PageReview — Side 5 of the multi-page onboarding (Task 47-49).
+ * PageReview — Side 6 of the multi-page onboarding (Task 47-49).
  *
  * The trustee reviews the full collected configuration before the
- * trust is created. The page shows four summary sections + a pie-chart
+ * trust is created. The page shows five summary sections + a pie-chart
  * preview + a confirmation checkbox.
  *
  * Sections:
  *   1. Trust    — name, type, currency, description.
  *   2. Trustee  — name, email, phone, address.
  *   3. Beneficiaries — list with name + email + relationship + reporting.
- *   4. Portfolio — mini pie-chart preview + table with assets + venue + est. value.
+ *   4. Wallets  — the structure chosen and the address of every wallet.
+ *   5. Portfolio — mini pie-chart preview + table with assets + venue + est. value.
  *
  * Below the sections:
  *   - Warning if dry powder < 30% → "Dry powder below 30% floor —
@@ -69,7 +76,7 @@ export interface PageReviewProps {
 }
 
 /**
- * Render Side 5 — the review + confirmation page.
+ * Render Side 6 — the review + confirmation page.
  */
 export function PageReview({
   form,
@@ -87,6 +94,22 @@ export function PageReview({
     () => filterCompleteBeneficiaries(form.beneficiaries),
     [form.beneficiaries],
   );
+
+  // The wallets as they will be stored: every complete beneficiary
+  // gets an approval wallet.
+  const walletBeneficiaries = React.useMemo<WalletBeneficiary[]>(
+    () =>
+      completeBeneficiaries.map((b) => ({ id: b.id, name: b.name.trim() })),
+    [completeBeneficiaries],
+  );
+  const walletRows = React.useMemo(
+    () => draftWalletRows(form.wallets, walletBeneficiaries),
+    [form.wallets, walletBeneficiaries],
+  );
+  const walletDefinition =
+    form.wallets.structure === null
+      ? undefined
+      : walletStructure(form.wallets.structure);
 
   const opinion = React.useMemo(
     () => buildPreviewOpinion(completePositions),
@@ -112,7 +135,7 @@ export function PageReview({
     >
       <header className="flex flex-col gap-2">
         <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          Onboarding · page 05 of 05
+          Onboarding · page 06 of 06
         </span>
         <h2
           id="page-review-title"
@@ -122,8 +145,8 @@ export function PageReview({
         </h2>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
           This is your starting configuration. You can change everything
-          later — the trust&apos;s name, the beneficiaries, the positions,
-          the mandate, and the mode.
+          later — the trust&apos;s name, the beneficiaries, the wallet
+          addresses, the positions, the mandate, and the mode.
         </p>
       </header>
 
@@ -214,7 +237,30 @@ export function PageReview({
         )}
       </ReviewSection>
 
-      {/* Section 4 — Portfolio (pie preview + table) */}
+      {/* Section 4 — Wallets (the structure and the address of every wallet) */}
+      <ReviewSection
+        label="Wallets"
+        value={walletDefinition?.name ?? "No structure"}
+        subValue={
+          walletDefinition
+            ? `${walletRows.length} ${walletRows.length === 1 ? "wallet" : "wallets"}`
+            : undefined
+        }
+      >
+        {walletDefinition ? (
+          <WalletStructureDiagram
+            structure={walletDefinition.id}
+            wallets={walletRows}
+            beneficiaries={walletBeneficiaries}
+          />
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            No wallet structure was chosen.
+          </p>
+        )}
+      </ReviewSection>
+
+      {/* Section 5 — Portfolio (pie preview + table) */}
       <ReviewSection
         label="Portfolio"
         value={`${preview.positionsCount} ${
@@ -351,9 +397,9 @@ export function PageReview({
 
       <p className="text-xs text-muted-foreground">
         Click <span className="font-semibold text-primary">Create trust</span>{" "}
-        in the footer to write the trust + beneficiaries + positions to the
-        ledger. The trust starts in Observe mode; trade keys are NOT
-        connected in v1.
+        in the footer to write the trust, its wallets, beneficiaries, and
+        positions to the ledger. The trust starts in Observe mode; trade
+        keys are NOT connected in v1.
       </p>
     </section>
   );
@@ -473,7 +519,7 @@ function DryPowderWarning({ onBack }: DryPowderWarningProps) {
             Remediation
           </div>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Go back to Page 4 and add USDC / USDT / DAI / FRAX or staked
+            Go back to Page 5 and add USDC / USDT / DAI / FRAX or staked
             ETH (stETH, rETH, cbETH) until the stable sleeve crosses 30%.
           </p>
         </div>

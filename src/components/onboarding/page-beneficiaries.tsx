@@ -113,7 +113,7 @@ export function PageBeneficiaries({
     >
       <header className="flex flex-col gap-2">
         <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          Onboarding · page 03 of 05
+          Onboarding · page 03 of 06
         </span>
         <h2
           id="page-beneficiaries-title"

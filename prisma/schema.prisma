@@ -447,6 +447,10 @@ model Trust {
   // (plan §3, §10). v1 marks the timestamp only; real key revocation is
   // the signer service's job.
   killedAt    DateTime?
+  // Which wallet structure the trust was set up with: "single" | "split"
+  // (docs/wallet-structures.md). Null for a trust created before wallet
+  // structures existed; it can choose one later.
+  walletStructure String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -456,6 +460,7 @@ model Trust {
   trustee     User          @relation("TrustTrustee", fields: [trusteeId], references: [id], onDelete: Cascade)
   members     TrustMember[]
   books       Book[]
+  wallets     TrustWallet[]
 
   @@index([trusteeId])
 }
@@ -489,7 +494,45 @@ model TrustMember {
 
   trust     Trust  @relation(fields: [trustId], references: [id], onDelete: Cascade)
   user      User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallets   TrustWallet[]
 
   @@unique([trustId, userId])
+  @@index([trustId])
+}
+
+// ---------------------------------------------------------------------------
+// TrustWallet — one public address of the trust, with its role.
+//
+// House keeps a public address and nothing else about a wallet: no key,
+// no seed. The role says whose keys it is held with and what House may
+// ever do with it (docs/wallet-structures.md):
+//
+//   trustee-wallet | the trustee's one wallet ("single" structure)
+//   treasury       | holds the trust's value — House only reads
+//   actions        | the one wallet House may act on, for Flare rewards
+//   beneficiary    | a beneficiary's own wallet; their approval is signed from it
+// ---------------------------------------------------------------------------
+
+model TrustWallet {
+  id        String   @id @default(cuid())
+  trustId   String
+  // trustee-wallet | treasury | actions | beneficiary
+  role      String
+  // The beneficiary this wallet belongs to (role "beneficiary"); null for
+  // the trustee's wallets. One wallet per beneficiary.
+  memberId  String?  @unique
+  // Optional name of the trustee's choosing, e.g. "Ledger — XRPL".
+  label     String   @default("")
+  // flare | xrpl
+  chain     String   @default("flare")
+  // The public address in the form House stores it (Flare: checksummed).
+  address   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trust  Trust        @relation(fields: [trustId], references: [id], onDelete: Cascade)
+  member TrustMember? @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([trustId, address])
   @@index([trustId])
 }

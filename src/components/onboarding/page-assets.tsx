@@ -44,7 +44,7 @@ import {
 import { categorizeAsset } from "@/server/domain/bankroll";
 
 /**
- * PageAssets — Side 4 of the multi-page onboarding (Task 47-49).
+ * PageAssets — Side 5 of the multi-page onboarding (Task 47-49).
  *
  * The trustee enters the crypto assets and DeFi positions they
  * already hold. Each row becomes a position in the trust's book.
@@ -94,7 +94,7 @@ export interface PageAssetsProps {
 }
 
 /**
- * Render Side 4 — the assets & DeFi positions list.
+ * Render Side 5 — the assets & DeFi positions list.
  */
 export function PageAssets({ form, onFormChange }: PageAssetsProps) {
   const positions = form.positions;
@@ -168,7 +168,7 @@ export function PageAssets({ form, onFormChange }: PageAssetsProps) {
     >
       <header className="flex flex-col gap-2">
         <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          Onboarding · page 04 of 05
+          Onboarding · page 05 of 06
         </span>
         <h2
           id="page-assets-title"

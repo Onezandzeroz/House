@@ -11,10 +11,10 @@ import {
 } from "./types";
 
 /**
- * ProgressIndicator — the 5-step horizontal indicator pinned to the
+ * ProgressIndicator — the 6-step horizontal indicator pinned to the
  * top of the multi-page onboarding (Task 47-49).
  *
- * Renders the five pages as connected markers (small circles joined by
+ * Renders the pages as connected markers (small circles joined by
  * a hairline). The current page is gold-filled; completed pages carry
  * an emerald check; future pages are muted. Clicking a completed page
  * jumps back to it.
@@ -51,7 +51,7 @@ export interface ProgressIndicatorProps {
 }
 
 /**
- * Render the 5-step progress indicator. Clicking a completed page
+ * Render the progress indicator. Clicking a completed page
  * calls `onJump`; clicking the current page is a no-op; clicking a
  * future page is disabled.
  */

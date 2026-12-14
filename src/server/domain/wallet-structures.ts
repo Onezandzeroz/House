@@ -237,6 +237,46 @@ export const WalletSetupSchema = z.object({
 export type WalletSetup = z.infer<typeof WalletSetupSchema>;
 
 // ---------------------------------------------------------------------------
+// What a trust has stored
+// ---------------------------------------------------------------------------
+
+/** One of a trust's wallets as House keeps and shows it. */
+export interface WalletRow {
+  id: string;
+  role: WalletRole;
+  /** The trustee's name for it, or "" when none was given. */
+  label: string;
+  chain: AddressChain;
+  /** The public address in the form House stores it. */
+  address: string;
+  /** The beneficiary it belongs to, for an approval wallet; else null. */
+  beneficiaryId: string | null;
+  beneficiaryName: string | null;
+}
+
+/**
+ * A trust's wallet setup as the API returns it: the structure, every
+ * stored wallet, and every beneficiary with the address of their wallet.
+ *
+ * `structure` is null for a trust that has not chosen one yet — every
+ * trust created before wallet structures existed. `complete` is true only
+ * when the stored wallets are exactly what the structure needs.
+ * `problems` names anything stored that House cannot read back.
+ */
+export interface WalletSetupView {
+  trustId: string;
+  structure: WalletStructureId | null;
+  wallets: WalletRow[];
+  beneficiaries: Array<{
+    id: string;
+    name: string;
+    walletAddress: string | null;
+  }>;
+  complete: boolean;
+  problems: string[];
+}
+
+// ---------------------------------------------------------------------------
 // Recommendation
 // ---------------------------------------------------------------------------
 
@@ -486,23 +526,47 @@ export function validateWalletSetup(
   }
 
   // 3. No address twice. A wallet is one address whoever it belongs to.
-  const firstUse = new Map<string, number>();
+  //    Every wallet that shares an address with another is told which
+  //    one: in a form there is no first and second, only the field
+  //    someone is looking at.
+  const byAddress = new Map<string, typeof checked>();
   for (const wallet of checked) {
     if (wallet.address === null) continue;
     const key = `${wallet.entry.chain}:${wallet.address}`;
-    const first = firstUse.get(key);
-    if (first === undefined) {
-      firstUse.set(key, wallet.index);
-      continue;
+    const group = byAddress.get(key);
+    if (group) group.push(wallet);
+    else byAddress.set(key, [wallet]);
+  }
+  for (const group of byAddress.values()) {
+    if (group.length < 2) continue;
+    for (const wallet of group) {
+      const other = group.find((candidate) => candidate !== wallet)!;
+      issues.push({
+        path: `${at(wallet.index)}.address`,
+        kind: WalletIssueKind.Duplicate,
+        message: `This address is also ${walletName(other, beneficiaries)}.`,
+      });
     }
-    issues.push({
-      path: `${at(wallet.index)}.address`,
-      kind: WalletIssueKind.Duplicate,
-      message: `This address is already the ${lower(checked[first].slot?.title ?? "wallet")} at position ${first + 1}.`,
-    });
   }
 
   return issues;
+}
+
+/**
+ * A wallet as a person can tell it from the others: "another actions
+ * wallet", "the treasury wallet \"Cold\"", "Ada's approval wallet".
+ */
+function walletName(
+  wallet: { entry: WalletEntry; slot: WalletSlot | undefined },
+  beneficiaries: readonly WalletBeneficiary[],
+): string {
+  const title = (wallet.slot?.title ?? "wallet").toLowerCase();
+  if (wallet.slot?.controlledBy === "beneficiary") {
+    const owner = beneficiaries.find((b) => b.id === wallet.entry.beneficiaryId)?.name;
+    return owner ? `${owner}'s ${title}` : `another ${title}`;
+  }
+  const named = wallet.entry.label?.trim();
+  return named ? `the ${title} "${named}"` : `another ${title}`;
 }
 
 /** True when `validateWalletSetup` finds nothing wrong. */
@@ -511,4 +575,19 @@ export function isWalletSetupValid(
   beneficiaries: readonly WalletBeneficiary[],
 ): boolean {
   return validateWalletSetup(setup, beneficiaries).length === 0;
+}
+
+/**
+ * The setup as House stores it: every address in the form `checkAddress`
+ * keeps it in. Call it after `validateWalletSetup` found nothing wrong;
+ * an address that is not well-formed is left as it came.
+ */
+export function normalizedWalletSetup(setup: WalletSetup): WalletSetup {
+  return {
+    structure: setup.structure,
+    wallets: setup.wallets.map((wallet) => {
+      const check = checkAddress(wallet.chain, wallet.address);
+      return check.ok ? { ...wallet, address: check.address } : wallet;
+    }),
+  };
 }

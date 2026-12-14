@@ -76,7 +76,7 @@ export function PageTrusteeInfo({
     >
       <header className="flex flex-col gap-2">
         <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          Onboarding · page 02 of 05
+          Onboarding · page 02 of 06
         </span>
         <h2
           id="page-trustee-info-title"

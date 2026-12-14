@@ -9,7 +9,10 @@ import type {
   DecisionLogEntry,
   BookSnapshot,
   Intent,
+  TrustWallet,
 } from "@prisma/client";
+
+import { AddressChain } from "../domain/address";
 
 import type { OperatingMode } from "../domain/modes";
 import { OperatingMode as OperatingModeEnum } from "../domain/modes";
@@ -48,6 +51,17 @@ import {
   type AssetPriceDetail,
   type PriceAggregationSummary,
 } from "../lib/price-aggregator";
+import {
+  WalletRole,
+  isWalletSetupValid,
+  normalizedWalletSetup,
+  validateWalletSetup,
+  walletStructure,
+  type WalletRow,
+  type WalletSetup,
+  type WalletSetupView,
+  type WalletStructureId,
+} from "../domain/wallet-structures";
 import type { AsyncResult } from "./types";
 import { HouseError } from "../domain/errors";
 
@@ -425,6 +439,12 @@ export interface TrustService {
   deleteTrust(trustId: string): AsyncResult<void>;
   getPortfolio(trustId: string): AsyncResult<PortfolioSnapshot>;
 
+  /** The trust's wallet structure and public addresses (step 2b). */
+  getWalletSetup(trustId: string): AsyncResult<WalletSetupView>;
+  /** Choose or replace the trust's wallet structure and addresses. The
+   *  setup given replaces everything stored, once it validates. */
+  setWalletSetup(trustId: string, input: WalletSetup): AsyncResult<WalletSetupView>;
+
   /** Get the current (latest) mandate for a trust. Returns null if no mandate exists. */
   getCurrentMandate(trustId: string): AsyncResult<MandateVersion | null>;
 
@@ -555,6 +575,22 @@ export class PrismaTrustService implements TrustService {
     trusteeId: string,
   ): AsyncResult<TrustWithRelations> {
     try {
+      // The wallets have to fit the structure and these beneficiaries
+      // before anything at all is written.
+      const walletIssues = validateWalletSetup(
+        input.wallets,
+        input.beneficiaries.map((b) => ({ id: b.ref, name: b.name })),
+      );
+      if (walletIssues.length > 0) {
+        return {
+          ok: false,
+          error: new HouseError(
+            "invalid-wallet-setup",
+            walletIssues.map((issue) => issue.message).join(" "),
+          ),
+        };
+      }
+
       // Dedupe positions per (assetId, venue, venueKind, positionType) —
       // summer qty. positionType tas med i key så to DeFi-posisjoner på
       // samme asset+venue men ulik positionType ikke merges.
@@ -578,6 +614,7 @@ export class PrismaTrustService implements TrustService {
             description: input.description,
             trusteeId,
             mode: OperatingModeEnum.Observe,
+            walletStructure: input.wallets.structure,
           },
         });
 
@@ -693,8 +730,9 @@ export class PrismaTrustService implements TrustService {
         // nullable (String?) så vi setter den til null i stedet for
         // å knytte til trusteesens User.id (som tidligere forårsaket
         // en unique-constraint-kollisjon med trustee-radene i steg 5).
+        const memberIdByRef = new Map<string, string>();
         for (const b of input.beneficiaries) {
-          await tx.trustMember.create({
+          const member = await tx.trustMember.create({
             data: {
               trustId: t.id,
               userId: null,
@@ -705,9 +743,28 @@ export class PrismaTrustService implements TrustService {
               reportingLevel: b.reportingLevel,
             },
           });
+          memberIdByRef.set(b.ref, member.id);
         }
 
-        // 7. Update trustee User-profile — name, phone, address
+        // 7. The trust's wallets: one public address per wallet the
+        //    structure needs, and nothing else about them. A beneficiary's
+        //    wallet is linked to the member row created just above.
+        for (const wallet of normalizedWalletSetup(input.wallets).wallets) {
+          await tx.trustWallet.create({
+            data: {
+              trustId: t.id,
+              role: wallet.role,
+              memberId: wallet.beneficiaryId
+                ? (memberIdByRef.get(wallet.beneficiaryId) ?? null)
+                : null,
+              label: wallet.label ?? "",
+              chain: wallet.chain,
+              address: wallet.address,
+            },
+          });
+        }
+
+        // 8. Update trustee User-profile — name, phone, address
         // (Task 47-49 — Side 2). Skrives SIST i transaksjonen slik at
         // eventuelle feil ovenfor ruller tilbake uten å ha mutert User.
         const userUpdate: { name?: string; phone?: string; address?: string } =
@@ -1141,17 +1198,137 @@ export class PrismaTrustService implements TrustService {
         //    Mark, Intent→DecisionApproval+DecisionLogEntry, BookSnapshot).
         await tx.book.deleteMany({ where: { trustId } });
 
-        // 3. TrustMember.trust has onDelete: Cascade, so members are auto-
-        //    deleted when the trust is deleted. We delete them explicitly
-        //    first so the dependency order is unambiguous and a future
-        //    schema change (e.g. to SetNull for historical preservation)
-        //    does not silently leak orphan rows.
+        // 3. The trust's wallets. TrustWallet.trust has onDelete: Cascade
+        //    as well; deleted explicitly here for the same reason as the
+        //    members below, and because each wallet's link to a member
+        //    must not outlive the member.
+        await tx.trustWallet.deleteMany({ where: { trustId } });
+
+        // 4. TrustMember.trust has onDelete: Cascade, so members are auto-
+        // deleted when the trust is deleted. We delete them explicitly
+        // first so the dependency order is unambiguous and a future
+        // schema change (e.g. to SetNull for historical preservation)
+        // does not silently leak orphan rows.
         await tx.trustMember.deleteMany({ where: { trustId } });
 
-        // 4. Finally delete the trust itself.
+        // 5. Finally delete the trust itself.
         await tx.trust.delete({ where: { id: trustId } });
       });
       return { ok: true, value: undefined };
+    } catch (err) {
+      return this.error(err);
+    }
+  }
+
+  /**
+   * Trustens wallet-struktur og offentlige adresser (steg 2b).
+   *
+   * Returnerer `structure: null` for en trust som ikke har valgt ennå
+   * (alle trusts opprettet før wallet-strukturer fantes). `complete` er
+   * true bare når de lagrede walletene er nøyaktig det strukturen trenger.
+   */
+  async getWalletSetup(trustId: string): AsyncResult<WalletSetupView> {
+    try {
+      const trust = await db.trust.findUnique({
+        where: { id: trustId },
+        select: {
+          id: true,
+          walletStructure: true,
+          wallets: {
+            // As they were entered. The id breaks ties when two were
+            // stored in the same millisecond, so the order never shifts.
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+            include: { member: { select: { name: true } } },
+          },
+          members: {
+            where: { role: "beneficiary" },
+            orderBy: { addedAt: "asc" },
+            select: { id: true, name: true },
+          },
+        },
+      });
+      if (!trust) {
+        return {
+          ok: false,
+          error: new HouseError("trust-not-found", `Trust ${trustId} not found.`),
+        };
+      }
+      return {
+        ok: true,
+        value: walletSetupView(trust.id, trust.walletStructure, trust.wallets, trust.members),
+      };
+    } catch (err) {
+      return this.error(err);
+    }
+  }
+
+  /**
+   * Velg eller erstatt trustens wallet-struktur og adresser (steg 2b).
+   *
+   * Hele oppsettet som sendes inn erstatter alt som er lagret — men først
+   * når det er godkjent mot strukturen og trustens beneficiaries. En
+   * beneficiary sin wallet lenkes til member-raden deres; det er de eneste
+   * id-ene som godtas her (ikke klient-id-er som ved onboarding).
+   */
+  async setWalletSetup(
+    trustId: string,
+    input: WalletSetup,
+  ): AsyncResult<WalletSetupView> {
+    try {
+      const trust = await db.trust.findUnique({
+        where: { id: trustId },
+        select: {
+          id: true,
+          members: {
+            where: { role: "beneficiary" },
+            select: { id: true, name: true },
+          },
+        },
+      });
+      if (!trust) {
+        return {
+          ok: false,
+          error: new HouseError("trust-not-found", `Trust ${trustId} not found.`),
+        };
+      }
+
+      const beneficiaries = trust.members.map((member) => ({
+        id: member.id,
+        name: member.name ?? "Unnamed beneficiary",
+      }));
+      const issues = validateWalletSetup(input, beneficiaries);
+      if (issues.length > 0) {
+        return {
+          ok: false,
+          error: new HouseError(
+            "invalid-wallet-setup",
+            issues.map((issue) => issue.message).join(" "),
+          ),
+        };
+      }
+
+      const wallets = normalizedWalletSetup(input).wallets;
+      await db.$transaction(async (tx) => {
+        await tx.trustWallet.deleteMany({ where: { trustId } });
+        for (const wallet of wallets) {
+          await tx.trustWallet.create({
+            data: {
+              trustId,
+              role: wallet.role,
+              memberId: wallet.beneficiaryId ?? null,
+              label: wallet.label ?? "",
+              chain: wallet.chain,
+              address: wallet.address,
+            },
+          });
+        }
+        await tx.trust.update({
+          where: { id: trustId },
+          data: { walletStructure: input.structure },
+        });
+      });
+
+      return await this.getWalletSetup(trustId);
     } catch (err) {
       return this.error(err);
     }
@@ -2083,6 +2260,91 @@ export class PrismaTrustService implements TrustService {
       error: new HouseError("trust-service-error", message),
     };
   }
+}
+
+/**
+ * Sett sammen det API-et viser for en trusts walleter, og si om de utgjør
+ * strukturen.
+ *
+ * Lagrede verdier House ikke kjenner igjen — en rolle eller kæde fra en
+ * eldre versjon, eller en struktur som ikke finnes lenger — vises ikke som
+ * wallets, men de nevnes i `problems` så de ikke forsvinner i stillhet, og
+ * oppsettet regnes som ufullstendig.
+ */
+function walletSetupView(
+  trustId: string,
+  storedStructure: string | null,
+  rows: Array<TrustWallet & { member?: { name: string | null } | null }>,
+  beneficiaries: ReadonlyArray<{ id: string; name: string | null }>,
+): WalletSetupView {
+  const problems: string[] = [];
+
+  const knownStructure =
+    storedStructure === null ? undefined : walletStructure(storedStructure);
+  const structure = knownStructure?.id ?? null;
+  if (storedStructure !== null && !knownStructure) {
+    problems.push(
+      `The saved wallet structure "${storedStructure}" is not one House knows.`,
+    );
+  }
+
+  const wallets: WalletRow[] = [];
+  for (const row of rows) {
+    const role = Object.values(WalletRole).find((value) => value === row.role);
+    const chain = Object.values(AddressChain).find((value) => value === row.chain);
+    if (!role || !chain) {
+      problems.push(
+        `A stored wallet (${row.address}) has a role or chain House does not know.`,
+      );
+      continue;
+    }
+    wallets.push({
+      id: row.id,
+      role,
+      label: row.label,
+      chain,
+      address: row.address,
+      beneficiaryId: row.memberId,
+      beneficiaryName: row.member?.name ?? null,
+    });
+  }
+
+  const members = beneficiaries.map((beneficiary) => ({
+    id: beneficiary.id,
+    name: beneficiary.name ?? "Unnamed beneficiary",
+  }));
+  const addressOfMember = new Map(
+    wallets.map((wallet) => [wallet.beneficiaryId, wallet.address]),
+  );
+
+  const complete =
+    structure !== null &&
+    problems.length === 0 &&
+    isWalletSetupValid(
+      {
+        structure,
+        wallets: wallets.map((wallet) => ({
+          role: wallet.role,
+          chain: wallet.chain,
+          address: wallet.address,
+          beneficiaryId: wallet.beneficiaryId ?? undefined,
+          label: wallet.label || undefined,
+        })),
+      },
+      members,
+    );
+
+  return {
+    trustId,
+    structure,
+    wallets,
+    beneficiaries: members.map((member) => ({
+      ...member,
+      walletAddress: addressOfMember.get(member.id) ?? null,
+    })),
+    complete,
+    problems,
+  };
 }
 
 /**

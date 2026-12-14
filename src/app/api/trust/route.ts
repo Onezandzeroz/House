@@ -18,12 +18,16 @@ import { requireAuth } from "@/lib/auth-helpers";
  * dette til å avgjøre om onboarding-veiviseren skal vises.
  *
  * `POST /api/trust` — opprett en trust + initielle posisjoner fra
- * onboarding-veiviseren. Body: `OnboardingInput`. Returnerer den nye
- * trusten (samme shape som GET's trust-felt).
+ * onboarding-veiviseren. Body: `OnboardingInput` (trust, trustee,
+ * beneficiaries, wallets, positions). Returnerer den nye trusten (samme
+ * shape som GET's trust-felt). Trusten opprettes med sin
+ * wallet-struktur og én offentlig adresse per wallet den trenger (steg
+ * 2b): et oppsett som ikke stemmer med strukturen avvises med
+ * 422 `{ error: "invalid-wallet-setup", message }`, og ingenting skrives.
  *
  * `DELETE /api/trust` — slett brukerens trust (inkludert kaskaderende books,
  * accounts, positions, mandates, ethics, lots, marks, intents, decisions,
- * snapshots, trustMembers). Brukes når eieren vil re-onboarde med sine
+ * snapshots, trustMembers, wallets). Brukes når eieren vil re-onboarde med sine
  * egne reelle beholdninger. Returnerer `{ ok: true }` (200) eller 404 med
  * `{ error: "no-trust" }` hvis ingen trust finnes. Ingen body kreves —
  * API-et bruker session.userId og finner brukerens trust via samme path
@@ -156,7 +160,12 @@ export async function POST(req: Request) {
     if (!r.ok) {
       return NextResponse.json(
         { error: r.error.code, message: r.error.message },
-        { status: 500, headers: { "Cache-Control": "no-store" } },
+        {
+          // A wallet setup that does not add up is the sender's to fix,
+          // not a fault in House. The reasons are in the message.
+          status: r.error.code === "invalid-wallet-setup" ? 422 : 500,
+          headers: { "Cache-Control": "no-store" },
+        },
       );
     }
     return NextResponse.json(

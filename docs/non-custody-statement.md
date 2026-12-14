@@ -167,6 +167,9 @@ else about them. No key, no seed.
   checks that the address is well-formed, and later what the chain says
   about it. Proof of control is a signature, and House does not ask for
   one yet.
+- The addresses are typed in by the trustee — during onboarding, or on
+  the Wallets tab — and never looked up anywhere. Nothing reads them
+  from a chain yet.
 
 ## Related
 

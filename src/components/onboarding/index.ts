@@ -2,12 +2,12 @@
  * Barrel exports for the onboarding flow (Task 14 + Task 47-49).
  *
  * PRIMARY export — `MultiPageWizard` (Task 47-49) is the full-screen
- * state-driven 5-page onboarding experience. Consumed by
+ * state-driven 6-page onboarding experience. Consumed by
  * `src/app/page.tsx` when the user has no trust yet
  * (`trustState.kind === "none"`).
  *
  * SHARED exports — `AssetSelect` + `VenueKindSelect` from
- * `asset-selects.tsx` are re-exported because the Side 4 page-assets
+ * `asset-selects.tsx` are re-exported because the Side 5 page-assets
  * component and the "Add funds" panel re-use them (no need to duplicate
  * the universe list or venue-kind metadata).
  */
@@ -31,6 +31,9 @@ export type { PageTrusteeInfoProps } from "./page-trustee-info";
 export { PageBeneficiaries } from "./page-beneficiaries";
 export type { PageBeneficiariesProps } from "./page-beneficiaries";
 
+export { PageWallets } from "./page-wallets";
+export type { PageWalletsProps } from "./page-wallets";
+
 export { PageAssets } from "./page-assets";
 export type { PageAssetsProps } from "./page-assets";
 
@@ -38,7 +41,7 @@ export { PageReview } from "./page-review";
 export type { PageReviewProps } from "./page-review";
 
 // SHARED — `AssetSelect` + `VenueKindSelect` from asset-selects.
-// Re-exported so page-assets (Side 4) and the "Add funds" panel can
+// Re-exported so page-assets (Side 5) and the "Add funds" panel can
 // reuse them without duplicating the universe list + venue-kind metadata.
 export { AssetSelect } from "./asset-selects";
 export type { AssetSelectProps } from "./asset-selects";

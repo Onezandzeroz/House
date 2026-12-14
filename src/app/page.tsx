@@ -12,6 +12,7 @@ import {
   Scale,
   Settings,
   ShieldCheck,
+  Wallet,
 } from "lucide-react";
 
 import {
@@ -41,6 +42,7 @@ import {
   TrusteeView,
   MandateEditor,
   HistoryView,
+  WalletsPanel,
 } from "@/components/house";
 import type { TrustSummary } from "@/components/house";
 
@@ -54,10 +56,10 @@ import type { FoundationStatus } from "@/app/api/foundation/route";
 //
 //   1. Loading         — skeletons while /api/trust resolves.
 //   2. No trust        — Task 47-49: `<MultiPageWizard />` is mounted as the
-//                         ENTIRE page (full-screen state-driven 5-page
+//                         ENTIRE page (full-screen state-driven 6-page
 //                         onboarding experience, NOT a modal). The wizard
 //                         owns its own state and submits to /api/trust on
-//                         Side 5; the SuccessOverlay auto-dismisses after
+//                         Side 6; the SuccessOverlay auto-dismisses after
 //                         3 seconds and lands on the Portfolio tab.
 //   3. Trust exists    — a Tabs container with FOUR tabs:
 //                         - Portfolio  (PRIMARY)   — PortfolioView
@@ -143,8 +145,9 @@ function Dashboard({ email }: { email?: string }) {
   const [foundation, setFoundation] = React.useState<FoundationState>({
     kind: "loading",
   });
-  // Settings dialog (cogwheel, top-right) — holds Trustee + Mandate views
-  // so the main tab list stays clean (Portfolio / Advisory / History only).
+  // Settings dialog (cogwheel, top-right) — holds Trustee, Mandate, and
+  // Wallets views so the main tab list stays clean (Portfolio / Advisory
+  // / History only).
   const [settingsOpen, setSettingsOpen] = React.useState(false);
 
   // ---- Trust fetch (own callback so we can re-run it after the
@@ -241,8 +244,8 @@ function Dashboard({ email }: { email?: string }) {
                 variant="ghost"
                 size="icon"
                 onClick={() => setSettingsOpen(true)}
-                aria-label="Settings — Trustee + Mandate"
-                title="Settings — Trustee + Mandate"
+                aria-label="Settings — Trustee, Mandate and Wallets"
+                title="Settings — Trustee, Mandate and Wallets"
                 className="text-muted-foreground hover:text-foreground"
               >
                 <Settings className="size-4" aria-hidden />
@@ -330,9 +333,10 @@ function Dashboard({ email }: { email?: string }) {
 
           </Tabs>
 
-          {/* Settings dialog — Trustee + Mandate views moved here so the
-              main tab list stays clean (Portfolio / Advisory / History).
-              Accessible via the cogwheel icon in the header (top-right). */}
+          {/* Settings dialog — Trustee, Mandate, and Wallets views moved
+              here so the main tab list stays clean (Portfolio / Advisory /
+              History). Accessible via the cogwheel icon in the header
+              (top-right). */}
           <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
             <DialogContent className="w-[95vw] max-w-[56rem] max-h-[92vh] overflow-y-auto p-4 sm:p-6">
               <DialogHeader>
@@ -341,14 +345,14 @@ function Dashboard({ email }: { email?: string }) {
                   Settings
                 </DialogTitle>
                 <DialogDescription>
-                  Trustee controls + mandate editor. Changes apply
-                  immediately.
+                  Trustee controls, the mandate editor, and the trust&apos;s
+                  wallets. Changes apply immediately.
                 </DialogDescription>
               </DialogHeader>
 
-              {/* Internal sub-tabs for Trustee + Mandate */}
+              {/* Internal sub-tabs for Trustee + Mandate + Wallets */}
               <Tabs defaultValue="trustee" className="flex flex-col gap-4">
-                <TabsList className="grid w-full grid-cols-2">
+                <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="trustee" className="gap-1.5">
                     <ShieldCheck className="size-3.5" aria-hidden />
                     Trustee
@@ -356,6 +360,10 @@ function Dashboard({ email }: { email?: string }) {
                   <TabsTrigger value="mandate" className="gap-1.5">
                     <Scale className="size-3.5" aria-hidden />
                     Mandate
+                  </TabsTrigger>
+                  <TabsTrigger value="wallets" className="gap-1.5">
+                    <Wallet className="size-3.5" aria-hidden />
+                    Wallets
                   </TabsTrigger>
                 </TabsList>
 
@@ -370,6 +378,10 @@ function Dashboard({ email }: { email?: string }) {
 
                 <TabsContent value="mandate" className="mt-0">
                   <MandateEditor />
+                </TabsContent>
+
+                <TabsContent value="wallets" className="mt-0">
+                  <WalletsPanel />
                 </TabsContent>
               </Tabs>
             </DialogContent>

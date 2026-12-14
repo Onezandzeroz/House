@@ -332,7 +332,11 @@ describe("wallet structures — what is refused", () => {
     const twoActions = splitSetup([ADA]);
     // The spare actions wallet sits at Ada's address, so it is a duplicate too.
     twoActions.wallets.push(wallet({ role: WalletRole.Actions, beneficiaryId: undefined, address: C }));
-    expect(kinds(twoActions, [ADA])).toEqual(["wallets[3]: count", "wallets[3].address: duplicate"]);
+    expect(kinds(twoActions, [ADA])).toEqual([
+      "wallets[3]: count",
+      "wallets[2].address: duplicate",
+      "wallets[3].address: duplicate",
+    ]);
 
     const twoTrust: WalletSetup = {
       structure: WalletStructureId.Single,
@@ -374,15 +378,55 @@ describe("wallet structures — what is refused", () => {
     expect(kinds(setup, [ADA])).toEqual(["wallets[2].chain: chain"]);
   });
 
-  test("an address may not be used twice, in any case", () => {
+  test("an address may not be used twice, in any case — and both wallets that share it are told", () => {
     const setup = splitSetup([ADA]);
     setup.wallets[2] = wallet({ address: A.toLowerCase() });
+    // Written in lower case at Ada's, checksummed at the treasury's: the same address.
     expect(validateWalletSetup(setup, [ADA])).toEqual([
+      {
+        path: "wallets[0].address",
+        kind: "duplicate",
+        message: "This address is also Ada's approval wallet.",
+      },
       {
         path: "wallets[2].address",
         kind: "duplicate",
-        message: "This address is already the treasury wallet at position 1.",
+        message: "This address is also another treasury wallet.",
       },
+    ]);
+  });
+
+  test("each wallet that repeats an address is told which other wallet has it", () => {
+    const [treasury, actions, ada] = splitSetup([ADA, BEN]).wallets;
+    const ben = wallet({ beneficiaryId: BEN.id, address: D });
+    const named = { ...treasury!, label: "Cold" };
+    const duplicates = (wallets: WalletSetup["wallets"]) =>
+      validateWalletSetup({ structure: WalletStructureId.Split, wallets }, [ADA, BEN])
+        .filter((issue) => issue.kind === "duplicate")
+        .map((issue) => [issue.path, issue.message]);
+
+    // A second treasury wallet repeats a named one: the name is given.
+    expect(
+      duplicates([named, actions!, ada!, wallet({ role: WalletRole.Treasury, beneficiaryId: undefined, address: A.toLowerCase() })]),
+    ).toEqual([
+      ["wallets[0].address", "This address is also another treasury wallet."],
+      ["wallets[3].address", 'This address is also the treasury wallet "Cold".'],
+    ]);
+    // The actions wallet at Ada's address: each is told about the other.
+    expect(duplicates([treasury!, { ...actions!, address: C }, ada!, ben])).toEqual([
+      ["wallets[1].address", "This address is also Ada's approval wallet."],
+      ["wallets[2].address", "This address is also another actions wallet."],
+    ]);
+    // One beneficiary at another's address is told whose it is.
+    expect(duplicates([treasury!, actions!, ada!, { ...ben, address: C }])).toEqual([
+      ["wallets[2].address", "This address is also Ben's approval wallet."],
+      ["wallets[3].address", "This address is also Ada's approval wallet."],
+    ]);
+    // Three at one address: each is told about the first of the others.
+    expect(duplicates([treasury!, { ...actions!, address: A }, ada!, { ...ben, address: A }])).toEqual([
+      ["wallets[0].address", "This address is also another actions wallet."],
+      ["wallets[1].address", "This address is also another treasury wallet."],
+      ["wallets[3].address", "This address is also another treasury wallet."],
     ]);
   });
 

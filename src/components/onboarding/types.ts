@@ -37,6 +37,10 @@ import {
   RISK_CATEGORY_ORDER,
 } from "@/server/domain/bankroll";
 import { REFERENCE_PRICES } from "@/server/lib/reference-prices";
+import {
+  emptyWalletDraft,
+  type WalletDraft,
+} from "@/components/wallets/wallet-draft";
 
 // ---------------------------------------------------------------------------
 // Universe list — the assets the trustee can pick in Step 2.
@@ -89,11 +93,11 @@ export const ONBOARDING_UNIVERSE = [
 export type UniverseAsset = (typeof ONBOARDING_UNIVERSE)[number];
 
 // ---------------------------------------------------------------------------
-// Multi-page onboarding (Task 47-49) — 5 full-screen pages.
+// Multi-page onboarding (Task 47-49) — 6 full-screen pages.
 // ---------------------------------------------------------------------------
 
 /**
- * DeFi position type — used by the Side 4 "Staking / DeFi" venue path.
+ * DeFi position type — used by the Side 5 "Staking / DeFi" venue path.
  * Mirrors the OnboardingInput positionType enum.
  */
 export type DeFiPositionType = "staking" | "lending" | "lp" | "vault";
@@ -138,7 +142,7 @@ export interface Beneficiary {
 }
 
 /**
- * One editable position row in Side 4 — extended with DeFi metadata
+ * One editable position row in Side 5 — extended with DeFi metadata
  * (Task 47-49). The legacy `WizardPosition` shape is preserved (id,
  * assetId, quantity, venueKind, venue, isCustomAsset) so the preview
  * helpers (previewPortfolio, buildPreviewOpinion) continue to work
@@ -170,7 +174,7 @@ export interface WizardPositionV2 extends WizardPosition {
 }
 
 /**
- * WizardForm — the full collected state across all 5 pages. The
+ * WizardForm — the full collected state across all 6 pages. The
  * multi-page wizard owns this state; each page component receives a
  * slice + setters and emits intents via callbacks.
  *
@@ -178,8 +182,10 @@ export interface WizardPositionV2 extends WizardPosition {
  *   Side 2 — trustee info: trusteeName, trusteePhone, trusteeAddress.
  *              Email is read-only from the session and not stored here.
  *   Side 3 — beneficiaries: beneficiaries[].
- *   Side 4 — portfolio: positions[] (WizardPositionV2 with DeFi fields).
- *   Side 5 — review: confirmed (boolean), derived from the user checking
+ *   Side 4 — wallet structure: wallets (the structure chosen and the
+ *              public address of every wallet it needs).
+ *   Side 5 — portfolio: positions[] (WizardPositionV2 with DeFi fields).
+ *   Side 6 — review: confirmed (boolean), derived from the user checking
  *              the confirmation checkbox on the review page.
  */
 export interface WizardForm {
@@ -197,15 +203,18 @@ export interface WizardForm {
   // Side 3 — Beneficiaries
   beneficiaries: Beneficiary[];
 
-  // Side 4 — Positions (extended with DeFi fields)
+  // Side 4 — Wallet structure (which wallets, whose keys, which addresses)
+  wallets: WalletDraft;
+
+  // Side 5 — Positions (extended with DeFi fields)
   positions: WizardPositionV2[];
 
-  // Side 5 — Confirmation
+  // Side 6 — Confirmation
   confirmed: boolean;
 }
 
-/** The five multi-page wizard pages, in order. */
-export type MultiPageStep = 1 | 2 | 3 | 4 | 5;
+/** The six multi-page wizard pages, in order. */
+export type MultiPageStep = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Multi-page step metadata — the labels shown in the progress bar. */
 export const MULTI_PAGE_STEPS: ReadonlyArray<{
@@ -216,8 +225,9 @@ export const MULTI_PAGE_STEPS: ReadonlyArray<{
   { step: 1, label: "Trust details", shortLabel: "Trust" },
   { step: 2, label: "Trustee information", shortLabel: "Trustee" },
   { step: 3, label: "Beneficiaries", shortLabel: "Beneficiaries" },
-  { step: 4, label: "Assets & positions", shortLabel: "Assets" },
-  { step: 5, label: "Review & confirm", shortLabel: "Review" },
+  { step: 4, label: "Wallet structure", shortLabel: "Wallets" },
+  { step: 5, label: "Assets & positions", shortLabel: "Assets" },
+  { step: 6, label: "Review & confirm", shortLabel: "Review" },
 ];
 
 /** Trust-type options for the Side 1 select. */
@@ -272,7 +282,7 @@ export const REPORTING_LEVEL_OPTIONS: ReadonlyArray<{
   },
 ];
 
-/** DeFi position-type options for the Side 4 select. */
+/** DeFi position-type options for the Side 5 select. */
 export const DEFI_POSITION_TYPE_OPTIONS: ReadonlyArray<{
   value: DeFiPositionType;
   label: string;
@@ -711,7 +721,7 @@ export function makeEmptyBeneficiary(): Beneficiary {
 }
 
 /**
- * Build the initial empty position row (Side 4). Venue kind defaults to
+ * Build the initial empty position row (Side 5). Venue kind defaults to
  * "cex" (the most common — onboarding's first row is usually a CEX
  * balance). All DeFi metadata fields are blank so non-DeFi rows carry
  * no DeFi data on submit.
@@ -753,6 +763,8 @@ export function makeInitialWizardForm(): WizardForm {
     trusteePhone: "",
     trusteeAddress: "",
     beneficiaries: [makeEmptyBeneficiary()],
+    // No structure chosen: the wallet page starts with the choice.
+    wallets: emptyWalletDraft(),
     positions: [makeEmptyPositionV2()],
     confirmed: false,
   };
@@ -763,7 +775,7 @@ export function makeInitialWizardForm(): WizardForm {
  * data — the same portfolio the seed script writes for the demo user
  * (trustee@house.local). Used by the "Load demo data" button in the
  * onboarding wizard so a new user can see a complete, realistic trust
- * filled in across all 5 pages without typing anything.
+ * filled in across all 6 pages without typing anything.
  *
  * The portfolio (per eier direction):
  *   - CEX (binance):        BTC + USDC   — blue-chip + dry powder
@@ -775,10 +787,33 @@ export function makeInitialWizardForm(): WizardForm {
  * include a spouse (full reporting) + a son (summary reporting) so the
  * beneficiary page shows two realistic rows.
  *
+ * The wallets follow structure "Treasury + actions", as it suits two
+ * beneficiaries: a treasury wallet on Flare, one on XRPL, an actions
+ * wallet, and an approval wallet per beneficiary. The addresses are the
+ * same examples the seed gives the demo trust (`prisma/seed.ts`). They
+ * are made up and hold nothing.
+ *
  * `confirmed` is left false — the user still reviews and checks the
- * confirmation box on Side 5 before submitting.
+ * confirmation box on Side 6 before submitting.
  */
 export function makeDemoWizardForm(): WizardForm {
+  const demoBeneficiaries: Beneficiary[] = [
+    {
+      id: makeRowId(),
+      name: "Eleanor Smith",
+      email: "eleanor.smith@example.com",
+      relationship: "Spouse",
+      reportingLevel: "full",
+    },
+    {
+      id: makeRowId(),
+      name: "James Smith",
+      email: "james.smith@example.com",
+      relationship: "Son",
+      reportingLevel: "summary",
+    },
+  ];
+
   const demoPositions: WizardPositionV2[] = [
     // CEX (binance) — blue-chip + USDC for trading
     {
@@ -909,26 +944,69 @@ export function makeDemoWizardForm(): WizardForm {
     trusteePhone: "+1 (555) 123-4567",
     trusteeAddress: "1 Reserve Court, Geneva, Switzerland",
     // Side 3 — Beneficiaries
-    beneficiaries: [
+    beneficiaries: demoBeneficiaries,
+
+    // Side 4 — Wallet structure: "Treasury + actions" with example addresses
+    wallets: demoWalletDraft(demoBeneficiaries),
+
+    // Side 5 — Positions
+    positions: demoPositions,
+    // Side 6 — Confirmation (user still checks the box)
+    confirmed: false,
+  };
+}
+
+/**
+ * Wallet addresses for the demo trust. Public, made up, and holding
+ * nothing. The seed gives its demo trust the same ones.
+ */
+const DEMO_WALLET_ADDRESSES = {
+  treasuryFlare: "0x1111111111111111111111111111111111111111",
+  treasuryXrpl: "rN7n7otQDd6FczFgLdSqtcsAUxDkw6fzRH",
+  actions: "0x2222222222222222222222222222222222222222",
+  /** One per demo beneficiary, in the order they are listed. */
+  approvals: [
+    "0x3333333333333333333333333333333333333333",
+    "0x4444444444444444444444444444444444444444",
+  ],
+} as const;
+
+/**
+ * The demo trust's wallets: structure "Treasury + actions" with the
+ * example addresses, each named so nobody mistakes it for a real one.
+ */
+export function demoWalletDraft(
+  demoBeneficiaries: readonly Pick<Beneficiary, "id">[],
+): WalletDraft {
+  const treasury = (chain: "flare" | "xrpl", address: string) => ({
+    id: makeRowId(),
+    role: "treasury" as const,
+    chain,
+    address,
+    label: "Example — replace",
+  });
+  return {
+    structure: "split",
+    trustee: [
+      treasury("flare", DEMO_WALLET_ADDRESSES.treasuryFlare),
+      treasury("xrpl", DEMO_WALLET_ADDRESSES.treasuryXrpl),
       {
         id: makeRowId(),
-        name: "Eleanor Smith",
-        email: "eleanor.smith@example.com",
-        relationship: "Spouse",
-        reportingLevel: "full",
-      },
-      {
-        id: makeRowId(),
-        name: "James Smith",
-        email: "james.smith@example.com",
-        relationship: "Son",
-        reportingLevel: "summary",
+        role: "actions",
+        chain: "flare",
+        address: DEMO_WALLET_ADDRESSES.actions,
+        label: "Example — replace",
       },
     ],
-    // Side 4 — Positions
-    positions: demoPositions,
-    // Side 5 — Confirmation (user still checks the box)
-    confirmed: false,
+    beneficiaries: Object.fromEntries(
+      demoBeneficiaries.map((beneficiary, index) => [
+        beneficiary.id,
+        {
+          chain: "flare" as const,
+          address: DEMO_WALLET_ADDRESSES.approvals[index],
+        },
+      ]),
+    ),
   };
 }
 
@@ -991,7 +1069,7 @@ export function filterCompleteBeneficiaries(
 }
 
 /**
- * True if a Side 4 position row (V2) is complete enough to submit. A
+ * True if a Side 5 position row (V2) is complete enough to submit. A
  * row is complete when:
  *   - assetId is at least 1 char,
  *   - venue is at least 1 char,
@@ -1001,7 +1079,7 @@ export function filterCompleteBeneficiaries(
  * fields are recommended but NOT required for v1 — we accept partial
  * DeFi metadata because the user may not know the contract address yet.
  *
- * The wizard uses this to gate Next (Side 4 → Side 5): at least one row
+ * The wizard uses this to gate Next (Side 5 → Side 6): at least one row
  * must be complete.
  */
 export function isPositionV2Complete(p: WizardPositionV2): boolean {
@@ -1013,7 +1091,7 @@ export function isPositionV2Complete(p: WizardPositionV2): boolean {
 }
 
 /**
- * Filter Side 4 positions to only the complete, non-empty rows. Used
+ * Filter Side 5 positions to only the complete, non-empty rows. Used
  * by the wizard on submit so partial trailing rows are skipped.
  */
 export function filterCompletePositionsV2(
@@ -1023,7 +1101,7 @@ export function filterCompletePositionsV2(
 }
 
 /**
- * True if Side 4 is valid: at least one complete position row.
+ * True if Side 5 is valid: at least one complete position row.
  */
 export function isPositionsValidV2(
   positions: ReadonlyArray<WizardPositionV2>,
@@ -1116,11 +1194,16 @@ export function positionsV2ToInput(
 
 /**
  * Convert the wizard's beneficiaries to the OnboardingInput shape
- * (name + email + optional relationship + reportingLevel).
+ * (ref + name + email + optional relationship + reportingLevel).
+ *
+ * `ref` is the row's client-side id. The wallet setup names a
+ * beneficiary's wallet by it too; the service swaps it for the stored
+ * member id.
  */
 export function beneficiariesToInput(
   beneficiaries: ReadonlyArray<Beneficiary>,
 ): Array<{
+  ref: string;
   name: string;
   email: string;
   relationship?: string;
@@ -1128,11 +1211,13 @@ export function beneficiariesToInput(
 }> {
   return beneficiaries.map((b) => {
     const out: {
+      ref: string;
       name: string;
       email: string;
       relationship?: string;
       reportingLevel: "full" | "summary";
     } = {
+      ref: b.id,
       name: b.name.trim(),
       email: b.email.trim(),
       reportingLevel: b.reportingLevel,

@@ -51,5 +51,8 @@ export { LivePriceBadge } from "./live-price-badge";
 export { TrusteeView } from "./trustee-view";
 export type { TrusteeViewProps } from "./trustee-view";
 
+// Step 2b — the trust's wallet structure and public addresses (Settings → Wallets).
+export { WalletsPanel } from "./wallets-panel";
+
 export type { TrustSummary, TrustMode, TrustAiRole } from "./types";
 export { TRUST_MODE_META, TONE_CHIP_CLASS, DEFAULT_HOUSE_DAYS } from "./types";

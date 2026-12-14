@@ -19,7 +19,7 @@ import {
 } from "./types";
 
 // ---------------------------------------------------------------------------
-// Shared selects — used by the onboarding asset page (Side 4) and the
+// Shared selects — used by the onboarding asset page (Side 5) and the
 // "Add funds" panel, so neither has to duplicate the universe list or the
 // venue-kind metadata.
 // ---------------------------------------------------------------------------

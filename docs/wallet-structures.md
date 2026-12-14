@@ -7,7 +7,9 @@ ever allowed to do with it. The person creating the trust chooses one
 structure and supplies an address for every wallet it needs.
 
 The rules live in `src/server/domain/wallet-structures.ts` and are
-covered by `tests/wallet-structures.test.ts`.
+covered by `tests/wallet-structures.test.ts`. What the app does with them
+is covered by `tests/wallet-draft.test.ts`,
+`tests/onboarding-wallets.test.ts` and `tests/trust-wallets-route.test.ts`.
 
 ## 1. The rules every structure keeps
 
@@ -131,13 +133,62 @@ A well-formed address is not proof that whoever typed it holds the
 keys. Only a signature from the wallet shows that, and House does not
 ask for one yet.
 
-## 6. Status
+## 6. Where it is in the app
+
+**Onboarding, page 4 of 6 — "Wallet structure".** The wizard goes
+through three stages:
+
+1. **Choose.** A card per structure, with its drawing and who it suits.
+   The recommended one carries a badge and its reason. Nothing is
+   selected in advance.
+2. **Checklist.** The wallets that have to exist before any address can
+   be entered, and whose they are — including that every beneficiary
+   creates an approval wallet on Flare and hands over its address.
+3. **Addresses.** One field per wallet, checked while typing. A wrong
+   address is marked where it is; what is still missing is listed at the
+   bottom. "Next" stays disabled until the setup is complete.
+
+The review page shows the structure with every address. The trust is
+created with its wallets, or not at all: the server runs the same check
+again and names what is wrong.
+
+**Settings → Wallets.** The same drawing with the trust's addresses, and
+"Edit wallets" for changing them. The tab uses the same cards and fields
+as onboarding, and saving goes through the same check. Saving replaces
+the trust's stored wallets with what is on the page.
+
+A trust created before wallet structures existed has none. Its Wallets
+tab starts with the choice. The demo trust gets "Treasury + actions"
+with example addresses that hold nothing.
+
+**Stored** in the `TrustWallet` table (role, the beneficiary it belongs
+to, a name, the chain, the address) and `Trust.walletStructure` on the
+trust. The wallets are deleted with the trust.
+
+**Served** by `GET` and `PUT /api/trust/wallets`, for the signed-in
+user's own trust only. `GET` returns the structure (`null` until one is
+chosen), every wallet, every beneficiary with the address of their
+wallet, whether it all adds up (`complete`), and anything stored that
+House cannot read back (`problems`). `PUT` takes the structure and one
+entry per wallet; `422` means it does not add up, and the reasons are in
+the message.
+
+The parts are in `src/components/wallets/` (the draft the forms edit,
+the drawing, the cards, the address fields) and are shared by onboarding
+and the Wallets tab, so the two cannot drift apart.
+
+A copy of House on an older database needs `bun run db:push` once before
+this works. The change is additive; no data is lost.
+
+## 7. Status
 
 - **In place (step 2a):** the two structures, their rules, the address
   checks, and the tests.
-- **Not yet (steps 2b and 2c):** choosing a structure in onboarding and
-  keeping the addresses with the trust, and reading what Flare says
-  about the trustee's wallets.
+- **In place (step 2b):** choosing a structure in onboarding, the
+  addresses kept with the trust, the Wallets tab, the API, and the demo
+  trust's wallets.
+- **Not yet (step 2c):** reading what Flare says about the trustee's
+  wallets. The addresses are stored; nothing looks at a chain yet.
 
 ## Related
 
