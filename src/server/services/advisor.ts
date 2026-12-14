@@ -158,8 +158,10 @@ export class HouseAdvisor implements Advisor {
    * Compute NAV = sum of (position.quantity × mark.price) for every
    * position, in book currency. The book currency itself is a position
    * with mark price = 1.0 (set by the demo book). If a position has no
-   * mark, its value is 0 — but the advisor also emits a warning for it
-   * (see buildWarnings).
+   * mark, its value is 0 — it is missing from NAV and from every weight
+   * computed from it. The advisor also emits a warning for each such
+   * asset (see buildWarnings), because a NAV that silently skips a
+   * holding is worse than no NAV at all.
    */
   private computeNav(bookState: BookState): number {
     let nav = 0;
@@ -401,7 +403,8 @@ export class HouseAdvisor implements Advisor {
    * whatever the warning flags. Severity:
    *   - critical : force de-risk (dry powder < critical, leverage > cap)
    *   - warn     : soft breach (dry powder < floor, single-asset > cap,
-   *                 aggressive > cap)
+   *                 aggressive > cap), or a held asset with no price — it
+   *                 is left out of NAV, so the numbers are incomplete
    *   - info     : informational (uncategorized asset)
    */
   private buildWarnings(
@@ -508,6 +511,28 @@ export class HouseAdvisor implements Advisor {
             "Review the asset; if it belongs in a lower-risk sleeve, record a mandate change moving it.",
         });
       }
+    }
+
+    // Unpriced assets — a position without a mark counts as zero, so it
+    // is missing from NAV and from every weight in this opinion. Without
+    // this warning the opinion reads as a complete picture of the book.
+    // One warning per asset, however many positions hold it.
+    const unpriced = new Set<string>();
+    for (const position of bookState.positions) {
+      if (!bookState.marks[position.assetId]) {
+        unpriced.add(position.assetId);
+      }
+    }
+    for (const assetId of unpriced) {
+      warnings.push({
+        id: `warn-unpriced-${assetId}`,
+        severity: "warn",
+        code: "unpriced-asset",
+        title: `${assetId} has no price`,
+        message: `No price source covers ${assetId}. It is left out of NAV and out of every weight in this opinion, which therefore covers only the rest of the book.`,
+        remediation:
+          "Remove the position, or connect a price source for it, before acting on this advice.",
+      });
     }
 
     return warnings;

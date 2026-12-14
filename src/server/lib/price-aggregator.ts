@@ -26,7 +26,9 @@
  *     in v1). FTSO + CCXT run as cross-checks; if CoinGecko is down,
  *     fall to CCXT mid, then to reference.
  *   - RLUSD/stETH/other: CoinGecko primary. If down → reference.
- *   - Unknown custom assets: reference ($1.0 fallback, flagged low).
+ *   - Unknown custom assets: no price. The aggregator does not invent
+ *     one — `resolveAssetPrice` returns null and callers leave the asset
+ *     out of NAV and say so.
  *
  * Cross-check divergence detection:
  *   - When 2+ sources return a price for the same asset, the aggregator
@@ -61,7 +63,9 @@ export type PriceSourceTier =
   | "coingecko" // CoinGecko aggregator
   | "reference-fallback" // CoinGecko down, using reference
   | "reference-prices-v0" // Asset not on any live source
-  | "reference-prices-v0-fallback"; // Unknown asset, $1.0 fallback
+  | "unpriced"; // No source covers the asset. Never produced by the
+  //              // aggregator itself — attached by callers via
+  //              // `resolveAssetPrice` returning null.
 
 /** Confidence classification for UI display. */
 export type PriceConfidence =
@@ -135,7 +139,7 @@ const SOURCE_LABELS: Record<PriceSourceTier, string> = {
   coingecko: "CoinGecko",
   "reference-fallback": "Reference (live down)",
   "reference-prices-v0": "Reference price",
-  "reference-prices-v0-fallback": "Reference $1.00",
+  unpriced: "No price source",
 };
 
 // ---------------------------------------------------------------------------
@@ -171,6 +175,45 @@ export async function fetchAggregatedPrices(): Promise<AggregatedPriceResult> {
     pendingPromise = null;
   });
   return pendingPromise;
+}
+
+/** The mark for one asset the trust actually holds, and where it came from. */
+export interface ResolvedPrice {
+  /** Unit price in USD (book currency). Always finite and > 0. */
+  price: number;
+  /** Provenance: which tier, how confident, whether it is a reference value. */
+  detail: AssetPriceDetail;
+}
+
+/**
+ * Resolve the mark for a held asset from an aggregated result.
+ *
+ * Returns null when no source covers the asset. That is a real answer,
+ * not a gap to paper over: a position without a price is worth an
+ * unknown amount, so callers leave it out of NAV and report it as
+ * unpriced (`priceSource: "unpriced"`). It used to be marked at $1.00
+ * per unit, which turned any quantity into a confident-looking number.
+ *
+ * Every server code path that values a position goes through here. Keep
+ * it that way rather than reading `prices[key]` directly, so "unpriced"
+ * cannot quietly become a price again.
+ */
+export function resolveAssetPrice(
+  assetId: string,
+  aggregated: AggregatedPriceResult,
+): ResolvedPrice | null {
+  const key = assetId.toLowerCase();
+  const price = aggregated.prices[key];
+  const detail = aggregated.details[key];
+  if (
+    typeof price !== "number" ||
+    !Number.isFinite(price) ||
+    price <= 0 ||
+    !detail
+  ) {
+    return null;
+  }
+  return { price, detail };
 }
 
 /**
@@ -243,10 +286,13 @@ async function doAggregate(): Promise<AggregatedPriceResult> {
       const chosen = coingeckoAvail ?? ccxtAvail ?? ftsoAvail!;
       primaryPrice = chosen.price;
       primarySource = chosen.source;
-    } else {
-      // No live source — use reference price.
+    } else if (ref.price !== null) {
+      // No live source — use reference price. The loop walks the
+      // reference table, so the lookup cannot come back empty.
       primaryPrice = ref.price;
-      primarySource = ref.source as PriceSourceTier;
+      primarySource = "reference-prices-v0";
+    } else {
+      continue;
     }
 
     // Compute divergence (max bps between any two available sources).
@@ -265,7 +311,6 @@ async function doAggregate(): Promise<AggregatedPriceResult> {
     let isFallback: boolean;
     if (
       primarySource === "reference-prices-v0" ||
-      primarySource === "reference-prices-v0-fallback" ||
       primarySource === "reference-fallback"
     ) {
       confidence = "fallback";

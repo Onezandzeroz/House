@@ -1,8 +1,7 @@
 import type { Mark } from "../domain/book";
 import { MarkKind } from "../domain/book";
 import { HouseError } from "../domain/errors";
-import { fetchAggregatedPrices } from "../lib/price-aggregator";
-import { referencePrice } from "../lib/reference-prices";
+import { fetchAggregatedPrices, resolveAssetPrice } from "../lib/price-aggregator";
 import type { AsyncResult, ServiceInfo } from "./types";
 import { ServiceHealth } from "./types";
 
@@ -21,12 +20,17 @@ import { ServiceHealth } from "./types";
  *
  * `health` is for introspection by the foundation route / ops dashboard.
  * v1 CoingeckoMarketService is "healthy" by construction (live fetch with
- * reference fallback — caller får ALLTID en pris).
+ * reference fallback — caller får en pris for hvert asset en kilde
+ * dekker, og en `no-price`-feil for alle andre).
  */
 export interface MarketService {
   /**
    * Reference mark for an asset in the book currency. CoinGecko-shaped:
    * a single mid, no liquidity context beyond 24h volume.
+   *
+   * Fails with `no-price` when no source covers the asset. There is no
+   * default price: a mark made up for an unknown asset would flow into
+   * NAV, and from `getExecutableMark` into order sizing.
    */
   getReferenceMark(
     assetId: string,
@@ -70,15 +74,15 @@ export interface MarketService {
  *
  * Implementation notes (Task 36):
  *   - Reference marks: live CoinGecko `/simple/price` with 60s cache + dedup
- *     (se coingecko-client.ts). Fallback to REFERENCE_PRICES on failure —
- *     caller får ALLTID en pris.
+ *     (se coingecko-client.ts). Fallback to REFERENCE_PRICES on failure.
+ *     Et asset ingen kilde dekker gir `no-price` — ikke en mark.
  *   - Executable marks: v1 = reference (single mid). Produksjon bytter til
  *     venue-mid med top-of-book depth fra CEX-adapter.
  *   - Venue health: v1 antar alle venues "healthy". Produksjon sjekker
  *     faktisk API-status per venue.
- *   - `source`-feltet på Mark indikerer "coingecko" (live), "reference-
- *     fallback" (CoinGecko nede), eller "reference-prices-v0[-fallback]"
- *     (asset ikke på CoinGecko).
+ *   - `source`-feltet på Mark er pristieren fra price-aggregator
+ *     ("ftso" / "ccxt" / "coingecko" / "reference-fallback" /
+ *     "reference-prices-v0").
  *
  * Math caveat: v0 bruker JS Number. Produksjon MÅ bruke fixed-point decimal
  * lib. Prisene formateres med 8 desimaler (høy presisjon — små assets som
@@ -87,43 +91,38 @@ export interface MarketService {
  */
 export class CoingeckoMarketService implements MarketService {
   /**
-   * Reference mark for en asset i book currency. Henter live CoinGecko-
-   * pris (60s cache); fallback til reference-pris hvis CoinGecko er nede
-   * ELLER asset ikke er på CoinGecko.
+   * Reference mark for en asset i book currency. Henter live priser
+   * (60s cache); fallback til reference-pris hvis alle kildene er nede
+   * ELLER asset ikke er på et live-kilde.
    *
-   * `Mark.source` settes til:
-   *   - "coingecko"               — live CoinGecko-pris.
-   *   - "reference-fallback"      — CoinGecko ute, bruker reference-pris.
-   *   - "reference-prices-v0"      — asset ikke på CoinGecko (kunne ikke
-   *                                 hentes live), bruker reference-pris.
-   *   - "reference-prices-v0-fallback" — asset ukjent, fallback 1.0.
+   * Feiler med `no-price` hvis ingen kilde dekker assetet.
+   *
+   * `Mark.source` settes til pristieren: "ftso", "ccxt", "coingecko"
+   * (live) eller "reference-fallback" / "reference-prices-v0".
    */
   async getReferenceMark(
     assetId: string,
     _bookCurrency: string,
   ): AsyncResult<Mark> {
     try {
-      const { prices, source } = await fetchAggregatedPrices();
-      const key = assetId.toLowerCase();
-      const livePrice = prices[key];
-
-      let price: number;
-      let markSource: string;
-
-      if (typeof livePrice === "number" && Number.isFinite(livePrice)) {
-        // Live CoinGecko-pris tilgjengelig.
-        price = livePrice;
-        markSource = source === "live" ? "coingecko" : "reference-fallback";
-      } else {
-        // Asset ikke i live-pris-data — bruk reference-pris.
-        const ref = referencePrice(assetId);
-        price = ref.price;
-        markSource = ref.source;
+      const aggregated = await fetchAggregatedPrices();
+      const resolved = resolveAssetPrice(assetId, aggregated);
+      if (!resolved) {
+        return {
+          ok: false,
+          error: new HouseError(
+            "no-price",
+            `No price source covers ${assetId}.`,
+          ),
+        };
       }
+
+      const price = resolved.price;
+      const markSource = resolved.detail.source;
 
       const now = new Date();
       const mark: Mark = {
-        id: `mark-ref-${key}-${now.getTime()}`,
+        id: `mark-ref-${assetId.toLowerCase()}-${now.getTime()}`,
         bookId: "", // Mark er book-agnostisk i v1 — caller binder til Book.
         assetId,
         kind: MarkKind.Reference,

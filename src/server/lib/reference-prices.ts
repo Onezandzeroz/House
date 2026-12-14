@@ -14,9 +14,11 @@
  *   - ETH = 2500
  *   - SOL = 130
  *   - Andre kjente assets — se tabellen under.
- *   - Default fallback: 1.0 med en warning (caller må markere confidence
- *     lavt). UNKNOWN_ASSET_FLAG returneres fra `referencePrice` så
- *     caller vet at prisen er en fallback.
+ *   - Ukjente assets: INGEN pris. `referencePrice` returnerer
+ *     `price: null`. Den pleide å returnere 1.0 med et `known: false`-
+ *     flagg som caller skulle videreformidle — ingen gjorde det, så en
+ *     million PEPE sto som en $1 000 000-posisjon. Null kan ikke droppes
+ *     på samme måte; typetvinger caller til å håndtere det.
  *
  * Math caveat: v0 bruker JS Number. Produksjon MÅ bruke fixed-point
  * decimal lib (decimal.js / bignumber.js). Ikke installer i v0 — dette
@@ -62,35 +64,33 @@ export const REFERENCE_PRICES: Readonly<Record<string, number>> = Object.freeze(
 });
 
 /**
- * Default fallback-pris for ukjente assets. 1.0 USDC — caller må
- * markere confidence lavt (se `referencePrice` returverdi-flagg).
- */
-export const UNKNOWN_ASSET_FALLBACK_PRICE = 1.0;
-
-/**
- * Result av reference-price-oppslag. `confidence` er lavt hvis prisen
- * er en fallback (asset ikke i tabellen).
+ * Result av reference-price-oppslag. `price` er null hvis assetet ikke
+ * er i tabellen — det er ingen fallback-pris.
  */
 export interface ReferencePriceResult {
-  /** Pris i USDC (book currency). */
-  price: number;
-  /** True hvis asset er i REFERENCE_PRICES; false hvis fallback. */
+  /** Pris i USDC (book currency), eller null hvis assetet er ukjent. */
+  price: number | null;
+  /** True hvis asset er i REFERENCE_PRICES. */
   known: boolean;
-  /** Source-string for audit / display. */
+  /** Source-string for audit / display. "unpriced" hvis ukjent. */
   source: string;
 }
 
 /**
  * Slå opp reference-pris for en asset. Case-insensitive. For ukjente
- * assets returneres 1.0 USDC med `known: false` så caller kan markere
- * confidence lavt og logge en warning.
+ * assets returneres `price: null` — 1.0 USDC er ikke et anslag på
+ * noe som helst, så det lages ikke en pris. Callere som verdisetter
+ * posisjoner går via `resolveAssetPrice` (price-aggregator.ts), som
+ * foretrekker live priser og lar ukjente assets være upriserte.
  *
  * Pure function; ingen side-effects eller I/O. Trygg å kalle fra både
  * server og seed-script.
  */
 export function referencePrice(assetId: string): ReferencePriceResult {
   const key = assetId.toLowerCase();
-  const price = REFERENCE_PRICES[key];
+  const price = Object.hasOwn(REFERENCE_PRICES, key)
+    ? REFERENCE_PRICES[key]
+    : undefined;
   if (typeof price === "number") {
     return {
       price,
@@ -99,8 +99,8 @@ export function referencePrice(assetId: string): ReferencePriceResult {
     };
   }
   return {
-    price: UNKNOWN_ASSET_FALLBACK_PRICE,
+    price: null,
     known: false,
-    source: "reference-prices-v0-fallback",
+    source: "unpriced",
   };
 }

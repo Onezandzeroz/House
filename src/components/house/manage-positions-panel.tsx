@@ -129,6 +129,8 @@ interface PositionRowClient {
   confidence: string;
   category: "stable" | "conservative" | "balanced" | "aggressive";
   estValue: string;
+  /** Ingen priskilde dekker assetet — verdien er ukjent, ikke $0.00. */
+  unpriced?: boolean;
 }
 
 /** PositionsList — speiler service-typen (men deserialisert fra JSON). */
@@ -139,6 +141,7 @@ interface PositionsListClient {
   nav: string;
   bookCurrency: string;
   positionsCount: number;
+  unpricedAssets?: string[];
 }
 
 /** Fetch state for posisjonslisten. */
@@ -666,9 +669,15 @@ function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
           {position.venue}
         </span>
         <span className="text-[10px] text-muted-foreground">·</span>
-        <span className="font-mono text-xs text-foreground house-num">
-          ${trimMoney(position.estValue)}
-        </span>
+        {position.unpriced ? (
+          <span className="font-mono text-xs text-warn-foreground/80">
+            no price
+          </span>
+        ) : (
+          <span className="font-mono text-xs text-foreground house-num">
+            ${trimMoney(position.estValue)}
+          </span>
+        )}
       </div>
       <Button
         type="button"
@@ -722,6 +731,7 @@ function PositionsCount({ state }: { state: PositionsState }) {
   if (state.kind === "error") {
     return null;
   }
+  const unpricedCount = state.data.unpricedAssets?.length ?? 0;
   return (
     <span className="text-xs text-muted-foreground">
       <span className="font-mono text-foreground house-num">
@@ -731,6 +741,13 @@ function PositionsCount({ state }: { state: PositionsState }) {
       <span className="font-mono text-foreground house-num">
         ${trimMoney(state.data.nav)}
       </span>
+      {unpricedCount > 0 && (
+        <span className="text-warn-foreground/80">
+          {" "}
+          · excludes {unpricedCount} {unpricedCount === 1 ? "asset" : "assets"}{" "}
+          with no price
+        </span>
+      )}
     </span>
   );
 }

@@ -11,7 +11,7 @@ import {
   Sector,
   Tooltip,
 } from "recharts";
-import { Plus } from "lucide-react";
+import { AlertTriangle, Plus } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -398,6 +398,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
     killSwitchActive,
     regime,
     simulateLive = false,
+    unpricedAssets,
   } = props;
 
   const data = useMemo(
@@ -410,6 +411,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
         aiRole,
         killSwitchActive,
         regime,
+        unpricedAssets,
       }),
     [
       snapshot,
@@ -419,6 +421,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
       aiRole,
       killSwitchActive,
       regime,
+      unpricedAssets,
     ],
   );
 
@@ -670,7 +673,12 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
   }, [middleData, containerSize]);
 
   if (!data.hasPositions) {
-    return <EmptyState trustName={data.trustName} />;
+    return (
+      <EmptyState
+        trustName={data.trustName}
+        unpricedAssets={data.unpricedAssets}
+      />
+    );
   }
 
   // Pinned-ring-glow overlay — shown when ANY pin is set (inner, middle,
@@ -1184,11 +1192,43 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
 
         <Separator className="house-hairline" />
 
+        {/* Held assets with no price. Sits above the KPI strip because NAV
+         * and dry powder are plain numbers there and would read as
+         * complete without it. */}
+        {data.unpricedAssets.length > 0 && (
+          <UnpricedNotice assets={data.unpricedAssets} />
+        )}
+
         {/* KPI strip — dry powder + NAV + positions + AI role. Now sits
          * UNDER the pie (no side legend to its right). */}
         <PortfolioSummaryStrip data={data} />
       </CardContent>
     </Card>
+  );
+}
+
+/**
+ * Notice that NAV leaves held assets out. `assets` is non-empty — the
+ * caller checks.
+ */
+function UnpricedNotice({ assets }: { assets: string[] }) {
+  const singular = assets.length === 1;
+  return (
+    <div
+      role="status"
+      className="flex items-start gap-2 rounded-lg border border-warn/40 bg-warn/15 px-3 py-2 text-xs leading-snug text-warn-foreground"
+    >
+      <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+      <p>
+        <strong>
+          NAV excludes {assets.length} {singular ? "asset" : "assets"} with no
+          price source:
+        </strong>{" "}
+        <span className="font-mono">{assets.join(", ")}</span>.{" "}
+        {singular ? "Its value is unknown, so it is" : "Their values are unknown, so they are"}{" "}
+        left out of NAV, the sleeve weights and the dry-powder figure.
+      </p>
+    </div>
   );
 }
 
@@ -1498,9 +1538,31 @@ function venueKindLabel(kind: string): string {
 // Empty state — when the trust has no positions yet. Shown in place of
 // the pie + cards so the card never renders a degenerate single-slice
 // donut.
+//
+// Also reached when every holding is unpriced: nothing has a value to
+// chart. That is not an empty book, and the copy says so.
 // ---------------------------------------------------------------------------
 
-function EmptyState({ trustName }: { trustName?: string }) {
+function EmptyState({
+  trustName,
+  unpricedAssets,
+}: {
+  trustName?: string;
+  unpricedAssets: string[];
+}) {
+  // Positions that exist but cannot be priced leave nothing to draw. The
+  // owner needs to hear that this is why, not that the trust is empty.
+  const onlyUnpriced = unpricedAssets.length > 0;
+  const singular = unpricedAssets.length === 1;
+  const body = onlyUnpriced
+    ? `The trust holds ${unpricedAssets.join(", ")}, but no price source covers ${
+        singular ? "it" : "them"
+      }, so there is no value to chart. ${
+        singular ? "The holding is" : "The holdings are"
+      } listed below.`
+    : `${
+        trustName ? `The trust “${trustName}” has ` : "The trust has "
+      }no holdings. Once positions are added — through onboarding or live position sync — the three-ring pie chart will render here as the main overview: inner sleeves, middle assets, outer venues. Each asset in the middle ring will get its own info-card around the pie.`;
   return (
     <Card
       aria-labelledby="portfolio-pie-chart-title"
@@ -1514,9 +1576,10 @@ function EmptyState({ trustName }: { trustName?: string }) {
           House Asset Allocation
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          The three-ring donut — sleeves, assets, venues — will appear here
-          once positions are added. Each asset will get its own info-card
-          around the pie.
+          The three-ring donut — sleeves, assets, venues — will appear here{" "}
+          {onlyUnpriced
+            ? "once a price source covers the holdings."
+            : "once positions are added. Each asset will get its own info-card around the pie."}
         </p>
         <Separator className="house-hairline" />
       </CardHeader>
@@ -1548,16 +1611,9 @@ function EmptyState({ trustName }: { trustName?: string }) {
           </div>
 
           <p className="font-serif text-2xl font-semibold tracking-tight text-foreground">
-            No positions yet
+            {onlyUnpriced ? "Nothing to value yet" : "No positions yet"}
           </p>
-          <p className="max-w-md text-sm text-muted-foreground">
-            {trustName ? `The trust “${trustName}” has ` : "The trust has "}
-            no holdings. Once positions are added — through onboarding or
-            live position sync — the three-ring pie chart will render here
-            as the main overview: inner sleeves, middle assets, outer
-            venues. Each asset in the middle ring will get its own
-            info-card around the pie.
-          </p>
+          <p className="max-w-md text-sm text-muted-foreground">{body}</p>
         </div>
       </CardContent>
     </Card>

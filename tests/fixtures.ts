@@ -25,17 +25,19 @@ import { MarketRegime, type RegimeState } from "@/server/domain/regime";
 
 const NOW = new Date("2026-12-14T00:00:00.000Z");
 
-/** One holding in a test book: how much, and at what price per unit. */
+/** One holding in a test book: how much, and at what price per unit.
+ *  `price: null` is a holding no price source covers — it gets a
+ *  position and no mark. */
 export interface HeldAsset {
   assetId: string;
   quantity: string;
-  price: string;
+  price: string | null;
 }
 
 /**
- * A one-account book with one free position and one reference mark per
- * asset. Enough for the policy engine (which reads marks) and the
- * advisor (which reads positions and marks).
+ * A one-account book with one free position per asset and a reference
+ * mark for every asset that has a price. Enough for the policy engine
+ * (which reads marks) and the advisor (which reads positions and marks).
  */
 export function makeBookState(
   assets: HeldAsset[],
@@ -68,22 +70,21 @@ export function makeBookState(
     updatedAt: NOW,
   }));
 
-  const marks = Object.fromEntries(
-    assets.map((a, i) => [
-      a.assetId,
-      {
-        id: `mark-${i + 1}`,
-        bookId: "book-1",
-        assetId: a.assetId,
-        kind: MarkKind.Reference,
-        price: a.price,
-        liquidity: null,
-        source: "test",
-        observedAt: NOW,
-        createdAt: NOW,
-      },
-    ]),
-  );
+  const marks: BookState["marks"] = {};
+  for (const [i, a] of assets.entries()) {
+    if (a.price === null) continue;
+    marks[a.assetId] = {
+      id: `mark-${i + 1}`,
+      bookId: "book-1",
+      assetId: a.assetId,
+      kind: MarkKind.Reference,
+      price: a.price,
+      liquidity: null,
+      source: "test",
+      observedAt: NOW,
+      createdAt: NOW,
+    };
+  }
 
   return {
     bookId: "book-1",

@@ -42,8 +42,12 @@ import {
   type SoftPrefer,
   type EthicsToggles,
 } from "../domain/ethics";
-import { referencePrice } from "../lib/reference-prices";
-import { fetchAggregatedPrices, type AssetPriceDetail, type PriceAggregationSummary } from "../lib/price-aggregator";
+import {
+  fetchAggregatedPrices,
+  resolveAssetPrice,
+  type AssetPriceDetail,
+  type PriceAggregationSummary,
+} from "../lib/price-aggregator";
 import type { AsyncResult } from "./types";
 import { HouseError } from "../domain/errors";
 
@@ -107,10 +111,13 @@ export interface AddPositionInput {
  * felter for UI-en:
  *   - `category` : RiskCategory fra `categorizeAsset(assetId)` — for
  *                  sleeve-badge-farge på raden.
- *   - `estValue` : quantity × referencePrice, formatert som fixed-precision
+ *   - `estValue` : quantity × mark (live pris der en kilde dekker assetet,
+ *                  reference-pris ellers), formatert som fixed-precision
  *                  string (v0 Number-basert; se JSDoc-advarselen i
- *                  getPortfolio). "0.00" hvis assetet ikke har en
- *                  referansepris.
+ *                  getPortfolio). "0.00" hvis assetet ikke har noen pris.
+ *   - `unpriced` : true hvis ingen priskilde dekker assetet. Posisjonen
+ *                  er da verdt et ukjent beløp — ikke $0 — og er tatt ut
+ *                  av NAV. UI-en må vise den som uprisert, ikke som $0.00.
  *   - `venue`     : Account.venue (lable for venue-feltet).
  *   - `venueKind` : Account.kind (cex / evm-wallet / solana-wallet /
  *                   stake-defi).
@@ -136,12 +143,17 @@ export interface PositionRow {
   confidence: string;
   category: RiskCategory;
   estValue: string;
+  unpriced: boolean;
 }
 
 /**
  * PositionsList — respons-shape for GET /api/trust/positions. Inkluderer
  * posisjonene + trust-level felter (NAV, book currency, positionsCount) så
  * panelet kan vise en header uten å kalle /api/portfolio separat.
+ *
+ * NAV er summen av `estValue` og utelater upriserte posisjoner.
+ * `unpricedAssets` lister dem (sortert etter sleeve, deretter assetId) så
+ * headeren kan si at NAV er ufullstendig.
  */
 export interface PositionsList {
   trustId: string;
@@ -150,6 +162,7 @@ export interface PositionsList {
   nav: string;
   bookCurrency: string;
   positionsCount: number;
+  unpricedAssets: string[];
 }
 
 /**
@@ -204,9 +217,11 @@ export interface PortfolioSnapshotAsset {
   assetId: string;
   /** Total mengde på tvers av alle venues. */
   quantity: string;
-  /** Reference-pris i book currency (v0: REFERENCE_PRICES). */
+  /** Mark-pris i book currency (live der en kilde dekker assetet, ellers
+   *  reference-pris). "0" for et uprisert asset — se `priceSource`. */
   price: string;
-  /** Total verdi på tvers av alle venues. */
+  /** Total verdi på tvers av alle venues. 0 for et uprisert asset: verdien
+   *  er ukjent, ikke null, og assetet er tatt ut av NAV. */
   value: string;
   /** Vekt av NAV (bps, 0..10000). */
   weightBps: number;
@@ -217,13 +232,16 @@ export interface PortfolioSnapshotAsset {
    *  unik (account.venue, account.kind). */
   venues: PortfolioSnapshotVenue[];
   /** Price source for this asset (e.g. "ftso", "ccxt", "coingecko",
-   *  "reference-fallback"). Undefined for backward compatibility. */
+   *  "reference-fallback"), or "unpriced" when no source covers it.
+   *  Undefined for backward compatibility. */
   priceSource?: string;
   /** Confidence level: "high" | "medium" | "low" | "fallback".
    *  Undefined for backward compatibility. */
   priceConfidence?: string;
   /** True if this asset's price came from the hardcoded reference
-   *  fallback (increases uncertainty). Undefined for backward compat. */
+   *  fallback (increases uncertainty), or if there is no price at all —
+   *  check `priceSource === "unpriced"` to tell the two apart. Undefined
+   *  for backward compat. */
   priceIsFallback?: boolean;
 }
 
@@ -248,9 +266,16 @@ export interface PortfolioSnapshotSleeve {
  *
  *   - `mode` / `aiRole` / `killSwitchActive` : trust-state speilet så
  *     UI-en kan vise modus + ai-rolle + kill-switch uten ekstra kall.
- *   - `nav` : sum av (quantity × reference price) over alle posisjoner,
- *              i book currency (default USDC). String for fixed-point.
- *   - `dryPowderBps` : stable-sleeve vekt i bps (0..10000).
+ *   - `nav` : sum av (quantity × mark price) over alle posisjoner som har
+ *              en pris, i book currency (default USDC). String for
+ *              fixed-point. Posisjoner uten priskilde er IKKE med — de
+ *              står i `unpricedAssets`.
+   *   - `unpricedAssets` : assetId-ene trusten holder som ingen priskilde
+   *              dekker (sortert etter sleeve, deretter assetId). De står
+   *              fortsatt i `sleeves` med verdi 0 og `priceSource:
+   *              "unpriced"`, så listevisninger kan vise dem. En tom liste
+   *              betyr at NAV dekker hele boken.
+   *   - `dryPowderBps` : stable-sleeve vekt i bps (0..10000).
  *   - `dryPowderStatus` : fem-soners klassifikasjon (se advisor.ts).
  *   - `sleeves` : 4 sleeves, hver med assets + current weight + NAV-
  *                  contribution. Stable-sleeve er "dry powder". Hver
@@ -278,6 +303,10 @@ export interface PortfolioSnapshot {
   positionsCount: number;
   priceSource: "live" | "fallback";
   asOf: Date;
+  /** Assets the trust holds that no price source covers. They are left
+   *  out of `nav` and out of every weight; each is still listed in
+   *  `sleeves` with `priceSource: "unpriced"`. Empty = NAV is complete. */
+  unpricedAssets: string[];
   /** NEW: per-asset price source detail (keyed by lowercase assetId).
    *  Undefined for backward compatibility (pre-aggregator responses). */
   priceDetails?: Record<string, AssetPriceDetail>;
@@ -895,19 +924,29 @@ export class PrismaTrustService implements TrustService {
         };
       }
 
+      // Samme priser som /api/portfolio (modul-cache, 60 s) så NAV-headeren
+      // her matcher pie-chartet. Listen brukte bare reference-priser, så
+      // panelet viste et stale NAV ved siden av det live.
+      const prices = await fetchAggregatedPrices();
+
       // Index accounts by id so each position can resolve its venue.
       const accountsById = new Map(book.accounts.map((a) => [a.id, a]));
 
       let nav = 0;
+      const unpriced = new Set<string>();
       const rows: PositionRow[] = book.positions.map((p) => {
         const account = p.account ?? (p.accountId ? accountsById.get(p.accountId) ?? null : null);
         const venue = account?.venue ?? "<orphan>";
         const venueKind = (account?.kind ?? "cex") as PositionRow["venueKind"];
         const category = categorizeAsset(p.assetId);
         const qty = Number(p.quantity);
-        const price = referencePrice(p.assetId).price;
-        const value = Number.isFinite(qty) && qty > 0 ? qty * price : 0;
+        // Uprisert asset → verdi 0 og `unpriced` satt. Det er et ukjent
+        // beløp, ikke $1.00 per enhet.
+        const mark = resolveAssetPrice(p.assetId, prices);
+        const value =
+          mark && Number.isFinite(qty) && qty > 0 ? qty * mark.price : 0;
         nav += value;
+        if (!mark) unpriced.add(p.assetId);
         return {
           id: p.id,
           assetId: p.assetId,
@@ -919,6 +958,7 @@ export class PrismaTrustService implements TrustService {
           confidence: p.confidence,
           category,
           estValue: formatMoney(value),
+          unpriced: !mark,
         };
       });
 
@@ -944,6 +984,7 @@ export class PrismaTrustService implements TrustService {
           nav: formatMoney(nav),
           bookCurrency: book.bookCurrency,
           positionsCount: rows.length,
+          unpricedAssets: sortBySleeve(unpriced),
         },
       };
     } catch (err) {
@@ -1130,10 +1171,12 @@ export class PrismaTrustService implements TrustService {
    *   3. venues (operasjonelt) — per (account.venue, account.kind) inni
    *      hver asset: hvor er hver eiendel forvaltet?
    *
-   * NAV = sum av (quantity × referencePrice) over alle posisjoner. For
-   * ukjente assets (ikke i REFERENCE_PRICES) brukkes fallback 1.0 —
-   * confidence markeres lavt av caller (v0: ingen confidence i
-   * PortfolioSnapshot; advisory har warnings).
+   * NAV = sum av (quantity × mark price) over alle posisjoner som har en
+   * pris (live først, reference som fallback). Et asset ingen priskilde
+   * dekker får verdi 0 og `priceSource: "unpriced"` og står i
+   * `unpricedAssets`. Tidligere ble det satt til 1.00 per enhet — et
+   * påfunnet tall som gjorde 1 000 000 PEPE til en $1 000 000-posisjon.
+   * Uten en pris er verdien ukjent, og da er den ikke med i NAV.
    *
    * Posisjoner hentes med `account`-relasjon populert slik at venue +
    * venueKind kan leses per posisjon. Orphan-posisjoner (ingen Account)
@@ -1218,7 +1261,6 @@ export class PrismaTrustService implements TrustService {
             quantitySum: number;
             valueSum: number;
             price: number;
-            known: boolean;
             entryPrice: string | null;
             priceSource?: string;
             priceConfidence?: string;
@@ -1233,6 +1275,7 @@ export class PrismaTrustService implements TrustService {
       };
 
       let nav = 0;
+      const unpriced = new Set<string>();
       const valueByCategory: Record<RiskCategory, number> = {
         stable: 0,
         conservative: 0,
@@ -1244,20 +1287,16 @@ export class PrismaTrustService implements TrustService {
         const qty = Number(p.quantity);
         if (!Number.isFinite(qty) || qty <= 0) continue;
 
-        // Resolve price: live CoinGecko først (Task 36), så reference.
-        // `livePrices.prices` inneholder ALLTID alle REFERENCE_PRICES (vi
-        // merger inn live-data over reference-data i fetchLivePrices), så
-        // lookup her vil normalt returnere en pris; hvis asset ikke er i
-        // noen tabell, fall tilb til referencePrice sin 1.0 fallback.
-        const key = p.assetId.toLowerCase();
-        const live = livePrices.prices[key];
-        const ref = referencePrice(p.assetId);
-        const price =
-          typeof live === "number" && Number.isFinite(live)
-            ? live
-            : ref.price;
+        // Resolve price: live først (Task 36), så reference — via
+        // resolveAssetPrice, den eneste veien til en pris. Ingen kilde
+        // dekker assetet → null: verdien er ukjent, posisjonen teller som
+        // 0 i NAV, og assetet står i `unpricedAssets`. (Tidligere ble den
+        // satt til 1.00 per enhet, uten flagg i responsen.)
+        const mark = resolveAssetPrice(p.assetId, livePrices);
+        const price = mark?.price ?? 0;
         const value = qty * price;
         nav += value;
+        if (!mark) unpriced.add(p.assetId);
 
         // Composite risk scoring upgrade: when a position carries DeFi
         // metadata (positionType + protocol), use categorizePosition to
@@ -1281,17 +1320,17 @@ export class PrismaTrustService implements TrustService {
         const sleeveBucket = sleeveByCat[category];
         let assetBucket = sleeveBucket.get(p.assetId);
         if (!assetBucket) {
-          const detail = livePrices.details[key];
           assetBucket = {
             venueByVenueKey: new Map(),
             quantitySum: 0,
             valueSum: 0,
             price,
-            known: ref.known,
             entryPrice: p.entryPrice ?? null,
-            priceSource: detail?.source,
-            priceConfidence: detail?.confidence,
-            priceIsFallback: detail?.isFallback,
+            // Uprisert = ingen kilde i det hele tatt. Det er ikke en
+            // fallback-pris, så det får sin egen source-verdi.
+            priceSource: mark ? mark.detail.source : "unpriced",
+            priceConfidence: mark ? mark.detail.confidence : "fallback",
+            priceIsFallback: mark ? mark.detail.isFallback : true,
           };
           sleeveBucket.set(p.assetId, assetBucket);
         }
@@ -1411,6 +1450,7 @@ export class PrismaTrustService implements TrustService {
         positionsCount: positions.length,
         priceSource: livePrices.source,
         asOf: new Date(),
+        unpricedAssets: sortBySleeve(unpriced),
         priceDetails: livePrices.details,
         priceSummary: livePrices.summary,
       };
@@ -1778,9 +1818,12 @@ export class PrismaTrustService implements TrustService {
 
   /**
    * Ta et nytt snapshot av nåværende book-tilstand. Beregner:
-   *   - `nav` : sum (qty × referencePrice) over alle posisjoner, i book
-   *              currency. v0 Number-basert (se JSDoc-advarsel på
-   *              getPortfolio).
+   *   - `nav` : sum (qty × mark price) over alle posisjoner som har en
+   *              pris, i book currency. v0 Number-basert (se JSDoc-
+   *              advarselen på getPortfolio). Upriserte posisjoner er ikke
+   *              med — raden har ikke noe felt som sier at NAV er
+   *              ufullstendig, så en trust med upriserte assets får en
+   *              NAV-historikk som dekker bare den prisede delen.
    *   - `weights` : JSON-blob `{ assetId: weightBps }` for drift-view.
    *              Ett entry per posisjon-asset (aggregert over venues).
    *   - `drawdownBps` : (peakNAV - currentNAV) / peakNAV × 10000, clamped
@@ -1828,14 +1871,11 @@ export class PrismaTrustService implements TrustService {
         for (const p of book.positions) {
           const qty = Number(p.quantity);
           if (!Number.isFinite(qty) || qty <= 0) continue;
-          const key = p.assetId.toLowerCase();
-          const live = livePrices.prices[key];
-          const ref = referencePrice(p.assetId);
-          const price =
-            typeof live === "number" && Number.isFinite(live)
-              ? live
-              : ref.price;
-          const value = qty * price;
+          const mark = resolveAssetPrice(p.assetId, livePrices);
+          // Uprisert asset → 0 i NAV (samme regel som getPortfolio, så
+          // snapshot-NAV matcher /api/portfolio). Raden lagrer ikke at
+          // NAV er ufullstendig — se JSDoc.
+          const value = qty * (mark?.price ?? 0);
           nav += value;
           valueByAsset.set(p.assetId, (valueByAsset.get(p.assetId) ?? 0) + value);
         }
@@ -2200,4 +2240,17 @@ function formatMoney(n: number): string {
 function formatNumber(n: number): string {
   // Trim trailing zeros after the decimal but keep at least 2 decimals.
   return Number(n.toFixed(6)).toString();
+}
+
+/**
+ * Sort asset ids by sleeve (canonical order), then alphabetically, so the
+ * list of unpriced assets reads in the same order as the portfolio.
+ */
+function sortBySleeve(assetIds: Iterable<string>): string[] {
+  return Array.from(assetIds).sort((a, b) => {
+    const bySleeve =
+      RISK_CATEGORY_ORDER.indexOf(categorizeAsset(a)) -
+      RISK_CATEGORY_ORDER.indexOf(categorizeAsset(b));
+    return bySleeve !== 0 ? bySleeve : a.localeCompare(b);
+  });
 }

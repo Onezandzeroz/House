@@ -18,8 +18,7 @@ import { BankrollPrinciplesSchema } from "../domain/bankroll";
 import type { RegimeMark } from "../services/regime-detector";
 
 import type { TrustWithRelations } from "../services/trust-service";
-import { referencePrice } from "./reference-prices";
-import { fetchAggregatedPrices } from "./price-aggregator";
+import { fetchAggregatedPrices, resolveAssetPrice } from "./price-aggregator";
 import { fetchOhlcvHistory } from "./ccxt-client";
 
 /**
@@ -34,10 +33,11 @@ import { fetchOhlcvHistory } from "./ccxt-client";
  * Konverteringsregler:
  *   - accounts fra trust.books[0].accounts (rent admin-metadata).
  *   - positions fra trust.books[0].positions (samme shape som DB-raden).
- *   - marks: per assetId fra REFERENCE_PRICES (v0; Phase 1 bytter til
- *     MarketService). BTC + ETH får en 7-sample 90-dagers history så
- *     regime-detektoren har noe å tygge på — samme demo-history som
- *     demo-book.ts bruker.
+ *   - marks: per assetId fra de aggregerte prisene (live først, reference
+ *     som fallback). Et asset ingen priskilde dekker får INGEN mark —
+ *     advisor tar det da ut av NAV og advarer om det. BTC + ETH får en
+ *     7-sample 90-dagers history så regime-detektoren har noe å tygge
+ *     på — samme demo-history som demo-book.ts bruker.
  *   - mode: fra trust.mode (mode-synk mellom Trust og Book gjøres i
  *     trust-service.setMode).
  *   - killSwitchActive: fra trust.killedAt !== null.
@@ -136,9 +136,11 @@ const ETH_REFERENCE_HISTORY: { t: Date; price: string }[] = [
  * — ethvert asset som er på boket er i universe; advisory slår ikke av
  * noe bare fordi det mangler fra en hardkodet liste).
  *
- * Priser (Task 36): henter live CoinGecko-priser (60s cache) ÉN gang
- * i starten av metoden; bruker live pris hvis tilgjengelig, fallback til
- * REFERENCE_PRICES hvis CoinGecko er nede ELLER asset ikke er på CoinGecko.
+ * Priser (Task 36): henter aggregerte priser (60s cache) ÉN gang i
+ * starten av metoden; bruker live pris hvis tilgjengelig, fallback til
+ * REFERENCE_PRICES hvis alle kildene er nede ELLER assetet ikke er på
+ * noe live-kilde. Et asset ingen kilde dekker får ingen mark og ingen
+ * lot — det får ikke en påfunnet pris.
  * `priceSource` på AdvisoryInput propageres til /api/advisory slik at UI-en
  * (Task 38) kan vise Live-pulse vs Fallback-badge.
  *
@@ -152,7 +154,7 @@ export async function buildAdvisoryInputFromTrust(
   if (!book) return null;
 
   // Hent live priser ÉN gang (modul-cache deler på tvers av samtidige
-  // kall). Hvis CoinGecko er nede, returneres REFERENCE_PRICES med
+  // kall). Hvis alle kildene er nede, returneres reference-priser med
   // source="fallback" — vi fortsetter uansett.
   const livePrices = await fetchAggregatedPrices();
 
@@ -186,47 +188,38 @@ export async function buildAdvisoryInputFromTrust(
     updatedAt: p.updatedAt,
   }));
 
-  // Lots: v0 bruker en lot per posisjon med cost = quantity × pris (live
-  // hvis tilgjengelig, ellers reference). Phase 3 fyller lots fra fill-
-  // reconciliation.
-  const lots: Lot[] = book.positions.map((p) => {
-    const ref = referencePrice(p.assetId);
-    const live = livePrices.prices[p.assetId.toLowerCase()];
-    const price =
-      typeof live === "number" && Number.isFinite(live) ? live : ref.price;
-    const qty = Number(p.quantity);
-    const cost = (qty * price).toFixed(2);
-    return {
-      id: `lot-${p.id}`,
-      bookId,
-      assetId: p.assetId,
-      quantity: p.quantity,
-      costLocal: cost,
-      venue: accountVenue(accounts, p.accountId),
-      acquiredAt: new Date(now.getTime() - 1000 * 60 * 60 * 24 * 90),
-      decisionId: null,
-      createdAt: now,
-    };
-  });
-
-  // Marks: per assetId fra live priser (Task 36) med reference-fallback.
-  // BTC + ETH får history så regime-detektoren har noe å tygge på.
+  // Lots + marks bare for assets en priskilde dekker. Et uprisert asset
+  // får ingen mark — advisor verdisetter det da til 0 (ute av NAV) og
+  // gir en `unpriced-asset`-advarsel. Tidligere fikk det en mark på 1.00.
+  const lots: Lot[] = [];
   const seenAssets = new Set<string>();
   const marksRecord: Record<string, Mark> = {};
   const regimeMarks: RegimeMark[] = [];
   for (const p of book.positions) {
+    const mark = resolveAssetPrice(p.assetId, livePrices);
+    if (!mark) continue;
+
+    // Lots: v0 bruker en lot per posisjon med cost = quantity × pris (live
+    // hvis tilgjengelig, ellers reference). Phase 3 fyller lots fra fill-
+    // reconciliation.
+    const qty = Number(p.quantity);
+    lots.push({
+      id: `lot-${p.id}`,
+      bookId,
+      assetId: p.assetId,
+      quantity: p.quantity,
+      costLocal: (qty * mark.price).toFixed(2),
+      venue: accountVenue(accounts, p.accountId),
+      acquiredAt: new Date(now.getTime() - 1000 * 60 * 60 * 24 * 90),
+      decisionId: null,
+      createdAt: now,
+    });
+
+    // Marks: én per assetId (live hvis tilgjengelig, ellers reference).
+    // BTC + ETH får history så regime-detektoren har noe å tygge på.
     if (seenAssets.has(p.assetId)) continue;
     seenAssets.add(p.assetId);
-    const ref = referencePrice(p.assetId);
-    const live = livePrices.prices[p.assetId.toLowerCase()];
-    const price =
-      typeof live === "number" && Number.isFinite(live) ? live : ref.price;
-    const priceStr = String(price);
-    // source: "coingecko" hvis vi brukte live-data, ellers reference-source.
-    const source =
-      typeof live === "number" && Number.isFinite(live)
-        ? (livePrices.source === "live" ? "coingecko" : "reference-fallback")
-        : ref.source;
+    const priceStr = String(mark.price);
     marksRecord[p.assetId] = {
       id: `mark-${p.assetId.toLowerCase()}`,
       bookId,
@@ -234,7 +227,7 @@ export async function buildAdvisoryInputFromTrust(
       kind: MarkKind.Reference,
       price: priceStr,
       liquidity: null,
-      source,
+      source: mark.detail.source,
       observedAt: now,
       createdAt: now,
     };

@@ -28,6 +28,13 @@ import { Skeleton } from "@/components/ui/skeleton";
  *      count. Tooltip lists which sources are active (FTSO, CCXT,
  *      CoinGecko).
  *
+ *   1b. "unpriced"             → amber AlertTriangle + "Unpriced" + count.
+ *      Highest priority. The trust holds assets no price source covers;
+ *      they are left out of NAV, so every number on the page is
+ *      incomplete until they are priced or removed. Read from
+ *      `unpricedAssets`, not from `priceSummary` (which describes the
+ *      reference universe, not this trust's book).
+ *
  *   2. "partial-fallback"     → amber dot + "Partial fallback" + count.
  *      Tooltip warns that N asset(s) are using hardcoded reference
  *      prices because all live sources failed for them. This is the
@@ -64,6 +71,7 @@ interface PriceSummary {
 interface PortfolioPriceInfo {
   priceSource?: "live" | "fallback";
   priceSummary?: PriceSummary;
+  unpricedAssets?: string[];
 }
 
 type BadgeState =
@@ -71,6 +79,7 @@ type BadgeState =
   | { kind: "live"; sources: string[] }
   | { kind: "partial-fallback"; fallbackCount: number; sources: string[] }
   | { kind: "divergence-warning"; count: number; sources: string[] }
+  | { kind: "unpriced"; assets: string[] }
   | { kind: "fallback" }
   | { kind: "error" };
 
@@ -81,7 +90,6 @@ const SOURCE_LABELS: Record<string, string> = {
   coingecko: "CoinGecko",
   "reference-fallback": "Reference (live down)",
   "reference-prices-v0": "Reference price",
-  "reference-prices-v0-fallback": "Reference $1.00",
 };
 
 export function LivePriceBadge() {
@@ -113,6 +121,52 @@ export function LivePriceBadge() {
 
   if (state.kind === "loading") {
     return <Skeleton className="h-6 w-24 rounded-full" />;
+  }
+
+  // Unpriced holdings — NAV is incomplete. Rendered ahead of every
+  // price-quality state: stale prices are a smaller problem than
+  // holdings missing from the total altogether.
+  if (state.kind === "unpriced") {
+    const count = state.assets.length;
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            type="button"
+            aria-label={`Unpriced — ${count} held ${count === 1 ? "asset" : "assets"} with no price source, left out of NAV`}
+            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
+          >
+            <Badge
+              variant="outline"
+              className="gap-1.5 border-warn/40 bg-warn/15 text-warn-foreground text-[10px] uppercase tracking-widest"
+            >
+              <AlertTriangle className="size-3" aria-hidden />
+              Unpriced
+              <span className="house-num">·{count}</span>
+            </Badge>
+          </button>
+        </TooltipTrigger>
+        <TooltipContent
+          side="bottom"
+          className="bg-popover text-popover-foreground border border-border max-w-xs"
+        >
+          <p className="flex items-start gap-1.5 text-xs leading-snug">
+            <AlertTriangle className="mt-0.5 size-3 shrink-0 text-warn-foreground" aria-hidden />
+            <span>
+              <strong>
+                {count} held {count === 1 ? "asset has" : "assets have"} no
+                price source:
+              </strong>{" "}
+              <span className="font-mono">{state.assets.join(", ")}</span>.{" "}
+              {count === 1 ? "Its value is" : "Their values are"} unknown, so{" "}
+              {count === 1 ? "it is" : "they are"} left out of NAV and out of
+              every weight. The allocation shown covers only the rest of the
+              book.
+            </span>
+          </p>
+        </TooltipContent>
+      </Tooltip>
+    );
   }
 
   // Fallback (all sources down) OR error — same safe-default render.
@@ -262,12 +316,27 @@ export function LivePriceBadge() {
 /**
  * Classify the portfolio response into a badge state.
  *
- * Priority: fallback (all down) > partial-fallback (some down) >
- * divergence-warning (sources disagree) > live (all good).
+ * Priority: unpriced (holdings missing from NAV) > fallback (all down) >
+ * partial-fallback (some down) > divergence-warning (sources disagree) >
+ * live (all good).
  */
 function classify(data: PortfolioPriceInfo | null): BadgeState {
   // No data → safe default (fallback).
-  if (!data || !data.priceSource) {
+  if (!data) {
+    return { kind: "fallback" };
+  }
+
+  // Held assets with no price. Ahead of the price-quality states: a
+  // missing holding makes NAV incomplete however good the other prices
+  // are.
+  const unpriced = Array.isArray(data.unpricedAssets)
+    ? data.unpricedAssets
+    : [];
+  if (unpriced.length > 0) {
+    return { kind: "unpriced", assets: unpriced };
+  }
+
+  if (!data.priceSource) {
     return { kind: "fallback" };
   }
 

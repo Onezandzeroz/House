@@ -76,6 +76,8 @@ export interface PositionCardData {
   value: string;
   weightBps: number;
   source: "live" | "fallback";
+  /** Price source tier, or "unpriced" when no source covers the asset —
+   *  the card then shows the value as unknown instead of a number. */
   priceSource?: string;
   priceConfidence?: string;
   priceIsFallback?: boolean;
@@ -194,7 +196,7 @@ const PRICE_SOURCE_SHORT: Record<string, string> = {
   coingecko: "CoinGecko",
   "reference-fallback": "Ref",
   "reference-prices-v0": "Ref",
-  "reference-prices-v0-fallback": "Ref",
+  unpriced: "No price source",
 };
 
 function PriceSourceChip({
@@ -272,6 +274,10 @@ export function PositionCard({ row }: { row: PositionCardData }) {
   const sleeveMeta = SLEEVE_META[row.sleeve];
   const pnl = computePnl(row);
   const isStable = categorizeAsset(row.assetId) === "stable";
+  // No price source covers this asset. Its value is unknown — not $0.00,
+  // and not the $1.00 a unit it used to be shown at — and it is not part
+  // of NAV.
+  const unpriced = row.priceSource === "unpriced";
   const name = assetName(row.assetId);
   const description = assetDescription(row.assetId);
 
@@ -333,13 +339,25 @@ export function PositionCard({ row }: { row: PositionCardData }) {
             <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
               Cost Basis
             </span>
-            {isStable || row.entryPrice === null ? (
+            {isStable ? (
               <>
                 <span className="font-mono text-base text-muted-foreground/50">
                   $1.00 / unit
                 </span>
                 <span className="font-mono text-xs text-muted-foreground/50">
                   Par value
+                </span>
+              </>
+            ) : row.entryPrice === null ? (
+              // Only stablecoins are $1.00 by definition. A volatile
+              // asset with no recorded entry price has an unknown cost
+              // basis — it is not "par".
+              <>
+                <span className="font-mono text-base text-muted-foreground/50">
+                  —
+                </span>
+                <span className="font-mono text-xs text-muted-foreground/50">
+                  No entry price recorded
                 </span>
               </>
             ) : (
@@ -368,14 +386,27 @@ export function PositionCard({ row }: { row: PositionCardData }) {
                 priceIsFallback={row.priceIsFallback}
               />
             </div>
-            <span className="font-serif text-xl font-bold text-foreground house-num">
-              ${formatMoney(row.price)}
-              <span className="text-[12px] font-normal text-muted-foreground/60"> / unit</span>
-            </span>
-            <span className="font-mono text-[13px] text-muted-foreground/70 house-num">
-              ${formatMoney(row.value)}
-              <span className="text-[12px] text-muted-foreground/60"> total</span>
-            </span>
+            {unpriced ? (
+              <>
+                <span className="text-base text-muted-foreground">
+                  No price
+                </span>
+                <span className="font-mono text-[13px] text-warn-foreground/80 house-num">
+                  Left out of NAV — value unknown
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="font-serif text-xl font-bold text-foreground house-num">
+                  ${formatMoney(row.price)}
+                  <span className="text-[12px] font-normal text-muted-foreground/60"> / unit</span>
+                </span>
+                <span className="font-mono text-[13px] text-muted-foreground/70 house-num">
+                  ${formatMoney(row.value)}
+                  <span className="text-[12px] text-muted-foreground/60"> total</span>
+                </span>
+              </>
+            )}
           </div>
         </div>
 

@@ -544,12 +544,14 @@ export interface PortfolioSnapshotAsset {
    *  asset. One entry per unique (account.venue, account.kind). Empty
    *  in the AdvisoryOpinion-path (only the snapshot path populates it). */
   venues: PortfolioSnapshotVenue[];
-  /** Price source tier (e.g. "ftso", "ccxt", "coingecko", "reference-fallback").
-   *  Undefined for backward compatibility with pre-aggregator responses. */
+  /** Price source tier (e.g. "ftso", "ccxt", "coingecko", "reference-fallback"),
+   *  or "unpriced" when no source covers the asset. Undefined for backward
+   *  compatibility with pre-aggregator responses. */
   priceSource?: string;
   /** Confidence level: "high" | "medium" | "low" | "fallback". */
   priceConfidence?: string;
-  /** True if this asset fell back to hardcoded reference prices. */
+  /** True if this asset's price came from hardcoded reference prices, or
+   *  if it has no price at all (`priceSource === "unpriced"`). */
   priceIsFallback?: boolean;
 }
 
@@ -577,6 +579,10 @@ export interface PortfolioSnapshot {
    *  viser en Live-pulse eller Fallback-badge basert på dette feltet. */
   priceSource?: "live" | "fallback";
   asOf: Date | string;
+  /** Assets the trust holds that no price source covers. They are left
+   *  out of `nav` and out of every weight, but still listed in `sleeves`
+   *  with `priceSource: "unpriced"`. Undefined/empty = NAV is complete. */
+  unpricedAssets?: string[];
 }
 
 /**
@@ -607,6 +613,9 @@ export interface NormalizedPortfolio {
   aiRole: AiRole;
   killSwitchActive: boolean;
   hasPositions: boolean;
+  /** Held assets no price source covers — excluded from `nav` and from
+   *  every weight above. Empty when the NAV covers the whole book. */
+  unpricedAssets: string[];
   trustName?: string;
   asOf?: Date | string;
 }
@@ -644,6 +653,13 @@ export interface PortfolioPieChartProps {
    * receive ticks from MarketService. Defaults to false.
    */
   simulateLive?: boolean;
+  /**
+   * Held assets that no price source covers — shown as a notice that NAV
+   * excludes them. Read from the snapshot when present; set this only
+   * for sources that carry no `unpricedAssets` (the AdvisoryOpinion path,
+   * e.g. the onboarding preview).
+   */
+  unpricedAssets?: string[];
 }
 
 // ---------------------------------------------------------------------------
@@ -729,6 +745,7 @@ export function toPieData(props: PortfolioPieChartProps): NormalizedPortfolio {
     aiRole = "advisor",
     killSwitchActive = false,
     regime = "ranging",
+    unpricedAssets,
   } = props;
 
   // Sleeve target weights — used by the legend's drift arrows. If the
@@ -822,6 +839,7 @@ export function toPieData(props: PortfolioPieChartProps): NormalizedPortfolio {
       aiRole: snapshot.aiRole,
       killSwitchActive: snapshot.killSwitchActive,
       hasPositions: totalWeightBps > 0,
+      unpricedAssets: unpricedAssets ?? snapshot.unpricedAssets ?? [],
       trustName: snapshot.trustName,
       asOf: snapshot.asOf,
     };
@@ -921,6 +939,7 @@ export function toPieData(props: PortfolioPieChartProps): NormalizedPortfolio {
       aiRole,
       killSwitchActive,
       hasPositions: totalWeightBps > 0,
+      unpricedAssets: unpricedAssets ?? [],
       asOf: opinion.asOf,
     };
   }
@@ -941,5 +960,6 @@ export function toPieData(props: PortfolioPieChartProps): NormalizedPortfolio {
     aiRole,
     killSwitchActive,
     hasPositions: false,
+    unpricedAssets: unpricedAssets ?? [],
   };
 }
