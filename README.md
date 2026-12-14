@@ -45,7 +45,7 @@ The signer is **isolated** — the AI service has no IAM path to it. Model outpu
 - **Styling**: Tailwind CSS 4 + shadcn/ui (New York style)
 - **Database**: Prisma ORM with SQLite (portable to Postgres)
 - **Auth**: NextAuth.js v4 (Credentials provider, JWT sessions)
-- **Market Data**: CoinGecko API (live prices with 60s cache, reference-price fallback)
+- **Market Data**: CoinGecko, exchange tickers (CCXT) and the Flare FTSO oracle — read off the chain and through Flare's MCP server — with a 60s cache and a flagged reference-price fallback
 - **Charts**: Recharts + Framer Motion
 - **Runtime**: Bun
 
@@ -74,7 +74,7 @@ After onboarding: full-screen golden checkmark success animation → lands on Po
 - **Radial in-slice labels** — text inside each slice, top pointing outward from centre
 - **Info cards** around the pie with bent lead-lines (Z-shape connectors)
 - **Hover-expand** cards (thumbnail → full detail with framer-motion)
-- **Live NAV** from CoinGecko prices (60s cache, reference fallback)
+- **Live NAV** from several price sources (CoinGecko, exchanges, Flare's FTSO oracle); 60s cache, reference fallback
 - **Positions table** with entry price + P&L per position
 - **KPI strip** — dry powder %, NAV, positions count, AI role
 
@@ -103,6 +103,23 @@ After onboarding: full-screen golden checkmark success animation → lands on Po
 - **Entry/Exit price** column in decision log
 - **CSV export** of decision log
 - **Take snapshot** button (manual NAV snapshot)
+
+### Flare data (MCP)
+House reads [Flare's MCP server](https://dev.flare.network/network/guides/flare-mcp-server), a read-only data server that Flare hosts at `https://mcp.flare.network/mcp`. No key is needed.
+
+- **Prices.** It is a second route to the FTSO oracle, next to the direct chain read. The chain read sets the price when it has one; the MCP reading fills in for assets it does not cover, and the two cross-check each other. A gap between them lowers the price's confidence, like any disagreement between sources.
+- **Status.** `GET /api/flare/status` (signed-in users only) says whether the server answers, how the Flare chain is doing, and what the last error was.
+- **Failure is contained.** Calls time out (8 s), are cached (prices for 60 s) and are shared when they arrive together. After three failures in a row the client pauses for two minutes; a rate limit pauses it for as long as the server asks. The portfolio then prices from the other sources.
+- **Read-only.** Nothing in House signs or sends through it. The server can also build unsigned transactions and read rewards, delegation and FAssets. House does not use those yet.
+
+Configuration is optional — see `FLARE_MCP_URL`, `FLARE_MCP_NETWORK` and `FLARE_MCP_TIMEOUT_MS` in `.env.example`. To run the server yourself:
+
+```bash
+git clone https://github.com/flare-foundation/flare-network-mcp && cd flare-network-mcp
+docker build -t flare-mcp .
+docker run -d -p 8080:3000 flare-mcp     # its default port 3000 is House's
+# then set FLARE_MCP_URL=http://127.0.0.1:8080/mcp
+```
 
 ## Getting Started
 
@@ -205,7 +222,8 @@ The demo trust "Smith Family Reserve" includes:
 │   │       ├── trust/            # Trust CRUD + positions + mandate + ethics + decisions + snapshots + mode
 │   │       ├── portfolio/        # Portfolio snapshot (3-level hierarchy)
 │   │       ├── advisory/         # Advisory opinion (regime + dry powder + allocation)
-│   │       └── foundation/       # Foundation status
+│   │       ├── foundation/       # Foundation status
+│   │       └── flare/            # Flare MCP connection status
 │   ├── components/
 │   │   ├── ui/                   # shadcn/ui component library
 │   │   ├── auth/                 # Login/signup modal
@@ -216,7 +234,7 @@ The demo trust "Smith Family Reserve" includes:
 │   ├── server/
 │   │   ├── domain/               # Type contracts (Intent, Mandate, Policy, Ethics, Book, etc.)
 │   │   ├── services/            # Service interfaces (BookService, MarketService, PolicyEngine, Signer, AIHouse)
-│   │   └── lib/                  # CoinGecko client, reference prices, demo book, trust-book adapter
+│   │   └── lib/                  # Price sources (CoinGecko, CCXT, Flare FTSO, Flare MCP client), reference prices, price aggregator, trust-book adapter
 │   ├── lib/
 │   │   ├── auth.ts               # NextAuth options
 │   │   ├── auth-helpers.ts       # requireAuth() + getAuthUserId()
@@ -277,7 +295,9 @@ bun test --test-name-pattern "kill switch"   # tests whose name matches
 They cover the safety-critical pure logic and need no database or network:
 the policy gate (check order, stop-on-reject, kill switch, universe, ethics),
 the mode ladder, sleeve categorisation, the advisor (dry-powder zones,
-allocation advice, warnings), the regime detector, and the domain schemas.
+allocation advice, warnings), the regime detector, the domain schemas, the
+price aggregator, the Flare MCP client (against a local stand-in for Flare's
+server in `tests/helpers/`) and the Flare status route.
 
 Tests have their own `tsconfig` (`tests/tsconfig.json`) so the test runner's
 type definitions stay out of the app. `bun run typecheck` checks both.

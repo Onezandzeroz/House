@@ -2,11 +2,13 @@ import { describe, expect, test } from "bun:test";
 
 import {
   aggregatePrices,
+  resolveAssetPrice,
   type PriceSourceReadings,
 } from "@/server/lib/price-aggregator";
 import type { LivePriceResult } from "@/server/lib/coingecko-client";
 import type { CcxtTicker } from "@/server/lib/ccxt-client";
 import type { FtsoPriceResult } from "@/server/lib/flare-ftso-client";
+import type { FtsoPrices } from "@/server/lib/flare-mcp-client";
 import { REFERENCE_PRICES } from "@/server/lib/reference-prices";
 
 const NOW = new Date("2026-12-14T00:00:00.000Z");
@@ -40,6 +42,11 @@ function ftso(prices: Record<string, number>): FtsoPriceResult {
   };
 }
 
+/** The same oracle, read through Flare's MCP server. */
+function mcp(prices: Record<string, number>): FtsoPrices {
+  return { readings: prices, observedAt: null, noFeed: [] };
+}
+
 function ccxt(
   prices: Record<string, number>,
 ): Record<string, CcxtTicker | null> {
@@ -62,6 +69,7 @@ function ccxt(
 
 const NOTHING_LIVE: PriceSourceReadings = {
   ftso: null,
+  ftsoMcp: null,
   coingecko: null,
   ccxt: {},
 };
@@ -71,6 +79,7 @@ describe("price aggregator — which source wins", () => {
     const result = aggregatePrices(
       {
         ftso: ftso({ btc: 83000 }),
+        ftsoMcp: null,
         coingecko: coingeckoLive({ btc: 83100 }),
         ccxt: ccxt({ btc: 83050 }),
       },
@@ -97,6 +106,7 @@ describe("price aggregator — which source wins", () => {
     const result = aggregatePrices(
       {
         ftso: ftso({ btc: 83000 }),
+        ftsoMcp: null,
         coingecko: coingeckoDown(),
         ccxt: ccxt({ btc: 83050 }),
       },
@@ -114,7 +124,7 @@ describe("price aggregator — which source wins", () => {
 
   test("with CoinGecko down and only FTSO answering, FTSO is used", () => {
     const result = aggregatePrices(
-      { ftso: ftso({ btc: 83000 }), coingecko: coingeckoDown(), ccxt: {} },
+      { ftso: ftso({ btc: 83000 }), ftsoMcp: null, coingecko: coingeckoDown(), ccxt: {} },
       NOW,
     );
 
@@ -124,7 +134,7 @@ describe("price aggregator — which source wins", () => {
 
   test("with CoinGecko down and nothing else answering, the asset is honestly on a reference price", () => {
     const result = aggregatePrices(
-      { ftso: null, coingecko: coingeckoDown(), ccxt: {} },
+      { ftso: null, ftsoMcp: null, coingecko: coingeckoDown(), ccxt: {} },
       NOW,
     );
 
@@ -147,6 +157,7 @@ describe("price aggregator — which source wins", () => {
     const result = aggregatePrices(
       {
         ftso: ftso({ flr: 0.0042 }),
+        ftsoMcp: null,
         coingecko: coingeckoLive({ flr: 0.02 }),
         ccxt: {},
       },
@@ -178,6 +189,7 @@ describe("price aggregator — confidence", () => {
     const result = aggregatePrices(
       {
         ftso: ftso({ btc: 83000 }),
+        ftsoMcp: null,
         coingecko: coingeckoLive({ btc: 85000 }),
         ccxt: {},
       },
@@ -198,6 +210,7 @@ describe("price aggregator — confidence", () => {
     const result = aggregatePrices(
       {
         ftso: ftso({ btc: 83000 }),
+        ftsoMcp: null,
         // 60 bps apart.
         coingecko: coingeckoLive({ btc: 83500 }),
         ccxt: {},
@@ -231,5 +244,152 @@ describe("price aggregator — confidence", () => {
 
     expect(result.source).toBe("live");
     expect(result.summary.fallbackCount).toBe(REFERENCE_ASSETS - 1);
+  });
+});
+
+describe("price aggregator — FTSO by two routes", () => {
+  test("when the chain read is missing, the MCP reading stands in as FTSO", () => {
+    // The chain read covers eight assets; the MCP server covers more
+    // (aave here). Those get a live price instead of a reference one.
+    const result = aggregatePrices(
+      {
+        ftso: null,
+        ftsoMcp: mcp({ flr: 0.0042, btc: 83000, aave: 90 }),
+        coingecko: coingeckoDown(),
+        ccxt: {},
+      },
+      NOW,
+    );
+
+    expect(result.prices).toMatchObject({ flr: 0.0042, btc: 83000, aave: 90 });
+    expect(result.details.flr).toMatchObject({
+      source: "ftso",
+      confidence: "high",
+      sources: ["ftso"],
+    });
+    expect(result.details.aave).toMatchObject({ source: "ftso", isFallback: false });
+  });
+
+  test("FLR takes the FTSO price over CoinGecko's, whichever route it came by", () => {
+    const result = aggregatePrices(
+      {
+        ftso: null,
+        ftsoMcp: mcp({ flr: 0.0042 }),
+        coingecko: coingeckoLive({ flr: 0.02 }),
+        ccxt: {},
+      },
+      NOW,
+    );
+
+    expect(result.prices.flr).toBe(0.0042);
+    expect(result.details.flr?.source).toBe("ftso");
+  });
+
+  test("when both routes answer, the chain read sets the price", () => {
+    const result = aggregatePrices(
+      {
+        ftso: ftso({ flr: 0.0042, btc: 83000 }),
+        ftsoMcp: mcp({ flr: 0.0041, btc: 82000 }),
+        coingecko: coingeckoDown(),
+        ccxt: {},
+      },
+      NOW,
+    );
+
+    expect(result.prices).toMatchObject({ flr: 0.0042, btc: 83000 });
+    expect(result.details.flr?.source).toBe("ftso");
+    expect(result.details.btc?.source).toBe("ftso");
+  });
+
+  test("when the two routes agree they are one source, and nothing else changes", () => {
+    const result = aggregatePrices(
+      {
+        ftso: ftso({ btc: 83000 }),
+        ftsoMcp: mcp({ btc: 83000 }),
+        coingecko: coingeckoLive({ btc: 83100 }),
+        ccxt: ccxt({ btc: 83050 }),
+      },
+      NOW,
+    );
+
+    // The same answer as with the chain read alone.
+    expect(result.prices.btc).toBe(83100);
+    expect(result.details.btc).toMatchObject({
+      confidence: "high",
+      divergenceBps: 12,
+      sources: ["ftso", "ccxt", "coingecko"],
+    });
+  });
+
+  test("a gap between the two routes lowers confidence like any other disagreement", () => {
+    const medium = aggregatePrices(
+      {
+        ftso: ftso({ btc: 83000 }),
+        // 96 bps apart.
+        ftsoMcp: mcp({ btc: 83800 }),
+        coingecko: coingeckoLive({ btc: 83050 }),
+        ccxt: {},
+      },
+      NOW,
+    );
+    expect(medium.prices.btc).toBe(83050);
+    expect(medium.details.btc).toMatchObject({
+      confidence: "medium",
+      divergenceBps: 96,
+      sources: ["ftso", "coingecko"],
+    });
+    expect(medium.summary.divergenceWarningCount).toBe(0);
+
+    const low = aggregatePrices(
+      {
+        ftso: ftso({ btc: 83000 }),
+        ftsoMcp: mcp({ btc: 85000 }),
+        coingecko: coingeckoLive({ btc: 83050 }),
+        ccxt: {},
+      },
+      NOW,
+    );
+    expect(low.details.btc).toMatchObject({ confidence: "low", divergenceBps: 241 });
+    expect(low.summary.divergenceWarningCount).toBe(1);
+  });
+
+  test("a failed MCP call leaves every price as it was", () => {
+    const result = aggregatePrices(
+      {
+        ftso: ftso({ btc: 83000 }),
+        ftsoMcp: null,
+        coingecko: coingeckoLive({ btc: 83100 }),
+        ccxt: ccxt({ btc: 83050 }),
+      },
+      NOW,
+    );
+
+    expect(result.prices.btc).toBe(83100);
+    expect(result.details.btc).toMatchObject({
+      confidence: "high",
+      divergenceBps: 12,
+      sources: ["ftso", "ccxt", "coingecko"],
+    });
+  });
+
+  test("an MCP reading that is not a usable price is ignored", () => {
+    const result = aggregatePrices(
+      { ...NOTHING_LIVE, ftsoMcp: mcp({ btc: Number.NaN, flr: 0 }) },
+      NOW,
+    );
+
+    expect(result.prices.btc).toBe(REFERENCE_PRICES.btc);
+    expect(result.prices.flr).toBe(REFERENCE_PRICES.flr);
+    expect(result.source).toBe("fallback");
+  });
+
+  test("the MCP reading cannot price an asset outside the reference table", () => {
+    const result = aggregatePrices(
+      { ...NOTHING_LIVE, ftsoMcp: mcp({ pepe: 1.5 }) },
+      NOW,
+    );
+
+    expect(result.prices.pepe).toBeUndefined();
+    expect(resolveAssetPrice("pepe", result)).toBeNull();
   });
 });

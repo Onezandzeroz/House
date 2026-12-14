@@ -4,6 +4,6 @@
     "types": ["bun-types"],
     "incremental": false
   },
-  "include": ["./**/*.ts"],
+  "include": ["./**/*.ts", "../src/types/**/*.d.ts"],
   "exclude": ["../node_modules", "../mini-services"]
 }

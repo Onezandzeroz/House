@@ -11,6 +11,10 @@
  *
  *   1. FTSO (on-chain oracle)     — canonical for FLR; cross-check for
  *      BTC/ETH/XRP/XLM/SOL/USDC/USDT. Free, censorship-resistant, no key.
+ *      Read twice: straight off the chain, and through Flare's MCP server
+ *      (flare-mcp-client.ts). The chain read is the one that counts; the
+ *      other covers more assets when the chain read is missing, and is a
+ *      cross-check when it is not.
  *   2. CCXT (exchange direct)     — executable bid/ask + quote volume.
  *      Used for the executable-mark path (slippage estimation) + as a
  *      cross-check on the reference price.
@@ -56,6 +60,7 @@ import {
   fetchFtsoPrices,
   type FtsoPriceResult,
 } from "./flare-ftso-client";
+import { getFlareMcpClient, type FtsoPrices } from "./flare-mcp-client";
 import { fetchTickers, type CcxtTicker } from "./ccxt-client";
 
 // ---------------------------------------------------------------------------
@@ -224,8 +229,11 @@ export function resolveAssetPrice(
 
 /** What each source answered for one aggregation. */
 export interface PriceSourceReadings {
-  /** The Flare FTSO batched read, or null if it threw. */
+  /** The Flare FTSO batched read straight off the chain, or null if it threw. */
   ftso: FtsoPriceResult | null;
+  /** The same oracle through Flare's MCP server, or null if that call
+   *  failed. A second route to source 1, not a fifth source. */
+  ftsoMcp: FtsoPrices | null;
   /** The CoinGecko client's answer, or null if it threw. Its `source`
    *  says whether the prices are CoinGecko's or the reference table —
    *  see `aggregatePrices`. */
@@ -235,22 +243,31 @@ export interface PriceSourceReadings {
 }
 
 /**
- * Internal aggregation implementation: fetch the three sources, pick the
+ * Internal aggregation implementation: fetch the sources, pick the
  * prices, cache the result for the TTL.
  */
 async function doAggregate(): Promise<AggregatedPriceResult> {
-  // Fetch all three sources in parallel. Each is independently cached +
+  // Fetch the sources in parallel. Each is independently cached +
   // never-throws, so one failing doesn't block the others.
-  const [ftso, coingecko, ccxt] = await Promise.all([
+  const [ftso, ftsoMcp, coingecko, ccxt] = await Promise.all([
     fetchFtsoPrices().catch(() => null),
+    getFlareMcpClient()
+      .getPrices(Object.keys(REFERENCE_PRICES))
+      .then((mcp) => (mcp.ok ? mcp.value : null))
+      .catch(() => null),
     fetchCoingeckoPrices().catch(() => null),
     fetchTickers(Object.keys(REFERENCE_PRICES)).catch(() => ({})),
   ]);
 
-  const result = aggregatePrices({ ftso, coingecko, ccxt });
+  const result = aggregatePrices({ ftso, ftsoMcp, coingecko, ccxt });
   cachedResult = result;
   cacheExpiry = Date.now() + CACHE_TTL_MS;
   return result;
+}
+
+/** A reading a source gave, if it is a price at all. */
+function usablePrice(price: number | undefined): number | null {
+  return typeof price === "number" && Number.isFinite(price) && price > 0 ? price : null;
 }
 
 /**
@@ -264,6 +281,14 @@ async function doAggregate(): Promise<AggregatedPriceResult> {
  * minute showed October's reference prices as live "coingecko" marks and
  * moved the demo NAV by a quarter. They are ignored unless `source` is
  * "live".
+ *
+ * FTSO arrives by two routes and is still one source. The chain read
+ * sets the price whenever it has one. The MCP reading takes its place
+ * when it does not — that is how assets the chain read does not cover
+ * get a live price — and when both are there they cross-check each
+ * other like any two sources: a material gap between them lowers the
+ * confidence. Neither route can price an asset the oracle has no feed
+ * for.
  */
 export function aggregatePrices(
   readings: PriceSourceReadings,
@@ -282,14 +307,24 @@ export function aggregatePrices(
 
   for (const assetId of Object.keys(REFERENCE_PRICES)) {
     const ref = referencePrice(assetId);
-    const ftsoEntry = readings.ftso?.ok ? readings.ftso.prices[assetId] : null;
+    // The same oracle, read two ways. The chain read is the one that
+    // counts; the MCP reading stands in when it is missing.
+    const chainEntry = readings.ftso?.ok ? readings.ftso.prices[assetId] : null;
+    const chainPrice = usablePrice(chainEntry?.price);
+    const mcpPrice = usablePrice(readings.ftsoMcp?.readings[assetId]);
+    const ftsoPrice = chainPrice ?? mcpPrice;
+
     const coingeckoPrice = coingeckoLive?.prices[assetId];
     const ccxtTicker = readings.ccxt?.[assetId] ?? null;
 
     // Collect all available prices for this asset (for cross-check).
     const available: Array<{ source: PriceSourceTier; price: number }> = [];
-    if (ftsoEntry && ftsoEntry.price > 0) {
-      available.push({ source: "ftso", price: ftsoEntry.price });
+    if (chainPrice !== null) {
+      available.push({ source: "ftso", price: chainPrice });
+    }
+    // The second route only counts as a second opinion when it differs.
+    if (mcpPrice !== null && mcpPrice !== chainPrice) {
+      available.push({ source: "ftso", price: mcpPrice });
     }
     if (
       ccxtTicker &&
@@ -311,9 +346,9 @@ export function aggregatePrices(
     let primaryPrice: number;
     let primarySource: PriceSourceTier;
 
-    if (assetId === "flr" && ftsoEntry) {
-      // FLR: FTSO is canonical.
-      primaryPrice = ftsoEntry.price;
+    if (assetId === "flr" && ftsoPrice !== null) {
+      // FLR: FTSO is canonical, by whichever route it arrived.
+      primaryPrice = ftsoPrice;
       primarySource = "ftso";
     } else if (available.length > 0) {
       // Other assets: prefer CoinGecko (cross-venue aggregate), then CCXT,
@@ -373,7 +408,7 @@ export function aggregatePrices(
       confidence,
       isFallback,
       divergenceBps,
-      sources: available.map((a) => a.source),
+      sources: [...new Set(available.map((a) => a.source))],
       sourceLabel: SOURCE_LABELS[primarySource],
     };
   }
