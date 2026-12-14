@@ -637,9 +637,32 @@ async function main(): Promise<void> {
           quantity: p.quantity,
           source,
           confidence,
+          // Entry price per unit in book currency (non-stablecoins only) —
+          // the cost basis for P&L. Same behaviour as onboarding
+          // (TrustService.createTrustWithPositions).
+          entryPrice: p.entryPrice ?? undefined,
           asOf: new Date(),
         },
       });
+
+      // A Lot for the cost-basis ledger (plan §7). Stablecoins carry no
+      // entry price — they are $1.00 by definition — so they get no lot.
+      if (p.entryPrice) {
+        const qty = Number.parseFloat(p.quantity);
+        const px = Number.parseFloat(p.entryPrice);
+        if (Number.isFinite(qty) && Number.isFinite(px)) {
+          await tx.lot.create({
+            data: {
+              bookId: book.id,
+              assetId: p.assetId,
+              quantity: p.quantity,
+              costLocal: (qty * px).toFixed(2),
+              venue: p.venue,
+              acquiredAt: new Date(),
+            },
+          });
+        }
+      }
       console.log(
         `[seed] Position created: ${p.assetId} qty=${p.quantity} on ${p.venue} (${pos.id})`,
       );
