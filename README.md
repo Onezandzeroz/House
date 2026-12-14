@@ -193,6 +193,7 @@ The demo trust "Smith Family Reserve" includes:
 ├── prisma/
 │   ├── schema.prisma             # Database schema (Trust, Book, Position, Lot, Intent, DecisionLog, etc.)
 │   └── seed.ts                   # Demo seed script
+├── tests/                        # Unit tests (bun test)
 ├── public/                        # Static assets
 ├── src/
 │   ├── app/
@@ -255,10 +256,31 @@ Non-stablecoin assets collect an entry price during onboarding (per-unit cost in
 ```bash
 bun run dev        # Start dev server (port 3000)
 bun run lint        # ESLint check
+bun run typecheck   # TypeScript check (app + tests) — `next build` also fails on type errors
+bun test            # Unit tests (Bun's built-in runner)
 bun run db:push     # Push schema to database
 bun run db:generate # Regenerate Prisma client
 bun prisma/seed.ts  # Seed demo data
 ```
+
+## Tests
+
+Unit tests live in `tests/` and run with Bun's built-in runner — no extra
+dependencies or configuration:
+
+```bash
+bun test                    # everything
+bun test tests/advisor.test.ts   # one file
+bun test --test-name-pattern "kill switch"   # tests whose name matches
+```
+
+They cover the safety-critical pure logic and need no database or network:
+the policy gate (check order, stop-on-reject, kill switch, universe, ethics),
+the mode ladder, sleeve categorisation, the advisor (dry-powder zones,
+allocation advice, warnings), the regime detector, and the domain schemas.
+
+Tests have their own `tsconfig` (`tests/tsconfig.json`) so the test runner's
+type definitions stay out of the app. `bun run typecheck` checks both.
 
 ## License
 
