@@ -106,7 +106,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
           return;
         }
         const msg =
-          data && typeof data === "object" && typeof data.message === "string"
+          data && "message" in data && typeof data.message === "string"
             ? data.message
             : `HTTP ${res.status} ${res.statusText}`;
         setState({ kind: "error", message: msg });
@@ -142,7 +142,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
         | null;
       if (!res.ok) {
         const msg =
-          data && typeof data === "object" && typeof data.message === "string"
+          data && "message" in data && typeof data.message === "string"
             ? data.message
             : `HTTP ${res.status} ${res.statusText}`;
         toast.error("Could not take snapshot", { description: msg });

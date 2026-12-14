@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { PortfolioPieChart } from "@/components/portfolio";
+import type { PortfolioSnapshot } from "@/components/portfolio/types";
 
 import { ManagePositionsPanel } from "./manage-positions-panel";
 import { ResetTrustDialog } from "./reset-trust-dialog";

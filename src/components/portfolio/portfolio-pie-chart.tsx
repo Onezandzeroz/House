@@ -833,7 +833,6 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                 labelLine={false}
                 isAnimationActive
                 animationDuration={800}
-                animationType="spring"
                 activeIndex={
                   hoveredInner !== null ? hoveredInner : undefined
                 }
@@ -901,7 +900,6 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                   labelLine={false}
                   isAnimationActive
                   animationDuration={700}
-                  animationType="spring"
                   activeIndex={
                     hoveredMiddle !== null ? hoveredMiddle : undefined
                   }
@@ -974,7 +972,6 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                   labelLine={false}
                   isAnimationActive
                   animationDuration={600}
-                  animationType="spring"
                   activeIndex={
                     hoveredOuter !== null ? hoveredOuter : undefined
                   }

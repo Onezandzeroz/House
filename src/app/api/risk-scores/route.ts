@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth-helpers";
 import { createTrustService } from "@/server/services/trust-service";
-import { computeRiskScore, applyPositionOverlay, type DeFiPositionType } from "@/server/domain/risk-scoring";
+import { computeRiskScore, applyPositionOverlay, type DeFiPositionType, type PositionOverlayResult } from "@/server/domain/risk-scoring";
 import { setCompositeCategory } from "@/server/domain/bankroll";
 import { collectMarketDataBatch } from "@/server/lib/market-data-collector";
 
@@ -95,7 +95,7 @@ export async function GET() {
       const defi = defiPositions.find(
         (d) => d.assetId.toLowerCase() === assetId.toLowerCase(),
       );
-      let overlay = null;
+      let overlay: PositionOverlayResult | null = null;
       if (defi) {
         overlay = applyPositionOverlay(
           baseScore,

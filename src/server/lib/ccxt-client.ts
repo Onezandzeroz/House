@@ -37,7 +37,7 @@
  * mark path (slippage estimation).
  */
 
-import ccxt from "ccxt";
+import ccxt, { type ConstructorArgs, type Exchange } from "ccxt";
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -145,11 +145,11 @@ export interface CcxtCandle {
 // Exchange instance — lazy-init.
 // ---------------------------------------------------------------------------
 
-let exchange: ccxt.Exchange | null = null;
+let exchange: Exchange | null = null;
 
-function getExchange(): ccxt.Exchange {
+function getExchange(): Exchange {
   if (!exchange) {
-    const config: ccxt.Config = {
+    const config: ConstructorArgs = {
       enableRateLimit: true,
       timeout: FETCH_TIMEOUT_MS,
       options: { defaultType: "spot" },
@@ -161,7 +161,7 @@ function getExchange(): ccxt.Exchange {
     // CCXT exposes exchanges as lowercase properties on the default export.
     const ExchangeClass = (ccxt as unknown as Record<string, unknown>)[
       EXCHANGE_ID
-    ] as unknown as new (config: ccxt.Config) => ccxt.Exchange;
+    ] as unknown as new (config: ConstructorArgs) => Exchange;
     if (!ExchangeClass || typeof ExchangeClass !== "function") {
       throw new Error(
         `Unknown CCXT exchange "${EXCHANGE_ID}". Check CCXT_EXCHANGE env.`,

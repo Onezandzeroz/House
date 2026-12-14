@@ -211,7 +211,7 @@ export function DecisionLog() {
           return;
         }
         const msg =
-          data && typeof data === "object" && typeof data.message === "string"
+          data && "message" in data && typeof data.message === "string"
             ? data.message
             : `HTTP ${res.status} ${res.statusText}`;
         setState({ kind: "error", message: msg });

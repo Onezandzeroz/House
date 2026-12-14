@@ -198,7 +198,7 @@ export function MandateEditor() {
           return;
         }
         const msg =
-          data && typeof data === "object" && typeof data.message === "string"
+          data && "message" in data && typeof data.message === "string"
             ? data.message
             : `HTTP ${res.status} ${res.statusText}`;
         setMandateState({ kind: "error", message: msg });
@@ -261,7 +261,7 @@ export function MandateEditor() {
           return;
         }
         const msg =
-          data && typeof data === "object" && typeof data.message === "string"
+          data && "message" in data && typeof data.message === "string"
             ? data.message
             : `HTTP ${res.status} ${res.statusText}`;
         setEthicsState({ kind: "error", message: msg });
@@ -350,7 +350,7 @@ export function MandateEditor() {
         | null;
       if (!res.ok) {
         const msg =
-          data && typeof data === "object" && typeof data.message === "string"
+          data && "message" in data && typeof data.message === "string"
             ? data.message
             : `HTTP ${res.status} ${res.statusText}`;
         toast.error("Could not save mandate", { description: msg });
@@ -408,7 +408,7 @@ export function MandateEditor() {
         | null;
       if (!res.ok) {
         const msg =
-          data && typeof data === "object" && typeof data.message === "string"
+          data && "message" in data && typeof data.message === "string"
             ? data.message
             : `HTTP ${res.status} ${res.statusText}`;
         toast.error("Could not save ethics list", { description: msg });
@@ -443,7 +443,7 @@ export function MandateEditor() {
         | null;
       if (!res.ok) {
         const msg =
-          data && typeof data === "object" && typeof data.message === "string"
+          data && "message" in data && typeof data.message === "string"
             ? data.message
             : `HTTP ${res.status} ${res.statusText}`;
         toast.error("Could not create initial mandate", { description: msg });

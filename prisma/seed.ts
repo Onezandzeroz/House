@@ -74,7 +74,20 @@ const SEED_BCRYPT_ROUNDS = 10;
  *
  * Mangler fra gammel seed: ETH, ARB, DOGE (per eier "not interested").
  */
-const DEMO_POSITIONS = [
+type DemoPosition = {
+  assetId: string;
+  quantity: string;
+  venue: string;
+  venueKind:
+    | "cex"
+    | "evm-wallet"
+    | "solana-wallet"
+    | "stake-defi"
+    | "xrp-wallet"
+    | "dex";
+  entryPrice?: string;
+};
+const DEMO_POSITIONS: DemoPosition[] = [
   // CEX (binance) — blue-chip + USDC for trading
   { assetId: "BTC", quantity: "1.2", venue: "binance", venueKind: "cex" as const, entryPrice: "60000" },
   { assetId: "USDC", quantity: "75000", venue: "binance", venueKind: "cex" as const },
@@ -85,8 +98,8 @@ const DEMO_POSITIONS = [
   { assetId: "XLM", quantity: "50000", venue: "cold storage", venueKind: "xrp-wallet" as const, entryPrice: "0.35" },
   { assetId: "RLUSD", quantity: "25000", venue: "cold storage", venueKind: "xrp-wallet" as const },
   { assetId: "USDT", quantity: "25000", venue: "cold storage", venueKind: "xrp-wallet" as const },
-  { assetId: "SOL", quantity: "100", venue: "cold storage", venueKind: "xrp-wallet" as const, entryPrice: "130" },
-] as const;
+  { assetId: "SOL", quantity: "100", venue: "cold storage", venueKind: "xrp-wallet", entryPrice: "130" },
+];
 
 // ---------------------------------------------------------------------------
 // Default mandate + ethics — per Task 37 spec.

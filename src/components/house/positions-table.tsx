@@ -596,7 +596,7 @@ function formatNumber(s: string): string {
  * replaced with thin-space. Mirrors `trimMoney` in
  * manage-positions-panel.tsx (strips any leading $).
  */
-function formatMoney(s: string): string {
+function formatMoney(s: string | number): string {
   const trimmed = String(s).trim();
   const withoutDollar = trimmed.startsWith("$") ? trimmed.slice(1) : trimmed;
   const n = Number(withoutDollar);

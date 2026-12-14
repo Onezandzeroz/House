@@ -325,7 +325,7 @@ export interface UpdateMandateInput {
     maxPortfolioDrawdownBps?: number;
     leverageCap?: number;
   };
-  allowedActions?: string[];
+  allowedActions?: Mandate["allowedActions"];
   optInSleeves?: { lending?: boolean; lp?: boolean };
   bookCurrency?: string;
   universe?: string[];
