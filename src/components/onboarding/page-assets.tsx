@@ -26,7 +26,7 @@ import {
 import {
   AssetSelect,
   VenueKindSelect,
-} from "./step-add-funds";
+} from "./asset-selects";
 import { XlsxUpload } from "./xlsx-upload";
 import {
   DEFI_POSITION_TYPE_OPTIONS,

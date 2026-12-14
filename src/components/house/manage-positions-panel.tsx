@@ -34,7 +34,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   AssetSelect,
   VenueKindSelect,
-} from "@/components/onboarding/step-add-funds";
+} from "@/components/onboarding/asset-selects";
 import {
   SLEEVE_META,
   previewSleeveForAsset,

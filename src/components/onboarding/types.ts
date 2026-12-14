@@ -386,20 +386,8 @@ export interface WizardPosition {
 /** The four wizard steps, in order. */
 export type WizardStep = 1 | 2 | 3 | 4;
 
-/** Wizard step metadata — the number shown in the progress bar. */
-export const WIZARD_STEPS: ReadonlyArray<{
-  step: WizardStep;
-  label: string;
-  shortLabel: string;
-}> = [
-  { step: 1, label: "Name the trust", shortLabel: "Name" },
-  { step: 2, label: "Add starting funds", shortLabel: "Funds" },
-  { step: 3, label: "Review portfolio", shortLabel: "Review" },
-  { step: 4, label: "Confirm & create", shortLabel: "Confirm" },
-];
-
 // ---------------------------------------------------------------------------
-// Sleeve preview — pure helpers used by Step 2 + Step 3.
+// Sleeve preview — pure helpers used by the asset page + the review page.
 // ---------------------------------------------------------------------------
 
 /** Sleeve display metadata — label + chip tone classes (matches the advisory palette). */
@@ -673,15 +661,6 @@ export function buildPreviewOpinion(
 export function isValidTrustName(name: string): boolean {
   const trimmed = name.trim();
   return trimmed.length >= 1 && trimmed.length <= 120;
-}
-
-/** True if a position row is complete enough to submit. */
-export function isPositionComplete(p: WizardPosition): boolean {
-  return (
-    p.assetId.trim().length >= 1 &&
-    p.venue.trim().length >= 1 &&
-    parseQuantity(p.quantity) > 0
-  );
 }
 
 /**
