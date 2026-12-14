@@ -48,9 +48,15 @@
  */
 
 import { REFERENCE_PRICES, referencePrice } from "./reference-prices";
-import { fetchLivePrices as fetchCoingeckoPrices } from "./coingecko-client";
-import { fetchFtsoPrices, FTSO_COVERED_ASSETS } from "./flare-ftso-client";
-import { fetchTickers } from "./ccxt-client";
+import {
+  fetchLivePrices as fetchCoingeckoPrices,
+  type LivePriceResult,
+} from "./coingecko-client";
+import {
+  fetchFtsoPrices,
+  type FtsoPriceResult,
+} from "./flare-ftso-client";
+import { fetchTickers, type CcxtTicker } from "./ccxt-client";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -216,23 +222,55 @@ export function resolveAssetPrice(
   return { price, detail };
 }
 
+/** What each source answered for one aggregation. */
+export interface PriceSourceReadings {
+  /** The Flare FTSO batched read, or null if it threw. */
+  ftso: FtsoPriceResult | null;
+  /** The CoinGecko client's answer, or null if it threw. Its `source`
+   *  says whether the prices are CoinGecko's or the reference table —
+   *  see `aggregatePrices`. */
+  coingecko: LivePriceResult | null;
+  /** Exchange tickers by lowercase assetId; a failed asset is null. */
+  ccxt: Record<string, CcxtTicker | null>;
+}
+
 /**
- * Internal aggregation implementation.
- *
- * Fetches FTSO + CoinGecko + CCXT in parallel. For each asset in the
- * reference-price universe, picks the primary source, records cross-checks,
- * computes divergence, and builds the result.
+ * Internal aggregation implementation: fetch the three sources, pick the
+ * prices, cache the result for the TTL.
  */
 async function doAggregate(): Promise<AggregatedPriceResult> {
-  const fetchedAt = new Date();
-
   // Fetch all three sources in parallel. Each is independently cached +
   // never-throws, so one failing doesn't block the others.
-  const [ftsoResult, coingeckoResult, ccxtTickers] = await Promise.all([
+  const [ftso, coingecko, ccxt] = await Promise.all([
     fetchFtsoPrices().catch(() => null),
     fetchCoingeckoPrices().catch(() => null),
     fetchTickers(Object.keys(REFERENCE_PRICES)).catch(() => ({})),
   ]);
+
+  const result = aggregatePrices({ ftso, coingecko, ccxt });
+  cachedResult = result;
+  cacheExpiry = Date.now() + CACHE_TTL_MS;
+  return result;
+}
+
+/**
+ * Pick each asset's price from what the sources answered. Pure — the
+ * cache and the network live in `doAggregate`; the rules live here.
+ *
+ * One thing to know about the CoinGecko client: it never fails. When
+ * CoinGecko is down or rate-limited it answers with the reference table
+ * and `source: "fallback"`. Taken at face value those values outranked
+ * real FTSO and CCXT prices (CoinGecko is preferred), so a rate-limited
+ * minute showed October's reference prices as live "coingecko" marks and
+ * moved the demo NAV by a quarter. They are ignored unless `source` is
+ * "live".
+ */
+export function aggregatePrices(
+  readings: PriceSourceReadings,
+  fetchedAt: Date = new Date(),
+): AggregatedPriceResult {
+  const coingeckoLive =
+    readings.coingecko?.source === "live" ? readings.coingecko : null;
 
   // Build the per-asset result.
   const prices: Record<string, number> = {};
@@ -244,9 +282,9 @@ async function doAggregate(): Promise<AggregatedPriceResult> {
 
   for (const assetId of Object.keys(REFERENCE_PRICES)) {
     const ref = referencePrice(assetId);
-    const ftsoEntry = ftsoResult?.ok ? ftsoResult.prices[assetId] : null;
-    const coingeckoPrice = coingeckoResult?.prices[assetId];
-    const ccxtTicker = ccxtTickers?.[assetId] ?? null;
+    const ftsoEntry = readings.ftso?.ok ? readings.ftso.prices[assetId] : null;
+    const coingeckoPrice = coingeckoLive?.prices[assetId];
+    const ccxtTicker = readings.ccxt?.[assetId] ?? null;
 
     // Collect all available prices for this asset (for cross-check).
     const available: Array<{ source: PriceSourceTier; price: number }> = [];
@@ -358,9 +396,6 @@ async function doAggregate(): Promise<AggregatedPriceResult> {
       totalAssets,
     },
   };
-
-  cachedResult = result;
-  cacheExpiry = Date.now() + CACHE_TTL_MS;
   return result;
 }
 
