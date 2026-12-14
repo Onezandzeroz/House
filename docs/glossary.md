@@ -103,6 +103,23 @@ a view of the decision log. Does not get keys unless the owner
 assigns a signer role. A phase-5+ concern. The owner of the kill
 switch remains the owner.
 
+Since the owner's decision of 2026-12-14 a beneficiary also has a
+wallet of their own, and autonomous mode needs every beneficiary's
+signature from it. That is not built yet. See
+[Wallet structures](./wallet-structures.md).
+
+## Wallet structure
+
+Which wallets a trust has, who holds the keys to each, and what House
+may ever do with them. Two exist: "One wallet" and "Treasury + actions".
+Each has exactly one wallet House may act on, and it is on Flare. See
+[Wallet structures](./wallet-structures.md).
+
+## Approval wallet
+
+A beneficiary's own wallet on Flare. House only reads it. Its signature
+is what lets a trust run in autonomous mode.
+
 ## Operator
 
 A later role. A human or the AI service with propose rights only. An
@@ -116,3 +133,4 @@ signer still signs them. An operator never holds the kill switch.
 - [Intent schema reference](./intent-schema.md)
 - [Architecture map](./architecture.md)
 - [Build phases](./build-phases.md)
+- [Wallet structures](./wallet-structures.md)

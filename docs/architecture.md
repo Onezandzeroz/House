@@ -196,10 +196,17 @@ Quoted verbatim from §10 of the construction plan:
 - Anomaly halt: price dislocation, failed oracle, or signer error
   stops the book and pages the owner.
 
+One more, added with wallet structures on 2026-12-14 and not from the
+plan: every wallet structure marks exactly one Flare wallet as one
+House may act on, and only for rewards, after the trustee and every
+beneficiary have approved. Every other wallet is read-only. See
+[Wallet structures](./wallet-structures.md).
+
 ## Related
 
 - [Non-custody statement](./non-custody-statement.md)
 - [Mandate reference](./mandate.md)
 - [Intent schema reference](./intent-schema.md)
 - [Build phases](./build-phases.md)
+- [Wallet structures](./wallet-structures.md)
 - [Glossary](./glossary.md)

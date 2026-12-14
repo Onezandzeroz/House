@@ -206,6 +206,7 @@ The demo trust "Smith Family Reserve" includes:
 │   ├── intent-schema.md          # Intent contract
 │   ├── architecture.md           # Service map + data model
 │   ├── build-phases.md           # Phase 0–6 build order
+│   ├── wallet-structures.md      # Trust wallet structures (who holds which wallet, what House may do)
 │   └── glossary.md               # Terms
 ├── prisma/
 │   ├── schema.prisma             # Database schema (Trust, Book, Position, Lot, Intent, DecisionLog, etc.)

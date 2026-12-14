@@ -149,6 +149,25 @@ around) as the guard against regulatory scope creep: "The moment the
 product allocates for other people, or markets itself as management,
 the tool becomes a service. Keep v1 owner-operated."
 
+## 8. Wallets
+
+House keeps a public address for each of a trust's wallets, and nothing
+else about them. No key, no seed.
+
+- The trustee holds the keys to every wallet that holds the trust's
+  value.
+- Each beneficiary holds the keys to a wallet of their own. Autonomous
+  mode needs the trustee's and every beneficiary's approval, each given
+  by a signature from their own wallet. Decided 2026-12-14; not built
+  yet.
+- Every wallet structure marks exactly one wallet as one House may act
+  on, for Flare rewards only. Every other wallet is read-only for good.
+  See [Wallet structures](./wallet-structures.md).
+- House cannot see who holds the keys to an address it is given. It
+  checks that the address is well-formed, and later what the chain says
+  about it. Proof of control is a signature, and House does not ask for
+  one yet.
+
 ## Related
 
 - [Mandate reference](./mandate.md)
@@ -156,3 +175,4 @@ the tool becomes a service. Keep v1 owner-operated."
 - [Architecture map](./architecture.md)
 - [Build phases](./build-phases.md)
 - [Glossary](./glossary.md)
+- [Wallet structures](./wallet-structures.md)
