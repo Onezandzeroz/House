@@ -203,6 +203,48 @@ describe("advisor — warnings", () => {
   });
 });
 
+describe("advisor — uncategorised assets", () => {
+  test("the default portfolio raises no 'not categorised' warnings", () => {
+    // Regression: the advisor once kept its own list of known assets, which
+    // had drifted from the categorisation table and flagged four of the
+    // eight default holdings (XRP, XLM, FLR, RLUSD) as uncategorised.
+    const opinion = advise({
+      bookState: makeBookState([
+        { assetId: "btc", quantity: "1.2", price: "50000" },
+        { assetId: "usdc", quantity: "75000", price: "1" },
+        { assetId: "flr", quantity: "50000", price: "0.02" },
+        { assetId: "xrp", quantity: "10000", price: "2" },
+        { assetId: "xlm", quantity: "50000", price: "0.3" },
+        { assetId: "rlusd", quantity: "25000", price: "1" },
+        { assetId: "usdt", quantity: "25000", price: "1" },
+        { assetId: "sol", quantity: "100", price: "100" },
+      ]),
+      mandate: makeMandate({
+        universe: ["btc", "usdc", "flr", "xrp", "xlm", "rlusd", "usdt", "sol"],
+      }),
+    });
+
+    expect(
+      opinion.warnings.filter((w) => w.code === "uncategorized-asset"),
+    ).toEqual([]);
+  });
+
+  test("an asset with no category anywhere is flagged once, by name", () => {
+    const opinion = advise({
+      bookState: makeBookState([
+        { assetId: "usdc", quantity: "90", price: "1" },
+        { assetId: "pepe", quantity: "1000", price: "0.01" },
+      ]),
+    });
+
+    const flagged = opinion.warnings.filter(
+      (w) => w.code === "uncategorized-asset",
+    );
+    expect(flagged.map((w) => w.title)).toEqual(["pepe not categorised"]);
+    expect(flagged[0].severity).toBe("info");
+  });
+});
+
 describe("advisor — opportunities follow the regime", () => {
   test("a bear regime raises the call to lift dry powder", () => {
     const opinion = advise({ regime: makeRegime(MarketRegime.Bear) });

@@ -4,6 +4,7 @@ import {
   RiskCategory,
   categorizeAsset,
   clearCompositeCache,
+  isCategorisedAsset,
   setCompositeCategory,
 } from "@/server/domain/bankroll";
 
@@ -62,5 +63,35 @@ describe("categorizeAsset — the composite score cache", () => {
     clearCompositeCache();
 
     expect(categorizeAsset("flr")).toBe(RiskCategory.Balanced);
+  });
+});
+
+describe("isCategorisedAsset — whether a category is deliberate", () => {
+  test("every asset in the table counts as categorised", () => {
+    for (const id of ["usdc", "usdt", "rlusd", "steth", "btc", "wbtc", "eth", "sol", "xrp", "xlm", "flr"]) {
+      expect(isCategorisedAsset(id)).toBe(true);
+    }
+  });
+
+  test("an asset that falls through to the aggressive default is not", () => {
+    expect(isCategorisedAsset("pepe")).toBe(false);
+    expect(categorizeAsset("pepe")).toBe(RiskCategory.Aggressive);
+    // DOGE has a reference price but no category, so it defaults too.
+    expect(isCategorisedAsset("doge")).toBe(false);
+    expect(categorizeAsset("doge")).toBe(RiskCategory.Aggressive);
+  });
+
+  test("a composite score makes an asset categorised until the cache is cleared", () => {
+    setCompositeCategory("pepe", RiskCategory.Aggressive);
+
+    expect(isCategorisedAsset("pepe")).toBe(true);
+
+    clearCompositeCache();
+    expect(isCategorisedAsset("pepe")).toBe(false);
+  });
+
+  test("object property names are not mistaken for assets", () => {
+    expect(isCategorisedAsset("constructor")).toBe(false);
+    expect(isCategorisedAsset("toString")).toBe(false);
   });
 });

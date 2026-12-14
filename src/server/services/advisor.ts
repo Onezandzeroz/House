@@ -7,6 +7,7 @@ import {
   RiskCategory as RC,
   RISK_CATEGORY_ORDER,
   categorizeAsset,
+  isCategorisedAsset,
 } from "../domain/bankroll";
 import type {
   AdvisoryOpinion,
@@ -493,15 +494,10 @@ export class HouseAdvisor implements Advisor {
     }
 
     // Uncategorized assets — info. categorizeAsset defaults to aggressive;
-    // if an asset falls to the default because it is not in the known
-    // mapping, surface it so the owner can place it deliberately.
-    const knownAssets = new Set([
-      "usdc", "usdt", "dai", "frax", "steth", "reth", "cbeth",
-      "btc", "wbtc", "eth",
-      "sol", "arb", "op", "avax", "uni", "aave", "ldo",
-    ]);
+    // if an asset falls to the default because it has no deliberate
+    // category, surface it so the owner can place it deliberately.
     for (const position of bookState.positions) {
-      if (!knownAssets.has(position.assetId.toLowerCase())) {
+      if (!isCategorisedAsset(position.assetId)) {
         warnings.push({
           id: `info-uncategorized-${position.assetId}`,
           severity: "info",

@@ -255,3 +255,18 @@ export function hasCompositeCategory(assetId: string): boolean {
 export function clearCompositeCache(): void {
   compositeCategoryCache.clear();
 }
+
+/**
+ * Whether an asset has a deliberate category — either a composite score in
+ * the cache or an entry in the table above. False means `categorizeAsset`
+ * is returning the `aggressive` default for it, not a considered placement.
+ *
+ * Ask this instead of keeping a second list of known assets: a copied list
+ * drifts from the table (XRP, XLM, FLR and RLUSD were once missing from one).
+ */
+export function isCategorisedAsset(assetId: string): boolean {
+  const id = assetId.toLowerCase();
+  return (
+    compositeCategoryCache.has(id) || Object.hasOwn(ASSET_CATEGORIES, id)
+  );
+}
