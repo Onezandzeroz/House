@@ -263,7 +263,7 @@ export function AiOperatorPanel({
               <span className="font-mono text-xs uppercase tracking-widest text-foreground">
                 Call upon AI to operate
               </span>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 OFF — advisor only.
               </span>
             </div>
@@ -279,7 +279,7 @@ export function AiOperatorPanel({
             Activate operator mode
           </Button>
         </div>
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           When ON, the AI inside this trust may propose intents. The policy
           engine still gates. Time-boxed to {DEFAULT_HOUSE_DAYS} days. Reversible
           any time — moving back to Observe is always immediate.
@@ -293,7 +293,7 @@ export function AiOperatorPanel({
           </p>
         )}
         {pending === "activate" && (
-          <p className="text-[11px] text-muted-foreground" aria-live="polite">
+          <p className="text-xs text-muted-foreground" aria-live="polite">
             Activating operator mode…
           </p>
         )}
@@ -365,7 +365,7 @@ function RoleLabel({
         </span>
         <Badge
           variant="outline"
-          className="bg-reject/10 text-reject-foreground/80 border-reject/30 text-[10px] uppercase tracking-widest"
+          className="bg-reject/10 text-reject-foreground/80 border-reject/30 text-xs uppercase tracking-widest"
         >
           active
         </Badge>
@@ -443,7 +443,7 @@ function OperatorActiveCard({
           </Button>
           {pending === "revoke" && (
             <span
-              className="text-[11px] text-muted-foreground"
+              className="text-xs text-muted-foreground"
               aria-live="polite"
             >
               Revoking…
@@ -506,7 +506,7 @@ function HaltedStateCard({ pending }: { pending: PendingKind }) {
           </span>
         </div>
         {pending && (
-          <p className="text-[11px] text-muted-foreground" aria-live="polite">
+          <p className="text-xs text-muted-foreground" aria-live="polite">
             A change is in flight…
           </p>
         )}
@@ -567,7 +567,7 @@ function CountdownCell({ houseExpiry }: { houseExpiry: string }) {
   return (
     <div className="flex flex-col gap-1 rounded-lg border border-border/40 bg-card p-4">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           Mandate remaining
         </span>
         <Clock className="size-3.5 text-muted-foreground" aria-hidden />
@@ -581,7 +581,7 @@ function CountdownCell({ houseExpiry }: { houseExpiry: string }) {
           {formatRemaining(remaining)}
         </p>
       )}
-      <p className="text-[10px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         {expired
           ? "The mandate has elapsed; the trust has reverted to advisor."
           : "Time-boxed operator mandate. Reversible any time."}
@@ -612,7 +612,7 @@ function ExpiryCell({ houseExpiry }: { houseExpiry: string }) {
   return (
     <div className="flex flex-col gap-1 rounded-lg border border-border/40 bg-card p-4">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           Mandate expires
         </span>
         <Clock className="size-3.5 text-muted-foreground" aria-hidden />
@@ -620,7 +620,7 @@ function ExpiryCell({ houseExpiry }: { houseExpiry: string }) {
       <p className="font-serif text-lg font-semibold tracking-tight house-num text-foreground">
         {label}
       </p>
-      <p className="text-[10px] text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         Time displayed in your local timezone.
       </p>
     </div>

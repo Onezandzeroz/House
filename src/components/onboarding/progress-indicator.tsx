@@ -154,10 +154,12 @@ export function ProgressIndicator({
                     )}
                   />
                 </div>
-                {/* Short label under the circle (hidden on mobile). */}
+                {/* Short label under the circle. From 768 px: a column is
+                    then wide enough for "Beneficiaries" at 12 px. Below
+                    that the numbers and the page's own title say it. */}
                 <span
                   className={cn(
-                    "hidden text-[10px] font-medium uppercase tracking-widest sm:block",
+                    "hidden text-xs font-medium uppercase tracking-widest md:block",
                     isActive
                       ? "text-primary"
                       : isComplete

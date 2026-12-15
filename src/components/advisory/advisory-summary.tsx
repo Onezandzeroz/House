@@ -33,7 +33,7 @@ export function AdvisorySummary({ summary, asOf }: AdvisorySummaryProps) {
         <div className="flex flex-col gap-1">
           <span
             id="advisory-summary-title"
-            className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+            className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
             Bottom line
           </span>

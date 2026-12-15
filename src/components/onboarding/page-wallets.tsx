@@ -90,7 +90,7 @@ export function PageWallets({ form, onFormChange }: PageWalletsProps) {
   return (
     <section aria-labelledby="page-wallets-title" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
           Onboarding · page 04 of 06
         </span>
         <h2

@@ -138,7 +138,7 @@ export function LivePriceBadge() {
           >
             <Badge
               variant="outline"
-              className="gap-1.5 border-warn/40 bg-warn/15 text-warn-foreground text-[10px] uppercase tracking-widest"
+              className="gap-1.5 border-warn/40 bg-warn/15 text-warn-foreground text-xs uppercase tracking-widest"
             >
               <AlertTriangle className="size-3" aria-hidden />
               Unpriced
@@ -181,7 +181,7 @@ export function LivePriceBadge() {
           >
             <Badge
               variant="outline"
-              className="gap-1.5 border-reject/40 bg-reject/10 text-reject-foreground text-[10px] uppercase tracking-widest"
+              className="gap-1.5 border-reject/40 bg-reject/10 text-reject-foreground text-xs uppercase tracking-widest"
             >
               <AlertTriangle className="size-3" aria-hidden />
               Fallback prices
@@ -217,7 +217,7 @@ export function LivePriceBadge() {
           >
             <Badge
               variant="outline"
-              className="gap-1.5 border-warn/40 bg-warn/15 text-warn-foreground text-[10px] uppercase tracking-widest"
+              className="gap-1.5 border-warn/40 bg-warn/15 text-warn-foreground text-xs uppercase tracking-widest"
             >
               <AlertCircle className="size-3" aria-hidden />
               Partial fallback
@@ -255,7 +255,7 @@ export function LivePriceBadge() {
           >
             <Badge
               variant="outline"
-              className="gap-1.5 border-warn/40 bg-warn/15 text-warn-foreground text-[10px] uppercase tracking-widest"
+              className="gap-1.5 border-warn/40 bg-warn/15 text-warn-foreground text-xs uppercase tracking-widest"
             >
               <AlertCircle className="size-3" aria-hidden />
               Price divergence
@@ -291,7 +291,7 @@ export function LivePriceBadge() {
         >
           <Badge
             variant="outline"
-            className="gap-1.5 border-allow/40 bg-allow/15 text-allow-foreground text-[10px] uppercase tracking-widest house-pulse-emerald"
+            className="gap-1.5 border-allow/40 bg-allow/15 text-allow-foreground text-xs uppercase tracking-widest house-pulse-emerald"
           >
             <CheckCircle2 className="size-3" aria-hidden />
             Live

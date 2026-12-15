@@ -118,7 +118,7 @@ export function PageBeneficiaries({
       className="flex flex-col gap-6"
     >
       <header className="flex flex-col gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
           Onboarding · page 03 of 06
         </span>
         <h2
@@ -228,7 +228,7 @@ function BeneficiaryRow({
   return (
     <li className="relative rounded-lg border border-border/60 bg-muted/20 p-4">
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           Beneficiary · {String(index + 1).padStart(2, "0")}
         </span>
         <Button
@@ -249,7 +249,7 @@ function BeneficiaryRow({
         <div className="flex flex-col gap-1.5">
           <Label
             htmlFor={`bene-${beneficiary.id}-name`}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs uppercase tracking-widest text-muted-foreground"
           >
             Name <span className="text-destructive">*</span>
           </Label>
@@ -268,7 +268,7 @@ function BeneficiaryRow({
         <div className="flex flex-col gap-1.5">
           <Label
             htmlFor={`bene-${beneficiary.id}-email`}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs uppercase tracking-widest text-muted-foreground"
           >
             Email <span className="text-destructive">*</span>
           </Label>
@@ -287,7 +287,7 @@ function BeneficiaryRow({
         <div className="flex flex-col gap-1.5">
           <Label
             htmlFor={`bene-${beneficiary.id}-relationship`}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs uppercase tracking-widest text-muted-foreground"
           >
             Relationship <span className="text-muted-foreground/60">(optional)</span>
           </Label>
@@ -306,7 +306,7 @@ function BeneficiaryRow({
         <div className="flex flex-col gap-1.5">
           <Label
             htmlFor={`bene-${beneficiary.id}-reporting`}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs uppercase tracking-widest text-muted-foreground"
           >
             Reporting level
           </Label>
@@ -328,7 +328,7 @@ function BeneficiaryRow({
                 <SelectItem key={opt.value} value={opt.value}>
                   <span className="flex flex-col items-start">
                     <span>{opt.label}</span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {opt.hint}
                     </span>
                   </span>
@@ -340,7 +340,7 @@ function BeneficiaryRow({
       </div>
 
       {isEmpty && (
-        <p className="mt-3 text-[11px] text-muted-foreground">
+        <p className="mt-3 text-xs text-muted-foreground">
           Empty row — leave blank and click Next, or fill in to add.
         </p>
       )}

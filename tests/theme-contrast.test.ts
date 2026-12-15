@@ -547,6 +547,28 @@ describe("theme tokens (globals.css)", () => {
       }
     }
   });
+
+  test("secondary text in a highlighted select option takes the bar's own colour", () => {
+    // An option's hint is muted grey. On the accent bar the option gets
+    // when it is highlighted that grey is close to invisible (1.4:1 in
+    // light), so the stylesheet gives it the bar's own foreground.
+    const css = stripComments(
+      readFileSync(join(ROOT, "src/app/globals.css"), "utf8"),
+    );
+    for (const theme of THEMES) {
+      const muted = contrast(theme, "--muted-foreground", "--accent");
+      const own = contrast(theme, "--accent-foreground", "--accent");
+      console.log(`${theme} on a highlighted option: muted ${muted.toFixed(2)}:1, the bar's own foreground ${own.toFixed(2)}:1`);
+      expect(own, `${theme} accent-foreground on accent`).toBeGreaterThanOrEqual(CONTRAST_TEXT);
+      if (muted >= CONTRAST_TEXT) continue;
+      const rule = css.indexOf(
+        '[data-slot="select-item"][data-highlighted] .text-muted-foreground',
+      );
+      expect(rule, `${theme}: the highlighted-option rule`).toBeGreaterThan(-1);
+      // Outside the layers, or the text-muted-foreground utility wins.
+      expect(css.lastIndexOf("@layer")).toBeLessThan(rule);
+    }
+  });
 });
 
 describe("the theme switch", () => {

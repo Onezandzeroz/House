@@ -45,13 +45,15 @@ import { bpsToPercent, formatMoneyFull } from "./types";
  * it stays legible above the busy pie chart.
  */
 
-/** Thumbnail dimensions (must match the parent's positioning math). */
-export const CARD_THUMB_WIDTH = 110;
-export const CARD_THUMB_HEIGHT = 36;
+/** Thumbnail dimensions. The pie imports these for its positioning
+ * math, so the two cannot drift apart. Sized for a five-letter asset id
+ * and "100.00 %" at the smallest text size (12 px). */
+export const CARD_THUMB_WIDTH = 140;
+export const CARD_THUMB_HEIGHT = 40;
 
-/** Expand dimensions (must match the parent's positioning math). */
-export const CARD_EXPAND_WIDTH = 240;
-export const CARD_EXPAND_HEIGHT = 180;
+/** Expanded dimensions (on hover). */
+export const CARD_EXPAND_WIDTH = 264;
+export const CARD_EXPAND_HEIGHT = 236;
 
 /** Map a venue-kind to a short chip label. Mirrors the pie tooltip. */
 function venueKindLabel(kind: string): string {
@@ -145,19 +147,19 @@ export function InfoCard({
               <span className="font-serif text-sm font-bold tracking-tight text-foreground">
                 {asset.assetId}
               </span>
-              <span className="ml-auto rounded-sm border border-border/60 px-1.5 py-0.5 text-[9px] uppercase tracking-widest text-muted-foreground">
+              <span className="ml-auto rounded-sm border border-border/60 px-1.5 py-0.5 text-xs uppercase tracking-widest text-muted-foreground">
                 {asset.parentLabel}
               </span>
             </div>
 
             {/* Hero numeral — weight % of NAV in gold gradient. */}
             <div className="flex items-baseline justify-between">
-              <span className="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground">
+              <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                 of nav
               </span>
               <span className="font-serif text-xl font-bold leading-none house-num house-text-gradient-gold">
                 {weightPct}
-                <span className="ml-0.5 text-[10px] text-muted-foreground">
+                <span className="ml-0.5 text-xs text-muted-foreground">
                   %
                 </span>
               </span>
@@ -165,10 +167,10 @@ export function InfoCard({
 
             {/* Sub-line — value + of-sleeve weight. */}
             <div className="flex items-baseline justify-between gap-2">
-              <span className="font-mono text-[11px] house-num text-foreground">
+              <span className="font-mono text-xs house-num text-foreground">
                 {formatMoneyFull(asset.value)}
               </span>
-              <span className="text-[9px] uppercase tracking-widest text-muted-foreground">
+              <span className="text-xs uppercase tracking-widest text-muted-foreground">
                 {ofSleevePct}% of {asset.parentLabel}
               </span>
             </div>
@@ -176,7 +178,7 @@ export function InfoCard({
             {/* Venue list — top 4 custody locations. */}
             {topVenues.length > 0 && (
               <div className="mt-auto border-t border-border/40 pt-1.5">
-                <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 pb-0.5 text-[9px] uppercase tracking-widest text-muted-foreground">
+                <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 pb-0.5 text-xs uppercase tracking-widest text-muted-foreground">
                   <span>venue</span>
                   <span className="text-right">value</span>
                   <span className="text-right">share</span>
@@ -187,7 +189,7 @@ export function InfoCard({
                       key={`${v.venueKind}-${v.venue}`}
                       className="grid grid-cols-[1fr_auto_auto] items-center gap-2 py-0.5"
                     >
-                      <span className="flex items-center gap-1 truncate font-mono text-[10px] text-foreground">
+                      <span className="flex items-center gap-1 truncate font-mono text-xs text-foreground">
                         <span
                           aria-hidden
                           className="size-1.5 shrink-0 rounded-sm"
@@ -198,17 +200,17 @@ export function InfoCard({
                         />
                         <span className="truncate">{v.venue}</span>
                       </span>
-                      <span className="text-right font-mono text-[10px] text-foreground house-num">
+                      <span className="text-right font-mono text-xs text-foreground house-num">
                         {formatMoneyFull(v.value)}
                       </span>
-                      <span className="text-right font-mono text-[10px] text-muted-foreground house-num">
+                      <span className="text-right font-mono text-xs text-muted-foreground house-num">
                         {(v.shareOfAssetBps / 100).toFixed(1)}%
                       </span>
                     </div>
                   ))}
                 </div>
                 {asset.venues.length > 4 && (
-                  <p className="pt-0.5 text-[9px] text-muted-foreground">
+                  <p className="pt-0.5 text-xs text-muted-foreground">
                     +{asset.venues.length - 4} more ·{" "}
                     {venueKindLabel(topVenues[0]!.venueKind)}
                   </p>
@@ -217,7 +219,7 @@ export function InfoCard({
             )}
 
             {topVenues.length === 0 && (
-              <p className="mt-auto border-t border-border/40 pt-1.5 text-[9px] uppercase tracking-widest text-muted-foreground">
+              <p className="mt-auto border-t border-border/40 pt-1.5 text-xs uppercase tracking-widest text-muted-foreground">
                 {bookCurrency} · advisory only
               </p>
             )}
@@ -237,10 +239,10 @@ export function InfoCard({
               className="size-2.5 shrink-0 rounded-full"
               style={{ backgroundColor: asset.color }}
             />
-            <span className="font-mono text-[11px] font-bold tracking-tight text-foreground">
+            <span className="font-mono text-xs font-bold tracking-tight text-foreground">
               {asset.assetId}
             </span>
-            <span className="ml-auto font-mono text-[11px] house-num text-primary">
+            <span className="ml-auto font-mono text-xs house-num text-primary">
               {weightPct}%
             </span>
           </motion.div>

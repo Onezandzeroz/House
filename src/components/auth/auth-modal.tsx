@@ -281,7 +281,7 @@ export function AuthModal() {
               House
             </span>
           </div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+          <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
             Family Reserve
           </p>
           <p
@@ -430,7 +430,7 @@ export function AuthModal() {
 
         {/* Demo credentials hint */}
         <div className="mt-6 rounded-lg border border-border/60 bg-muted/40 p-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
             Demo credentials
           </p>
           <p className="mt-1 font-mono text-xs text-foreground">

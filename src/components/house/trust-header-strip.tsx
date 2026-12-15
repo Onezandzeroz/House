@@ -47,7 +47,7 @@ export function TrustHeaderStrip({ trust }: TrustHeaderStripProps) {
       <span className="font-serif text-2xl font-bold tracking-tight text-primary">
         {trust.name}
       </span>
-      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+      <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
         Family Reserve
       </span>
       <ModeChip mode={trust.mode} />
@@ -69,7 +69,7 @@ function ModeChip({ mode }: { mode: TrustSummary["mode"] }) {
   return (
     <Badge
       variant="outline"
-      className={`text-[10px] uppercase tracking-widest ${cls}`}
+      className={`text-xs uppercase tracking-widest ${cls}`}
       aria-label={`Operating mode: ${meta.label}`}
     >
       {meta.label} mode
@@ -96,7 +96,7 @@ function AiRoleChip({
     return (
       <Badge
         variant="outline"
-        className="bg-reject/15 text-reject-foreground border-reject/40 text-[10px] uppercase tracking-widest"
+        className="bg-reject/15 text-reject-foreground border-reject/40 text-xs uppercase tracking-widest"
         aria-label="AI role: Halted (kill switch active)"
       >
         <ShieldAlert className="size-3" aria-hidden />
@@ -108,7 +108,7 @@ function AiRoleChip({
     return (
       <Badge
         variant="outline"
-        className="bg-operator/15 text-operator border-operator/40 text-[10px] uppercase tracking-widest house-pulse-operator"
+        className="bg-operator/15 text-operator border-operator/40 text-xs uppercase tracking-widest house-pulse-operator"
         aria-label="AI role: Operator (House mode)"
       >
         <Bot className="size-3" aria-hidden />
@@ -119,7 +119,7 @@ function AiRoleChip({
   return (
     <Badge
       variant="outline"
-      className="bg-allow/15 text-allow-foreground border-allow/40 text-[10px] uppercase tracking-widest"
+      className="bg-allow/15 text-allow-foreground border-allow/40 text-xs uppercase tracking-widest"
       aria-label="AI role: Advisor"
     >
       <ShieldCheck className="size-3" aria-hidden />

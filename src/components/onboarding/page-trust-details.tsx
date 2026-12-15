@@ -84,7 +84,7 @@ export function PageTrustDetails({
       className="flex flex-col gap-6"
     >
       <header className="flex flex-col gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
           Onboarding · page 01 of 06
         </span>
         <h2
@@ -125,7 +125,7 @@ export function PageTrustDetails({
             spellCheck={false}
             className="font-serif text-lg"
           />
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>The display name for this fund. Fixed once the trust is created.</span>
             <span className="house-num">{trimmed.length}/120</span>
           </div>
@@ -167,7 +167,7 @@ export function PageTrustDetails({
                     <SelectItem key={opt.value} value={opt.value}>
                       <span className="flex flex-col items-start">
                         <span>{opt.label}</span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {opt.hint}
                         </span>
                       </span>
@@ -203,7 +203,7 @@ export function PageTrustDetails({
                     <SelectItem key={opt.value} value={opt.value}>
                       <span className="flex flex-col items-start">
                         <span>{opt.label}</span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {opt.hint}
                         </span>
                       </span>
@@ -234,7 +234,7 @@ export function PageTrustDetails({
           />
           <p
             id="trust-description-hint"
-            className="text-[11px] text-muted-foreground"
+            className="text-xs text-muted-foreground"
           >
             Plain text. Stored with the trust.
           </p>

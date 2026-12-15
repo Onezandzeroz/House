@@ -128,6 +128,25 @@
 }
 
 /* ------------------------------------------------------------
+   Type scale. Tailwind's sizes are the scale:
+     text-xs 12 · labels (the smallest there is)
+     text-sm 14 · tables and small text
+     text-base 16 · body
+     text-xl 20 · section title
+     text-2xl 24 · key numbers
+   Two roles get their own names so they are used the same way
+   everywhere. Nothing is smaller than text-xs; a test checks it.
+   ------------------------------------------------------------ */
+@theme {
+  /* Page title — the serif. */
+  --text-page-title: 2rem;
+  --text-page-title--line-height: 2.5rem;
+  /* The one big number of a view. */
+  --text-hero: 3rem;
+  --text-hero--line-height: 1;
+}
+
+/* ------------------------------------------------------------
    2 + 3. Semantic colours and effects — LIGHT
    ------------------------------------------------------------ */
 :root {
@@ -551,4 +570,14 @@
   .house-shimmer {
     animation: none;
   }
+}
+
+/* A highlighted option in a select is a coloured bar. The secondary text
+   and the check inside it take the bar's own foreground: the muted grey
+   is close to invisible on it (1.4:1 in the light theme). Outside the
+   layers on purpose — it has to win over the text-muted-foreground
+   utility on the same element. */
+[data-slot="select-item"][data-highlighted] .text-muted-foreground,
+[data-slot="select-item"][data-highlighted] svg {
+  color: var(--accent-foreground);
 }

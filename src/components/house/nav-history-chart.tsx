@@ -243,7 +243,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
             <h2 className="font-serif text-2xl font-bold tracking-tight text-primary">
               No history yet
             </h2>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
               First NAV snapshot
             </p>
           </div>
@@ -337,7 +337,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={data}
-              margin={{ top: 10, right: 12, bottom: 0, left: 0 }}
+              margin={{ top: 10, right: 12, bottom: 20, left: 0 }}
             >
               <defs>
                 <linearGradient id="navStroke" x1="0" y1="0" x2="0" y2="1">
@@ -363,9 +363,12 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
                     day: "numeric",
                   });
                 }}
-                tick={{ fill: colors.tick, fontSize: 10, fontFamily: "monospace" }}
+                tick={{ fill: colors.tick, fontSize: 12, fontFamily: "monospace" }}
                 axisLine={{ stroke: colors.axis }}
                 tickLine={false}
+                // Room below the axis, so the first date does not run
+                // into the "$0" label at 12 px.
+                tickMargin={8}
                 minTickGap={20}
               />
               <YAxis
@@ -373,10 +376,10 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
                 tickFormatter={(v) =>
                   `$${Math.round(Number(v)).toLocaleString("en-US")}`
                 }
-                tick={{ fill: colors.tick, fontSize: 10, fontFamily: "monospace" }}
+                tick={{ fill: colors.tick, fontSize: 12, fontFamily: "monospace" }}
                 axisLine={{ stroke: colors.axis }}
                 tickLine={false}
-                width={56}
+                width={64}
               />
               <Tooltip
                 cursor={{
@@ -428,7 +431,7 @@ function NavChartTooltip({ active, payload }: NavChartTooltipProps) {
   const date = new Date(row.snapshotAt);
   return (
     <div className="rounded-md border border-border bg-popover/95 px-3 py-2 backdrop-blur shadow-lg">
-      <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+      <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
         {date.toLocaleString("en-US", {
           month: "short",
           day: "numeric",
@@ -439,7 +442,7 @@ function NavChartTooltip({ active, payload }: NavChartTooltipProps) {
       <p className="mt-1 font-mono text-sm font-bold text-primary house-num">
         ${formatMoney(row.navRaw)}
       </p>
-      <p className="mt-0.5 text-[10px] text-muted-foreground house-num">
+      <p className="mt-0.5 text-xs text-muted-foreground house-num">
         Drawdown {(row.drawdownBps / 100).toFixed(2)}%
       </p>
     </div>

@@ -77,7 +77,7 @@ export function PageTrusteeInfo({
       className="flex flex-col gap-6"
     >
       <header className="flex flex-col gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
           Onboarding · page 02 of 06
         </span>
         <h2
@@ -145,7 +145,7 @@ export function PageTrusteeInfo({
           />
           <p
             id="trustee-email-hint"
-            className="flex items-center gap-1 text-[11px] text-muted-foreground"
+            className="flex items-center gap-1 text-xs text-muted-foreground"
           >
             <span aria-hidden>Locked</span> — this is your login email.
             Change it from your account settings (Phase 2).
@@ -172,7 +172,7 @@ export function PageTrusteeInfo({
           />
           <p
             id="trustee-phone-hint"
-            className="text-[11px] text-muted-foreground"
+            className="text-xs text-muted-foreground"
           >
             Used for time-sensitive alerts (kill switch, mode change).
             Phone format is free-text in v1.
@@ -196,7 +196,7 @@ export function PageTrusteeInfo({
           />
           <p
             id="trustee-address-hint"
-            className="text-[11px] text-muted-foreground"
+            className="text-xs text-muted-foreground"
           >
             Plain text. Stored on your user profile; surfaced in trust
             documentation exports.
@@ -213,7 +213,7 @@ export function PageTrusteeInfo({
           aria-hidden
         />
         <div className="flex flex-col gap-1">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-allow-foreground">
+          <p className="text-xs font-semibold uppercase tracking-widest text-allow-foreground">
             Your role as trustee
           </p>
           <p className="text-xs leading-relaxed text-foreground/90">

@@ -172,7 +172,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
           </div>
           <Badge
             variant="outline"
-            className={`text-[10px] ${
+            className={`text-xs ${
               driftTone === "allow"
                 ? "bg-allow/10 text-allow-foreground border-allow/40"
                 : driftTone === "warn"
@@ -190,26 +190,26 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
         {/* Current vs target numerals. */}
         <div className="flex items-end justify-between gap-2">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs uppercase tracking-widest text-muted-foreground">
               current
             </span>
             <p className="font-serif text-3xl font-bold tracking-tight house-num">
               {currentPct.toFixed(2)}
               <span className="ml-0.5 text-base text-muted-foreground">%</span>
             </p>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               <span className="house-num">{sleeve.currentWeightBps}</span> bps
             </span>
           </div>
           <div className="flex flex-col items-end gap-0.5">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs uppercase tracking-widest text-muted-foreground">
               target
             </span>
             <p className="font-mono text-sm text-muted-foreground house-num">
               {targetPct.toFixed(2)}
-              <span className="ml-0.5 text-[10px]">%</span>
+              <span className="ml-0.5 text-xs">%</span>
             </p>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               <span className="house-num">{sleeve.targetWeightBps}</span> bps
             </span>
           </div>
@@ -235,7 +235,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
               <SleeveMarker pct={capMarkerPct} tone="reject" label="cap" />
             )}
           </div>
-          <div className="mt-1.5 flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground">
+          <div className="mt-1.5 flex justify-between text-xs uppercase tracking-wider text-muted-foreground">
             <span>0%</span>
             <span className="house-num">{barMax}%</span>
           </div>
@@ -249,7 +249,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
                 <TooltipTrigger asChild>
                   <Badge
                     variant="outline"
-                    className="bg-warn/5 text-warn-foreground border-warn/40 text-[10px]"
+                    className="bg-warn/5 text-warn-foreground border-warn/40 text-xs"
                   >
                     floor {sleeve.floorBps / 100}%
                   </Badge>
@@ -269,7 +269,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
                 <TooltipTrigger asChild>
                   <Badge
                     variant="outline"
-                    className="bg-reject/5 text-reject-foreground border-reject/40 text-[10px]"
+                    className="bg-reject/5 text-reject-foreground border-reject/40 text-xs"
                   >
                     cap {sleeve.capBps / 100}%
                   </Badge>
@@ -287,7 +287,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
 
         {/* Assets. */}
         <div className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">
             assets held
           </span>
           {sleeve.assets.length > 0 ? (

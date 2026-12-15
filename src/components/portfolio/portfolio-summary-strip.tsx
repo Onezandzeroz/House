@@ -146,7 +146,7 @@ function DryPowderCell({
         <div className="flex items-center justify-between">
           <span
             id="strip-dry-powder-label"
-            className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+            className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
             Dry powder
           </span>
@@ -160,14 +160,14 @@ function DryPowderCell({
           <span className="ml-0.5 text-sm text-muted-foreground">%</span>
         </p>
         <div className="flex items-center gap-2">
-          <Badge variant="outline" className={`text-[10px] ${toneClass}`}>
+          <Badge variant="outline" className={`text-xs ${toneClass}`}>
             {meta.label}
           </Badge>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {dryPowderBps} bps
           </span>
         </div>
-        <p className="text-[10px] text-muted-foreground">{meta.note}</p>
+        <p className="text-xs text-muted-foreground">{meta.note}</p>
       </CardContent>
     </Card>
   );
@@ -195,7 +195,7 @@ function NavCell({ nav, currency }: { nav: string; currency: string }) {
         <div className="flex items-center justify-between">
           <span
             id="strip-nav-label"
-            className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+            className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
             Net asset value
           </span>
@@ -207,7 +207,7 @@ function NavCell({ nav, currency }: { nav: string; currency: string }) {
         >
           {display}
         </p>
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {currency} book currency
         </p>
       </CardContent>
@@ -231,7 +231,7 @@ function PositionsCell({ count }: { count: number }) {
         <div className="flex items-center justify-between">
           <span
             id="strip-positions-label"
-            className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+            className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
             Positions
           </span>
@@ -243,7 +243,7 @@ function PositionsCell({ count }: { count: number }) {
         >
           {Math.round(animatedCount)}
         </p>
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Distinct assets held across all sleeves.
         </p>
       </CardContent>
@@ -284,7 +284,7 @@ function AiRoleCell({
           <div className="flex items-center justify-between">
             <span
               id="strip-ai-role-label"
-              className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+              className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
             >
               AI role
             </span>
@@ -298,11 +298,11 @@ function AiRoleCell({
           </p>
           <Badge
             variant="outline"
-            className="w-fit bg-reject/15 text-reject-foreground border-reject/40 text-[10px]"
+            className="w-fit bg-reject/15 text-reject-foreground border-reject/40 text-xs"
           >
             Kill switch
           </Badge>
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Trade permission revoked. No intent executes.
           </p>
         </CardContent>
@@ -334,7 +334,7 @@ function AiRoleCell({
         <div className="flex items-center justify-between">
           <span
             id="strip-ai-role-label"
-            className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+            className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
             AI role
           </span>
@@ -369,10 +369,10 @@ function AiRoleCell({
             {roleLabel}
           </p>
         </div>
-        <Badge variant="outline" className={`w-fit text-[10px] ${chipClass}`}>
+        <Badge variant="outline" className={`w-fit text-xs ${chipClass}`}>
           {modeMeta.name} mode
         </Badge>
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {isOperating
             ? "AI proposes intents; policy gates; same grants as Rules."
             : aiOff

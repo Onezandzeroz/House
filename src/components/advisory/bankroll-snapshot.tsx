@@ -82,13 +82,13 @@ export function BankrollSnapshot({
           <div className="flex items-center justify-between">
             <span
               id="snapshot-nav-label"
-              className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+              className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
             >
               Net asset value
             </span>
             <Badge
               variant="outline"
-              className="border-border bg-muted text-[10px] text-muted-foreground"
+              className="border-border bg-muted text-xs text-muted-foreground"
             >
               mark-to-book
             </Badge>
@@ -111,7 +111,7 @@ export function BankrollSnapshot({
           <div className="flex items-center justify-between">
             <span
               id="snapshot-edge-label"
-              className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+              className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
             >
               House edge
             </span>
@@ -161,7 +161,7 @@ export function BankrollSnapshot({
           <div className="flex items-center justify-between">
             <span
               id="snapshot-mode-label"
-              className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+              className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
             >
               Operating mode
             </span>

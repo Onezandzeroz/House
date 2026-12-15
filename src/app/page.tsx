@@ -232,7 +232,7 @@ function Dashboard({ email }: { email?: string }) {
             <span className="font-serif text-2xl font-bold tracking-tight text-primary">
               House
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
               Family Reserve
             </span>
           </div>
@@ -400,7 +400,7 @@ function Dashboard({ email }: { email?: string }) {
               <span className="font-serif text-base font-bold text-primary">
                 House
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
                 Foundation build · Non-custody · Trade keys not yet connected
               </span>
             </div>
@@ -472,7 +472,7 @@ function UserBadge({ email }: { email?: string }) {
   return (
     <div className="flex items-center gap-2">
       {email && (
-        <span className="hidden font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground sm:inline">
+        <span className="hidden font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground sm:inline">
           {email}
         </span>
       )}
@@ -503,7 +503,7 @@ function SessionLoadingScreen() {
         <span className="font-serif text-3xl font-bold tracking-tight text-primary house-num-accent">
           House
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
           Family Reserve · loading session
         </span>
       </div>

@@ -99,7 +99,7 @@ export function TrusteeView({ trust, onTrustUpdate }: TrusteeViewProps) {
                 key={check.name}
                 className="flex items-start gap-3 rounded-md border border-border/60 bg-card/40 p-3"
               >
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-allow/10 text-[10px] font-bold text-allow-foreground house-num">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-allow/10 text-xs font-bold text-allow-foreground house-num">
                   {i + 1}
                 </span>
                 <div className="flex flex-col gap-0.5">
@@ -130,7 +130,7 @@ export function TrusteeView({ trust, onTrustUpdate }: TrusteeViewProps) {
               text — only the intent schema is executable.
             </p>
             <div className="rounded-md border border-border/60 bg-muted/30 p-3">
-              <code className="font-mono text-[10px] leading-relaxed text-muted-foreground">
+              <code className="font-mono text-xs leading-relaxed text-muted-foreground">
                 {"{ asset, side, venue, notional, maxSlippage, expiry, reasonCode }"}
               </code>
             </div>
@@ -159,7 +159,7 @@ export function TrusteeView({ trust, onTrustUpdate }: TrusteeViewProps) {
                     <Badge
                       key={mode}
                       variant="outline"
-                      className={`text-[10px] uppercase tracking-widest ${
+                      className={`text-xs uppercase tracking-widest ${
                         isCurrent
                           ? "border-primary/40 bg-primary/10 text-primary"
                           : "border-border bg-muted text-muted-foreground"
@@ -168,7 +168,7 @@ export function TrusteeView({ trust, onTrustUpdate }: TrusteeViewProps) {
                       <span className="house-num">{i + 1}</span>
                       {mode}
                       {isCurrent && (
-                        <span className="ml-1 text-[8px] font-bold uppercase">
+                        <span className="ml-1 text-xs font-bold uppercase">
                           ●
                         </span>
                       )}

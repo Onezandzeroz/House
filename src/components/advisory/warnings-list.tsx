@@ -160,7 +160,7 @@ export function WarningsList({ warnings }: WarningsListProps) {
                     </div>
                     <Badge
                       variant="outline"
-                      className={`text-[10px] ${meta.chip}`}
+                      className={`text-xs ${meta.chip}`}
                     >
                       {meta.label}
                     </Badge>
@@ -171,13 +171,13 @@ export function WarningsList({ warnings }: WarningsListProps) {
                   </p>
 
                   <footer className="mt-auto rounded-md border border-border/40 bg-muted/40 p-3">
-                    <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                    <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                       {meta.remediationLabel}
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                       {w.remediation}
                     </p>
-                    <p className="mt-2 text-[10px] font-mono text-muted-foreground">
+                    <p className="mt-2 text-xs font-mono text-muted-foreground">
                       code: <span className="house-num">{w.code}</span>
                     </p>
                   </footer>

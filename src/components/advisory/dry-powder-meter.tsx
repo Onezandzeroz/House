@@ -125,7 +125,7 @@ export function DryPowderMeter({
       <CardContent className="p-6 pt-0">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Current dry powder
             </span>
             <p className="font-serif text-6xl font-bold tracking-tight house-num text-primary">
@@ -139,7 +139,7 @@ export function DryPowderMeter({
           </div>
 
           <div className="flex flex-col gap-2 sm:items-end">
-            <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wider text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
               <span>
                 critical{" "}
                 <span className="house-num text-reject-foreground">
@@ -192,7 +192,7 @@ export function DryPowderMeter({
             />
           </div>
           {/* Scale labels under the bar. */}
-          <div className="mt-1.5 flex justify-between text-[10px] uppercase tracking-wider text-muted-foreground">
+          <div className="mt-1.5 flex justify-between text-xs uppercase tracking-wider text-muted-foreground">
             <span>0%</span>
             <span className="house-num">{barMax}%</span>
           </div>

@@ -130,7 +130,7 @@ export function RegimeBanner({ regime }: RegimeBannerProps) {
             regime · observed
           </Badge>
           <Badge variant="outline" className="text-muted-foreground">
-            <code className="font-mono text-[10px]">
+            <code className="font-mono text-xs">
               {observedAt.slice(0, 19).replace("T", " ")} UTC
             </code>
           </Badge>
@@ -211,7 +211,7 @@ export function RegimeBanner({ regime }: RegimeBannerProps) {
                         </p>
                       </div>
                       <div className="flex items-center gap-2 sm:flex-col sm:items-end sm:gap-1">
-                        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        <span className="text-xs uppercase tracking-wider text-muted-foreground">
                           weight
                         </span>
                         <span className="house-num text-sm text-foreground">

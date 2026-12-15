@@ -379,7 +379,7 @@ export function ManagePositionsPanel({
               </span>
               <Badge
                 variant="outline"
-                className={`text-[10px] uppercase tracking-widest ${
+                className={`text-xs uppercase tracking-widest ${
                   TONE_CHIP_CLASS[TRUST_MODE_META[trust.mode].tone]
                 }`}
               >
@@ -408,7 +408,7 @@ export function ManagePositionsPanel({
                 <div className="flex items-baseline justify-between gap-2">
                   <h3
                     id="positions-list-title"
-                    className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+                    className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
                   >
                     Positions
                   </h3>
@@ -458,7 +458,7 @@ export function ManagePositionsPanel({
               >
                 <h3
                   id="add-position-title"
-                  className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+                  className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
                 >
                   Add position
                 </h3>
@@ -487,7 +487,7 @@ export function ManagePositionsPanel({
                           setIsCustomAsset(false);
                           setAssetId("");
                         }}
-                        className="self-start text-[10px] text-muted-foreground underline-offset-2 hover:underline"
+                        className="self-start text-xs text-muted-foreground underline-offset-2 hover:underline"
                       >
                         Use known list instead
                       </button>
@@ -559,7 +559,7 @@ export function ManagePositionsPanel({
                 {/* Sleeve preview + add button */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                    <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                       Sleeve
                     </span>
                     {sleeveMeta ? (
@@ -651,7 +651,7 @@ function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
         </span>
         <Badge
           variant="outline"
-          className={`text-[10px] uppercase tracking-widest ${sleeveMeta.chip}`}
+          className={`text-xs uppercase tracking-widest ${sleeveMeta.chip}`}
         >
           <span
             aria-hidden
@@ -662,13 +662,13 @@ function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
         <span className="font-mono text-xs text-muted-foreground house-num">
           {trimNumber(position.quantity)}
         </span>
-        <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs uppercase tracking-widest text-muted-foreground">
           on
         </span>
         <span className="font-mono text-xs text-muted-foreground">
           {position.venue}
         </span>
-        <span className="text-[10px] text-muted-foreground">·</span>
+        <span className="text-xs text-muted-foreground">·</span>
         {position.unpriced ? (
           <span className="font-mono text-xs text-warn-foreground/80">
             no price
@@ -767,7 +767,7 @@ function AiRoleBadge({
     return (
       <Badge
         variant="outline"
-        className="bg-reject/15 text-reject-foreground border-reject/40 text-[10px] uppercase tracking-widest"
+        className="bg-reject/15 text-reject-foreground border-reject/40 text-xs uppercase tracking-widest"
       >
         <ShieldAlert className="size-3" aria-hidden />
         Halted
@@ -778,7 +778,7 @@ function AiRoleBadge({
     return (
       <Badge
         variant="outline"
-        className="bg-primary/15 text-primary border-primary/40 text-[10px] uppercase tracking-widest"
+        className="bg-primary/15 text-primary border-primary/40 text-xs uppercase tracking-widest"
       >
         Operator
       </Badge>
@@ -787,7 +787,7 @@ function AiRoleBadge({
   return (
     <Badge
       variant="outline"
-      className="bg-allow/15 text-allow-foreground border-allow/40 text-[10px] uppercase tracking-widest"
+      className="bg-allow/15 text-allow-foreground border-allow/40 text-xs uppercase tracking-widest"
     >
       Advisor
     </Badge>

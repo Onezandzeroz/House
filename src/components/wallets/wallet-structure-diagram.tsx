@@ -153,7 +153,7 @@ export function WalletStructureDiagram({
           <span className="font-serif text-base font-semibold text-foreground">
             {definition.name}
           </span>
-          <span className="text-[11px] text-muted-foreground">{definition.tagline}</span>
+          <span className="text-xs text-muted-foreground">{definition.tagline}</span>
         </figcaption>
       )}
 
@@ -180,7 +180,7 @@ export function WalletStructureDiagram({
       </div>
 
       {!compact && (
-        <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
           Addresses are public. House never holds a key, and it cannot see
           who holds the keys to an address.
         </p>
@@ -205,7 +205,7 @@ function GroupHeading({
   return (
     <div
       className={`flex items-center gap-1.5 font-semibold uppercase tracking-widest text-muted-foreground ${
-        compact ? "text-[9px]" : "text-[10px]"
+        compact ? "text-xs" : "text-xs"
       }`}
     >
       {icon}
@@ -227,13 +227,13 @@ function WalletBox({ box, compact }: { box: Box; compact: boolean }) {
         <span className={`font-semibold text-foreground ${compact ? "text-xs" : "text-sm"}`}>
           {box.title}
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+        <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
           {box.chain}
         </span>
       </div>
 
       {box.detail && (
-        <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">{box.detail}</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{box.detail}</p>
       )}
 
       {box.address !== undefined && !compact && (
@@ -247,7 +247,7 @@ function WalletBox({ box, compact }: { box: Box; compact: boolean }) {
       )}
 
       <p
-        className={`mt-1.5 leading-relaxed ${compact ? "text-[10px]" : "text-[11px]"} ${
+        className={`mt-1.5 leading-relaxed ${compact ? "text-xs" : "text-xs"} ${
           reserved ? "text-primary" : "text-muted-foreground"
         }`}
       >

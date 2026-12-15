@@ -167,7 +167,7 @@ export function PageAssets({ form, onFormChange }: PageAssetsProps) {
       className="flex flex-col gap-5"
     >
       <header className="flex flex-col gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
           Onboarding · page 05 of 06
         </span>
         <h2
@@ -186,7 +186,7 @@ export function PageAssets({ form, onFormChange }: PageAssetsProps) {
       {/* Live summary — assets + NAV preview. */}
       <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-4 py-3">
         <div className="flex items-baseline gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             Live summary
           </span>
           <span className="font-serif text-lg font-semibold text-foreground house-num">
@@ -197,7 +197,7 @@ export function PageAssets({ form, onFormChange }: PageAssetsProps) {
           </span>
         </div>
         <div className="flex items-baseline gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             estimated NAV
           </span>
           <span className="font-serif text-2xl font-bold text-primary house-num">
@@ -218,7 +218,7 @@ export function PageAssets({ form, onFormChange }: PageAssetsProps) {
             price column is always rendered in the header (even for
             stable rows) so the column alignment stays stable across
             mixed-asset portfolios. */}
-        <div className="hidden grid-cols-[1.3fr_0.9fr_0.9fr_0.9fr_0.9fr_auto] items-center gap-3 border-b border-border/60 px-1 pb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground md:grid">
+        <div className="hidden grid-cols-[1.3fr_0.9fr_0.9fr_0.9fr_0.9fr_auto] items-center gap-3 border-b border-border/60 px-1 pb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground md:grid">
           <span>Asset</span>
           <span>Quantity</span>
           <span>Entry price</span>
@@ -321,7 +321,7 @@ function PositionRow({
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[1.3fr_0.9fr_0.9fr_0.9fr_0.9fr_auto] md:items-end">
         {/* Asset select / custom input. */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
             Asset
           </span>
           {position.isCustomAsset ? (
@@ -350,7 +350,7 @@ function PositionRow({
             <button
               type="button"
               onClick={() => onChange({ isCustomAsset: false, assetId: "" })}
-              className="self-start text-[10px] text-muted-foreground underline-offset-2 hover:underline"
+              className="self-start text-xs text-muted-foreground underline-offset-2 hover:underline"
             >
               Use known list instead
             </button>
@@ -359,7 +359,7 @@ function PositionRow({
 
         {/* Quantity. */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
             Quantity
           </span>
           <Input
@@ -379,7 +379,7 @@ function PositionRow({
         <div className="flex flex-col gap-1.5">
           <Label
             htmlFor={`pos-${position.id}-entryPrice`}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground md:hidden"
+            className="text-xs uppercase tracking-widest text-muted-foreground md:hidden"
           >
             Entry price {isStableAsset ? "(n/a for stables)" : "(USDC)"}
           </Label>
@@ -398,18 +398,23 @@ function PositionRow({
                 className="house-num"
               />
               {entryPricePreview !== null ? (
-                <span className="text-[10px] text-muted-foreground house-num">
-                  Cost: ${formatPreviewCost(entryPricePreview)}
+                <span className="text-xs text-muted-foreground house-num">
+                  {/* The amount stays in one piece: in a narrow column the
+                      line breaks after "Cost:", never inside the number. */}
+                  Cost:{" "}
+                  <span className="whitespace-nowrap">
+                    ${formatPreviewCost(entryPricePreview)}
+                  </span>
                 </span>
               ) : (
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   Per-unit cost · used for P&amp;L
                 </span>
               )}
             </>
           ) : (
             <div
-              className="flex h-9 items-center rounded-md border border-dashed border-border/40 bg-muted/20 px-3 text-[10px] text-muted-foreground"
+              className="flex h-9 items-center rounded-md border border-dashed border-border/40 bg-muted/20 px-3 text-xs text-muted-foreground"
               aria-label={`Row ${index + 1} entry price not applicable`}
             >
               {position.assetId.trim() === ""
@@ -419,9 +424,11 @@ function PositionRow({
           )}
         </div>
 
-        {/* Venue kind. */}
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
+        {/* Venue kind. `min-w-0` keeps the column at its grid share: the
+            select's one-line hint would otherwise widen the column and
+            squeeze the amount columns beside it. */}
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
             Venue kind
           </span>
           <VenueKindSelect
@@ -433,7 +440,7 @@ function PositionRow({
 
         {/* Venue label. */}
         <div className="flex flex-col gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
             Venue
           </span>
           <Input
@@ -530,10 +537,10 @@ function DeFiMetadataFields({
   return (
     <div className="mt-4 rounded-lg border border-primary/20 bg-primary/[0.03] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-primary">
+        <span className="text-xs font-semibold uppercase tracking-widest text-primary">
           DeFi position metadata
         </span>
-        <span className="text-[10px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           Optional except where noted — improves the policy engine&apos;s
           accuracy.
         </span>
@@ -544,7 +551,7 @@ function DeFiMetadataFields({
         <div className="flex flex-col gap-1.5">
           <Label
             htmlFor={`pos-${position.id}-protocol`}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs uppercase tracking-widest text-muted-foreground"
           >
             Protocol
           </Label>
@@ -563,7 +570,7 @@ function DeFiMetadataFields({
         <div className="flex flex-col gap-1.5">
           <Label
             htmlFor={`pos-${position.id}-positionType`}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs uppercase tracking-widest text-muted-foreground"
           >
             Position type
           </Label>
@@ -589,7 +596,7 @@ function DeFiMetadataFields({
                   <SelectItem key={opt.value} value={opt.value}>
                     <span className="flex flex-col items-start">
                       <span>{opt.label}</span>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {opt.hint}
                       </span>
                     </span>
@@ -610,7 +617,7 @@ function DeFiMetadataFields({
         <div className="flex flex-col gap-1.5">
           <Label
             htmlFor={`pos-${position.id}-apy`}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs uppercase tracking-widest text-muted-foreground"
           >
             APY (% per year)
           </Label>
@@ -640,7 +647,7 @@ function DeFiMetadataFields({
         <div className="flex flex-col gap-1.5">
           <Label
             htmlFor={`pos-${position.id}-lockEnd`}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs uppercase tracking-widest text-muted-foreground"
           >
             Lock end <span className="text-muted-foreground/60">(optional)</span>
           </Label>
@@ -658,7 +665,7 @@ function DeFiMetadataFields({
         <div className="flex flex-col gap-1.5 sm:col-span-2 md:col-span-2">
           <Label
             htmlFor={`pos-${position.id}-contract`}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs uppercase tracking-widest text-muted-foreground"
           >
             Contract address <span className="text-muted-foreground/60">(optional)</span>
           </Label>

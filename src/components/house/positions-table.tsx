@@ -224,28 +224,28 @@ export function PositionsTable() {
             <Table>
               <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur">
                 <TableRow className="border-b border-border/60 hover:bg-transparent">
-                  <TableHead className="pl-3 text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="pl-3 text-xs uppercase tracking-widest text-muted-foreground">
                     Asset
                   </TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                     Sleeve
                   </TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                     Venue
                   </TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                     Kind
                   </TableHead>
-                  <TableHead className="text-right text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-right text-xs uppercase tracking-widest text-muted-foreground">
                     Qty
                   </TableHead>
-                  <TableHead className="text-right text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-right text-xs uppercase tracking-widest text-muted-foreground">
                     Entry
                   </TableHead>
-                  <TableHead className="text-right text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-right text-xs uppercase tracking-widest text-muted-foreground">
                     Price
                   </TableHead>
-                  <TableHead className="text-right text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-right text-xs uppercase tracking-widest text-muted-foreground">
                     <SortHeader
                       label="Value"
                       active={sortKey === "value"}
@@ -253,10 +253,10 @@ export function PositionsTable() {
                       onClick={() => handleSort("value")}
                     />
                   </TableHead>
-                  <TableHead className="text-right text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-right text-xs uppercase tracking-widest text-muted-foreground">
                     P&amp;L
                   </TableHead>
-                  <TableHead className="pr-3 text-right text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="pr-3 text-right text-xs uppercase tracking-widest text-muted-foreground">
                     <SortHeader
                       label="Weight"
                       active={sortKey === "weight"}
@@ -332,7 +332,7 @@ export function PositionsTable() {
                 <TableRow className="bg-muted/40 hover:bg-transparent">
                   <TableCell
                     colSpan={7}
-                    className="pl-3 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+                    className="pl-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground"
                   >
                     Total
                   </TableCell>
@@ -509,7 +509,7 @@ function PnlCell({ pnl }: { pnl: PnlValue | null }) {
             <span className="text-muted-foreground">Current</span>
             <span className="font-mono house-num">${formatMoney(pnl.currentValue)}</span>
           </div>
-          <div className="mt-1 border-t border-border/40 pt-1 text-[10px] text-muted-foreground">
+          <div className="mt-1 border-t border-border/40 pt-1 text-xs text-muted-foreground">
             P&amp;L = current − (entry × qty)
           </div>
         </div>
@@ -529,7 +529,7 @@ function SleeveChip({ category }: { category: RiskCategory }) {
     <Badge
       variant="outline"
       className={cn(
-        "gap-1 text-[10px] uppercase tracking-widest",
+        "gap-1 text-xs uppercase tracking-widest",
         meta.chip,
       )}
     >
@@ -562,7 +562,7 @@ function SortHeader({
       size="sm"
       onClick={onClick}
       className={cn(
-        "h-auto p-0 text-[10px] uppercase tracking-widest hover:bg-transparent hover:text-foreground",
+        "h-auto p-0 text-xs uppercase tracking-widest hover:bg-transparent hover:text-foreground",
         active ? "text-foreground" : "text-muted-foreground",
       )}
     >

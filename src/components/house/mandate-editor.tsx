@@ -508,7 +508,7 @@ export function MandateEditor() {
             <h2 className="font-serif text-2xl font-bold tracking-tight text-primary">
               No mandate yet
             </h2>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
               Initial mandate version
             </p>
           </div>
@@ -550,7 +550,7 @@ export function MandateEditor() {
         <CardContent className="flex flex-col gap-2 p-4 sm:p-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className="flex flex-col gap-0.5">
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
                 Live mandate
               </span>
               <h2 className="font-serif text-xl font-bold tracking-tight text-primary house-num-accent">
@@ -733,7 +733,7 @@ export function MandateEditor() {
                         <span className="font-mono text-sm font-bold text-foreground">
                           {asset.id}
                         </span>
-                        <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                        <span className="text-xs uppercase tracking-widest text-muted-foreground">
                           {asset.name} · {asset.category}
                         </span>
                       </div>
@@ -813,7 +813,7 @@ export function MandateEditor() {
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-2">
                     <Info className="size-3.5 text-muted-foreground" aria-hidden />
-                    <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                    <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                       Soft preferences
                     </span>
                   </div>
@@ -854,7 +854,7 @@ export function MandateEditor() {
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-2">
                     <Info className="size-3.5 text-muted-foreground" aria-hidden />
-                    <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                    <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                       Toggles — recorded mandate changes (default off)
                     </span>
                   </div>
@@ -913,16 +913,16 @@ export function MandateEditor() {
                   <Table>
                     <TableHeader>
                       <TableRow className="hover:bg-transparent">
-                        <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                        <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                           Version
                         </TableHead>
-                        <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                        <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                           Summary
                         </TableHead>
-                        <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                        <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                           Created
                         </TableHead>
-                        <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                        <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                           Created by
                         </TableHead>
                       </TableRow>
@@ -955,12 +955,12 @@ export function MandateEditor() {
                               {v.summary}
                             </TableCell>
                             <TableCell
-                              className="font-mono text-[10px] house-num text-muted-foreground"
+                              className="font-mono text-xs house-num text-muted-foreground"
                               title={v.createdAt}
                             >
                               {formatRelative(v.createdAt)} ago
                             </TableCell>
-                            <TableCell className="font-mono text-[10px] text-muted-foreground">
+                            <TableCell className="font-mono text-xs text-muted-foreground">
                               {v.createdBy.slice(0, 12)}
                             </TableCell>
                           </TableRow>
@@ -1069,7 +1069,7 @@ function EthicsTextarea({
         className="font-mono text-xs min-h-16"
         spellCheck={false}
       />
-      <p className="text-[10px] text-muted-foreground">{help}</p>
+      <p className="text-xs text-muted-foreground">{help}</p>
     </div>
   );
 }
@@ -1098,7 +1098,7 @@ function EthicsToggle({
       />
       <div className="flex flex-1 flex-col gap-0.5">
         <span className="text-sm font-medium text-foreground">{label}</span>
-        <span className="text-[10px] leading-snug text-muted-foreground">
+        <span className="text-xs leading-snug text-muted-foreground">
           {help}
         </span>
       </div>

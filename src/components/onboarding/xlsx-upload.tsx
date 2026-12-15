@@ -285,7 +285,7 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
                 {result.positions.length} asset{result.positions.length === 1 ? "" : "s"} ready to import
               </span>
               {fileName && (
-                <Badge variant="outline" className="gap-1 font-mono text-[10px]">
+                <Badge variant="outline" className="gap-1 font-mono text-xs">
                   <FileSpreadsheet className="size-3" aria-hidden />
                   {fileName.length > 28 ? fileName.slice(0, 25) + "…" : fileName}
                 </Badge>
@@ -331,7 +331,7 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
               <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
                 <Info className="size-3.5" aria-hidden />
                 {result.issues.length} issue{result.issues.length === 1 ? "" : "s"} to review
-                <span className="ml-auto text-[10px] group-open:rotate-180 transition-transform">▾</span>
+                <span className="ml-auto text-xs group-open:rotate-180 transition-transform">▾</span>
               </summary>
               <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-md border border-border/40 bg-muted/30 p-2 text-xs">
                 {result.issues.map((iss, i) => (
@@ -343,7 +343,7 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
                       aria-hidden
                     />
                     <span className="leading-relaxed">
-                      <span className="font-mono text-[10px] text-muted-foreground">
+                      <span className="font-mono text-xs text-muted-foreground">
                         row {iss.rowNumber} · {iss.field}
                       </span>
                       <span className="ml-1 text-foreground/80">{iss.message}</span>
@@ -409,7 +409,7 @@ function StatChip({
       className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium ${toneClasses[tone]}`}
     >
       <span className="font-serif font-bold house-num">{value}</span>
-      <span className="uppercase tracking-widest text-[9px] opacity-80">{label}</span>
+      <span className="uppercase tracking-widest text-xs opacity-80">{label}</span>
     </span>
   );
 }

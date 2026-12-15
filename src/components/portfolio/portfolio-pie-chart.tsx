@@ -36,7 +36,11 @@ import {
 } from "./types";
 import { useAnimatedCounter } from "./use-animated-counter";
 import { useChartTheme } from "@/hooks/use-chart-theme";
-import { InfoCard } from "./info-card";
+import {
+  CARD_THUMB_HEIGHT,
+  CARD_THUMB_WIDTH,
+  InfoCard,
+} from "./info-card";
 import { PortfolioSummaryStrip } from "./portfolio-summary-strip";
 
 /**
@@ -173,10 +177,38 @@ const DIM_PIN = 0.6;
 
 const RADIAN = Math.PI / 180;
 
-/** Minimum slice fraction to show a label — per ring. */
-const MIN_PCT_INNER = 0.04; // 4%
-const MIN_PCT_MIDDLE = 0.025; // 2.5%
-const MIN_PCT_OUTER = 0.035; // 3.5%
+/** Slice labels are 12 px, like every other label. */
+const LABEL_FONT_SIZE = 12;
+
+/** A bold sans-serif letter is about this wide, as a share of the font
+ * size. Used to estimate a label's length without measuring it. */
+const LABEL_LETTER_WIDTH = 0.62;
+
+/**
+ * Whether a label fits in its slice. The label runs along the slice's
+ * radius, so it needs the slice to be as wide, where the label sits, as
+ * the text plus a little air on both sides. Short names therefore fit
+ * in smaller slices than long ones ("XRP" in 3 %, "xmagnetic.org" in 6 %),
+ * and labels drop out by themselves as the pie gets smaller.
+ */
+function labelFits(
+  text: string,
+  innerRadius: number,
+  outerRadius: number,
+  fraction: number,
+): boolean {
+  if (fraction <= 0 || text.length === 0) return false;
+  const midRadius = (innerRadius + outerRadius) / 2;
+  const sliceWidth = fraction * 2 * Math.PI * midRadius;
+  return text.length * LABEL_FONT_SIZE * LABEL_LETTER_WIDTH + 8 <= sliceWidth;
+}
+
+/**
+ * Below this container width (px) the pie is too small for 12 px text to
+ * be worth reading: at 390 px the whole pie is ~330 px wide. The
+ * info-cards carry the names there.
+ */
+const MIN_LABEL_WIDTH = 420;
 
 /** What recharts hands a label renderer: the sector's geometry and the
  * datum the slice was drawn from. */
@@ -216,9 +248,9 @@ function radialLabelTransform(
   innerRadius: number,
   outerRadius: number,
   percent: number,
-  minPct: number,
+  text: string,
 ): { x: number; y: number; rotation: number } | null {
-  if (percent < minPct) return null;
+  if (!labelFits(text, innerRadius, outerRadius, percent)) return null;
   const radius = (innerRadius + outerRadius) / 2;
   const x = cx + radius * Math.cos(-midAngle * RADIAN);
   const y = cy + radius * Math.sin(-midAngle * RADIAN);
@@ -254,7 +286,6 @@ function sliceLabel(
  * slice. Null when the slice is too small for it. */
 function radialText(
   props: RadialLabelProps<unknown>,
-  minPct: number,
   text: string,
   ink: { fill: string; fillOpacity: number },
   fontSize: number,
@@ -267,7 +298,7 @@ function radialText(
     props.innerRadius ?? 0,
     props.outerRadius ?? 0,
     props.percent ?? 0,
-    minPct,
+    text,
   );
   if (!t) return null;
   return (
@@ -301,7 +332,6 @@ function renderInnerRadialLabel(
   const gradient = sleeveGradients(theme)[category];
   return radialText(
     props,
-    MIN_PCT_INNER,
     props.payload?.label ?? props.name ?? "",
     sliceLabel(
       [gradient.from, gradient.to],
@@ -309,14 +339,14 @@ function renderInnerRadialLabel(
       "inner",
       theme,
     ),
-    12,
+    LABEL_FONT_SIZE,
     700,
   );
 }
 
 /**
- * MIDDLE ring label — the asset ID (BTC, USDC, etc.). 11px bold.
- * Skips very small slices (<2.5%).
+ * MIDDLE ring label — the asset ID (BTC, USDC, etc.), bold. Skips slices
+ * the name does not fit in.
  */
 function renderMiddleRadialLabel(
   props: RadialLabelProps<AssetDatum>,
@@ -326,7 +356,6 @@ function renderMiddleRadialLabel(
   if (!color) return null;
   return radialText(
     props,
-    MIN_PCT_MIDDLE,
     props.payload?.assetId ?? props.name ?? "",
     sliceLabel(
       [color, assetGradientTo(color, theme)],
@@ -334,14 +363,14 @@ function renderMiddleRadialLabel(
       "middle",
       theme,
     ),
-    11,
+    LABEL_FONT_SIZE,
     700,
   );
 }
 
 /**
  * OUTER ring label — the venue name (binance, xmagnetic.org, etc.).
- * 9px. Skips small slices (<3.5%).
+ * Skips slices the name does not fit in.
  */
 function renderOuterRadialLabel(
   props: RadialLabelProps<VenueDatum>,
@@ -352,11 +381,10 @@ function renderOuterRadialLabel(
   const { outerOpacity } = PIE_STYLE[theme];
   return radialText(
     props,
-    MIN_PCT_OUTER,
     props.payload?.venue ?? props.name ?? "",
     // The venue is also drawn at the focused opacity (hovered or pinned).
     sliceLabel([color], [outerOpacity.normal, outerOpacity.focused], "outer", theme),
-    9,
+    LABEL_FONT_SIZE,
     600,
   );
 }
@@ -517,6 +545,12 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
   // renders the middle + outer `<Pie>` layers when non-empty.
   const middleData = data.assetData;
   const outerData = data.venueData;
+  // Labels only where the slices can hold them (see MIN_LABEL_WIDTH).
+  const showLabels =
+    containerSize.width === 0 || containerSize.width >= MIN_LABEL_WIDTH;
+  const innerLabel = showLabels ? renderInnerLabel : () => null;
+  const middleLabel = showLabels ? renderMiddleLabel : () => null;
+  const outerLabel = showLabels ? renderOuterLabel : () => null;
 
   // Compute card positions for each middle-ring asset. MUST run before
   // the early return on `!data.hasPositions` so the React hook order
@@ -580,9 +614,9 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
       (a, b) => a.sliceMidAngle - b.sliceMidAngle,
     );
 
-    // Card dimensions (thumbnail default — matches InfoCard's thumbnail size).
-    const CARD_W = 110;
-    const CARD_H = 36;
+    // Card dimensions: the thumbnail, from InfoCard's own constants.
+    const CARD_W = CARD_THUMB_WIDTH;
+    const CARD_H = CARD_THUMB_HEIGHT;
     // Cards sit BEYOND the OUTER ring's outer edge (not the middle ring)
     // so they don't cover the outer ring's in-slice venue labels. The
     // outer ring's outer edge is at OUTER_OUTER_R_PCT × halfSize; we add
@@ -745,7 +779,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
           </CardTitle>
           <div className="flex items-center gap-2">
             {simulateLive ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-allow/40 bg-allow/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-allow-foreground">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-allow/40 bg-allow/10 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-widest text-allow-foreground">
                 <span aria-hidden className="relative flex size-1.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-allow-foreground opacity-75" />
                   <span className="relative inline-flex size-1.5 rounded-full bg-allow-foreground" />
@@ -807,7 +841,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
             <span className="font-serif text-base font-semibold tracking-[0.25em] text-muted-foreground/60">
               HOUSE
             </span>
-            <span className="text-[9px] uppercase tracking-[0.4em] text-muted-foreground/40">
+            <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground/40">
               bankroll
             </span>
           </div>
@@ -868,7 +902,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                 endAngle={PIE_END_ANGLE}
                 stroke={style.ringStroke}
                 strokeWidth={1.125}
-                label={renderInnerLabel}
+                label={innerLabel}
                 labelLine={false}
                 isAnimationActive
                 animationDuration={800}
@@ -935,7 +969,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                   endAngle={PIE_END_ANGLE}
                   stroke={style.ringStroke}
                   strokeWidth={1.125}
-                  label={renderMiddleLabel}
+                  label={middleLabel}
                   labelLine={false}
                   isAnimationActive
                   animationDuration={700}
@@ -1007,7 +1041,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                   endAngle={PIE_END_ANGLE}
                   stroke={style.ringStroke}
                   strokeWidth={1.125}
-                  label={renderOuterLabel}
+                  label={outerLabel}
                   labelLine={false}
                   isAnimationActive
                   animationDuration={600}
@@ -1198,7 +1232,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
             <button
               type="button"
               onClick={clearAllPins}
-              className="absolute right-2 top-2 z-30 rounded-md border border-border/60 bg-background/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
+              className="absolute right-2 top-2 z-30 rounded-md border border-border/60 bg-background/70 px-2 py-0.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
               aria-label="Clear pinned slice"
             >
               Clear pin
@@ -1212,13 +1246,13 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
             aria-label={`Net asset value ${animatedNavDisplay} ${data.bookCurrency}`}
             className="pointer-events-none absolute bottom-2 left-2 z-10 flex flex-col gap-0.5"
           >
-            <span className="text-[9px] font-semibold uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               NAV
             </span>
             <span className="font-serif text-base font-bold leading-none house-num house-text-gradient-gold">
               {animatedNavDisplay}
             </span>
-            <span className="text-[9px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs uppercase tracking-widest text-muted-foreground">
               {data.bookCurrency}
             </span>
           </div>
@@ -1346,33 +1380,33 @@ function PieTooltipContent({
           <span className="font-serif text-sm font-semibold tracking-tight">
             {datum.venue}
           </span>
-          <span className="ml-auto rounded-sm border border-border/60 px-1.5 py-0.5 text-[10px] uppercase tracking-widest text-muted-foreground">
+          <span className="ml-auto rounded-sm border border-border/60 px-1.5 py-0.5 text-xs uppercase tracking-widest text-muted-foreground">
             {venueKindLabel(datum.venueKind)}
           </span>
         </div>
         <div className="flex items-end justify-between gap-3 py-2">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs uppercase tracking-widest text-muted-foreground">
               of nav
             </span>
             <span className="font-serif text-xl font-bold leading-none house-num text-primary">
               {weightPct}
-              <span className="ml-0.5 text-[10px] text-muted-foreground">%</span>
+              <span className="ml-0.5 text-xs text-muted-foreground">%</span>
             </span>
           </div>
           <div className="flex flex-col items-end gap-0.5">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs uppercase tracking-widest text-muted-foreground">
               value
             </span>
             <span className="font-mono text-xs house-num">
               {formatMoneyFull(datum.value)}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {bookCurrency} · {ofAssetPct}% of {datum.parentAssetId}
             </span>
           </div>
         </div>
-        <div className="border-t border-border/40 pt-2 text-[10px] uppercase tracking-widest text-muted-foreground">
+        <div className="border-t border-border/40 pt-2 text-xs uppercase tracking-widest text-muted-foreground">
           parent: {datum.parentAssetId} · {datum.parentCategory} sleeve
         </div>
       </div>
@@ -1399,35 +1433,35 @@ function PieTooltipContent({
           <span className="font-serif text-sm font-semibold tracking-tight">
             {datum.assetId}
           </span>
-          <span className="ml-auto text-[10px] uppercase tracking-widest text-muted-foreground">
+          <span className="ml-auto text-xs uppercase tracking-widest text-muted-foreground">
             {datum.parentLabel} sleeve
           </span>
         </div>
         <div className="flex items-end justify-between gap-3 py-2">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs uppercase tracking-widest text-muted-foreground">
               of nav
             </span>
             <span className="font-serif text-xl font-bold leading-none house-num text-primary">
               {weightPct}
-              <span className="ml-0.5 text-[10px] text-muted-foreground">%</span>
+              <span className="ml-0.5 text-xs text-muted-foreground">%</span>
             </span>
           </div>
           <div className="flex flex-col items-end gap-0.5">
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs uppercase tracking-widest text-muted-foreground">
               value
             </span>
             <span className="font-mono text-xs house-num">
               {formatMoneyFull(datum.value)}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {bookCurrency} · {ofSleevePct}% of {datum.parentLabel}
             </span>
           </div>
         </div>
         {topVenues.length > 0 && (
           <div className="border-t border-border/40 pt-2">
-            <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 pb-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+            <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 pb-1 text-xs uppercase tracking-widest text-muted-foreground">
               <span>venue</span>
               <span className="text-right">value</span>
               <span className="text-right">share</span>
@@ -1449,7 +1483,7 @@ function PieTooltipContent({
               </div>
             ))}
             {datum.venues.length > 4 && (
-              <p className="pt-1 text-[10px] text-muted-foreground">
+              <p className="pt-1 text-xs text-muted-foreground">
                 +{datum.venues.length - 4} more — see info-card.
               </p>
             )}
@@ -1495,35 +1529,35 @@ function PieTooltipContent({
         <span className="font-serif text-sm font-semibold tracking-tight">
           {datum.label}
         </span>
-        <span className="ml-auto text-[10px] uppercase tracking-widest text-muted-foreground">
+        <span className="ml-auto text-xs uppercase tracking-widest text-muted-foreground">
           {datum.assetCount} {datum.assetCount === 1 ? "asset" : "assets"}
         </span>
       </div>
       <div className="flex items-end justify-between gap-3 py-2">
         <div className="flex flex-col gap-0.5">
-          <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">
             weight
           </span>
           <span className="font-serif text-xl font-bold leading-none house-num text-primary">
             {weightPct}
-            <span className="ml-0.5 text-[10px] text-muted-foreground">%</span>
+            <span className="ml-0.5 text-xs text-muted-foreground">%</span>
           </span>
         </div>
         <div className="flex flex-col items-end gap-0.5">
-          <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">
             nav contribution
           </span>
           <span className="font-mono text-xs house-num">
             {formatMoneyFull(datum.navContribution)}
           </span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             {bookCurrency}
           </span>
         </div>
       </div>
       {datum.assets.length > 0 && (
         <div className="border-t border-border/40 pt-2">
-          <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 pb-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+          <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 pb-1 text-xs uppercase tracking-widest text-muted-foreground">
             <span>asset</span>
             <span className="text-right">value</span>
             <span className="text-right">weight</span>
@@ -1545,7 +1579,7 @@ function PieTooltipContent({
             </div>
           ))}
           {datum.assets.length > 6 && (
-            <p className="pt-1 text-[10px] text-muted-foreground">
+            <p className="pt-1 text-xs text-muted-foreground">
               +{datum.assets.length - 6} more — see info-cards.
             </p>
           )}

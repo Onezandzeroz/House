@@ -95,14 +95,17 @@ export function VenueKindSelect({ value, onChange, ariaLabel }: VenueKindSelectP
       onValueChange={(next) => onChange(next as VenueKind)}
     >
       <SelectTrigger aria-label={ariaLabel} className="w-full">
-        <SelectValue />
+        {/* The label alone: a hint is too long for the row's column and
+            would be cut off. The hints sit under the options in the open
+            list, where there is room. */}
+        <SelectValue>{VENUE_KIND_META[value].label}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {options.map(([kind, meta]) => (
           <SelectItem key={kind} value={kind}>
             <span className="flex flex-col items-start">
               <span>{meta.label}</span>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {meta.hint}
               </span>
             </span>

@@ -151,14 +151,14 @@ export function PhaseProgress({ current }: PhaseProgressProps) {
                   >
                     {isDone ? <Check className="size-3" aria-hidden /> : p.index}
                   </span>
-                  <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
                     P{p.index}
                   </span>
                 </div>
                 <h3 className="text-sm font-semibold leading-tight">
                   {p.name}
                 </h3>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {p.duration}
                 </p>
                 {isCurrent && (

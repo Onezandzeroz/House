@@ -328,31 +328,31 @@ export function DecisionLog() {
               <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur">
                 <TableRow className="border-b border-border/60 hover:bg-transparent">
                   <TableHead className="w-8 pl-3" />
-                  <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                     <Button
                       type="button"
                       variant="ghost"
                       size="sm"
                       onClick={toggleSort}
-                      className="h-auto p-0 text-[10px] uppercase tracking-widest text-muted-foreground hover:bg-transparent hover:text-foreground"
+                      className="h-auto p-0 text-xs uppercase tracking-widest text-muted-foreground hover:bg-transparent hover:text-foreground"
                     >
                       Date
                       {sortDir === "asc" ? " ↑" : " ↓"}
                     </Button>
                   </TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                     Intent
                   </TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                     Verdict
                   </TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                     Reason
                   </TableHead>
-                  <TableHead className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
                     Venue
                   </TableHead>
-                  <TableHead className="text-right text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-right text-xs uppercase tracking-widest text-muted-foreground">
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <span className="cursor-default underline-offset-2 hover:underline">
@@ -369,10 +369,10 @@ export function DecisionLog() {
                       </TooltipContent>
                     </Tooltip>
                   </TableHead>
-                  <TableHead className="text-right text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="text-right text-xs uppercase tracking-widest text-muted-foreground">
                     Notional
                   </TableHead>
-                  <TableHead className="pr-3 text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <TableHead className="pr-3 text-xs uppercase tracking-widest text-muted-foreground">
                     Status
                   </TableHead>
                 </TableRow>
@@ -453,7 +453,7 @@ function DecisionRowItem({
             <ChevronRight className="size-3.5 text-muted-foreground" aria-hidden />
           )}
         </TableCell>
-        <TableCell className="font-mono text-[10px] house-num text-muted-foreground">
+        <TableCell className="font-mono text-xs house-num text-muted-foreground">
           <Tooltip>
             <TooltipTrigger asChild>
               <span className="underline-offset-2 hover:underline">
@@ -464,7 +464,7 @@ function DecisionRowItem({
               side="top"
               className="bg-popover text-popover-foreground border border-border"
             >
-              <p className="font-mono text-[10px]">{isoTitle}</p>
+              <p className="font-mono text-xs">{isoTitle}</p>
             </TooltipContent>
           </Tooltip>
         </TableCell>
@@ -473,7 +473,7 @@ function DecisionRowItem({
             <span className="font-mono text-xs font-bold text-foreground">
               {intent.assetId}
             </span>
-            <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs uppercase tracking-widest text-muted-foreground">
               {SIDE_LABEL[intent.side]}
             </span>
           </div>
@@ -481,7 +481,7 @@ function DecisionRowItem({
         <TableCell>
           <Badge
             variant="outline"
-            className={cn("text-[10px] uppercase tracking-widest", verdictChip)}
+            className={cn("text-xs uppercase tracking-widest", verdictChip)}
           >
             {verdictLabel}
           </Badge>
@@ -494,10 +494,10 @@ function DecisionRowItem({
         </TableCell>
         <TableCell className="text-right">
           {entryExit === null ? (
-            <span className="text-[10px] text-muted-foreground/60">--</span>
+            <span className="text-xs text-muted-foreground/60">--</span>
           ) : (
             <div className="flex flex-col items-end gap-0.5">
-              <span className="text-[9px] uppercase tracking-widest text-muted-foreground">
+              <span className="text-xs uppercase tracking-widest text-muted-foreground">
                 {entryExit.label}
               </span>
               <span className="font-mono text-xs house-num text-foreground">
@@ -509,7 +509,7 @@ function DecisionRowItem({
         <TableCell className="text-right font-mono text-xs house-num text-foreground">
           ${formatMoney(intent.notional)}
         </TableCell>
-        <TableCell className="pr-3 text-[10px] uppercase tracking-widest text-muted-foreground">
+        <TableCell className="pr-3 text-xs uppercase tracking-widest text-muted-foreground">
           {STATUS_LABEL[intent.status]}
         </TableCell>
       </TableRow>
@@ -590,10 +590,10 @@ function DecisionContext({ entry, intent }: DecisionContextProps) {
         return parsed ? <FillDetails fill={parsed} /> : null;
       })()}
       <div className="flex flex-col gap-1.5">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           Policy context snapshot
         </span>
-        <pre className="max-h-72 overflow-auto rounded-md border border-border/40 bg-muted/30 p-3 text-[10px] leading-snug text-muted-foreground">
+        <pre className="max-h-72 overflow-auto rounded-md border border-border/40 bg-muted/30 p-3 text-xs leading-snug text-muted-foreground">
           {formatJson(entry.context)}
         </pre>
       </div>
@@ -604,7 +604,7 @@ function DecisionContext({ entry, intent }: DecisionContextProps) {
 function FillDetails({ fill }: { fill: Fill }) {
   return (
     <div className="flex flex-col gap-1.5 rounded-md border border-allow/40 bg-allow/5 p-3">
-      <span className="text-[10px] font-semibold uppercase tracking-widest text-allow-foreground">
+      <span className="text-xs font-semibold uppercase tracking-widest text-allow-foreground">
         Fill data
       </span>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
@@ -633,7 +633,7 @@ function ContextItem({
 }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+      <span className="text-xs uppercase tracking-widest text-muted-foreground">
         {label}
       </span>
       <span

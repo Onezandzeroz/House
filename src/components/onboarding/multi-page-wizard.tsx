@@ -351,7 +351,7 @@ export function MultiPageWizard({
               <span className="font-serif text-2xl font-bold tracking-tight text-primary house-num-accent">
                 House
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
                 Family Reserve
               </span>
             </div>
@@ -372,7 +372,7 @@ export function MultiPageWizard({
                 <Sparkles className="size-3.5" aria-hidden />
                 Load demo data
               </Button>
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
                 Page {currentPage} of 6
               </span>
             </div>

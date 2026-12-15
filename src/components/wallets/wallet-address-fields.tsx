@@ -97,7 +97,7 @@ export function WalletAddressFields({
       <section aria-labelledby={`${idPrefix}-trustee-heading`} className="flex flex-col gap-3">
         <h4
           id={`${idPrefix}-trustee-heading`}
-          className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+          className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
         >
           The trustee&apos;s wallets
         </h4>
@@ -137,7 +137,7 @@ export function WalletAddressFields({
         <div className="flex flex-col gap-1">
           <h4
             id={`${idPrefix}-beneficiary-heading`}
-            className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"
+            className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
             Approval wallets
           </h4>
@@ -168,13 +168,13 @@ export function WalletAddressFields({
                   className="rounded-lg border border-border/60 bg-muted/20 p-4"
                   data-wallet-role={WalletRole.Beneficiary}
                 >
-                  <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                  <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                     Beneficiary · {beneficiary.name}
                   </span>
                   <div className="mt-3 flex flex-col gap-1.5">
                     <Label
                       htmlFor={addressId}
-                      className="text-[10px] uppercase tracking-widest text-muted-foreground"
+                      className="text-xs uppercase tracking-widest text-muted-foreground"
                     >
                       Approval wallet address · {chainName(AddressChain.Flare)}{" "}
                       <span className="text-destructive">*</span>
@@ -224,7 +224,7 @@ export function WalletAddressFields({
         </div>
       )}
 
-      <p className="text-[11px] leading-relaxed text-muted-foreground">
+      <p className="text-xs leading-relaxed text-muted-foreground">
         House stores public addresses only. Never enter a key or a seed
         phrase. House cannot see who holds the keys to an address.
       </p>
@@ -283,7 +283,7 @@ function TrusteeWalletFields({
       data-wallet-role={row.role}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           Trustee · {slot.title}
           {several && ` · ${number}`}
         </span>
@@ -291,7 +291,7 @@ function TrusteeWalletFields({
           {slot.use !== WalletUse.ReadOnly && (
             <Badge
               variant="outline"
-              className="border-primary/40 text-[10px] text-primary"
+              className="border-primary/40 text-xs text-primary"
             >
               Reserved for House
             </Badge>
@@ -323,7 +323,7 @@ function TrusteeWalletFields({
           <div className="flex flex-col gap-1.5">
             <Label
               htmlFor={`${rowId}-label`}
-              className="text-[10px] uppercase tracking-widest text-muted-foreground"
+              className="text-xs uppercase tracking-widest text-muted-foreground"
             >
               Name <span className="text-muted-foreground/60">(optional)</span>
             </Label>
@@ -348,7 +348,7 @@ function TrusteeWalletFields({
           <div className="flex flex-col gap-1.5">
             <Label
               htmlFor={`${rowId}-chain`}
-              className="text-[10px] uppercase tracking-widest text-muted-foreground"
+              className="text-xs uppercase tracking-widest text-muted-foreground"
             >
               Chain
             </Label>
@@ -375,7 +375,7 @@ function TrusteeWalletFields({
         <div className={`flex flex-col gap-1.5 ${several && pickChain ? "sm:col-span-2" : ""}`}>
           <Label
             htmlFor={`${rowId}-address`}
-            className="text-[10px] uppercase tracking-widest text-muted-foreground"
+            className="text-xs uppercase tracking-widest text-muted-foreground"
           >
             Address{pickChain ? "" : ` · ${chainName(row.chain)}`}{" "}
             <span className="text-destructive">*</span>
@@ -423,7 +423,7 @@ function Problem({
   return (
     <ul
       id={id}
-      className={`flex list-disc flex-col gap-0.5 pl-4 text-[11px] text-destructive ${
+      className={`flex list-disc flex-col gap-0.5 pl-4 text-xs text-destructive ${
         className ?? ""
       }`}
     >

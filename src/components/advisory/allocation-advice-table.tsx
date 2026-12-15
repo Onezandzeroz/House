@@ -253,7 +253,7 @@ export function AllocationAdviceTable({
                       <TableCell>
                         <Badge
                           variant="outline"
-                          className={`text-[10px] ${RISK_CHIP[row.riskCategory]}`}
+                          className={`text-xs ${RISK_CHIP[row.riskCategory]}`}
                         >
                           {row.riskCategory}
                         </Badge>
@@ -261,7 +261,7 @@ export function AllocationAdviceTable({
                       <TableCell>
                         <Badge
                           variant="outline"
-                          className={`text-[10px] ${action.chip}`}
+                          className={`text-xs ${action.chip}`}
                         >
                           {action.label}
                         </Badge>
@@ -288,7 +288,7 @@ export function AllocationAdviceTable({
                         <span className="text-muted-foreground">
                           {row.notionalChange}
                         </span>{" "}
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {bookCurrency}
                         </span>
                       </TableCell>

@@ -264,13 +264,13 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
             <h3 className="font-serif text-xl font-bold tracking-tight text-foreground">
               {name}
             </h3>
-            <p className="text-[13px] leading-relaxed text-muted-foreground">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               {advice.assetId} · {advice.riskCategory} sleeve
             </p>
           </div>
           <div className="flex items-center gap-1.5">
             <ActionIcon className={cn("size-4", meta.tone)} aria-hidden />
-            <span className={cn("text-[11px] font-semibold uppercase tracking-[0.2em]", meta.tone)}>
+            <span className={cn("text-xs font-semibold uppercase tracking-[0.2em]", meta.tone)}>
               {meta.label}
             </span>
           </div>
@@ -292,11 +292,11 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-1.5">
             <Sparkles className="size-3 text-primary/60" aria-hidden />
-            <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-primary/70">
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-primary/70">
               Trustee AI — Advisory Note
             </span>
           </div>
-          <p className="text-[18px] leading-[1.7] text-foreground/80">
+          <p className="text-lg leading-[1.7] text-foreground/80">
             {aiNote}
           </p>
         </div>
@@ -306,7 +306,7 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
 
         {/* ── Recommendation ────────────────────────────────── */}
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
+          <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
             Recommendation
           </span>
           <p className="text-base leading-relaxed text-foreground/90">
@@ -324,7 +324,7 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
         {/* ── Current + Target allocation ───────────────────── */}
         <div className="grid grid-cols-2 gap-4">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
               Current Allocation
             </span>
             <span className="font-serif text-xl font-semibold text-foreground house-num">
@@ -332,7 +332,7 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
             </span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
               Target Allocation
             </span>
             <span className="font-serif text-xl font-semibold text-muted-foreground house-num">
@@ -343,7 +343,7 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
 
         {/* ── Delta indicator ───────────────────────────────── */}
         <div className="flex items-center justify-between text-xs">
-          <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
+          <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
             Weight Adjustment
           </span>
           <span
@@ -363,10 +363,10 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
 
         {/* ── Engine rationale ──────────────────────────────── */}
         <div className="flex flex-col gap-1">
-          <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
+          <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
             Engine Rationale
           </span>
-          <p className="text-[13px] italic leading-relaxed text-muted-foreground/70">
+          <p className="text-sm italic leading-relaxed text-muted-foreground/70">
             {advice.reason}
           </p>
         </div>
@@ -376,11 +376,11 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-1.5">
             <Newspaper className="size-3 text-muted-foreground/50" aria-hidden />
-            <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
               Market Context
             </span>
           </div>
-          <p className="text-[13px] italic leading-relaxed text-muted-foreground/50">
+          <p className="text-sm italic leading-relaxed text-muted-foreground/50">
             Market context and relevant news for {name} will appear here
             when the news feed is connected.
           </p>

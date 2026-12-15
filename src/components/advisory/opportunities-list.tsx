@@ -105,14 +105,14 @@ export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
                       <div className="flex flex-wrap items-center gap-2">
                         <Badge
                           variant="outline"
-                          className={`text-[10px] ${win.chip}`}
+                          className={`text-xs ${win.chip}`}
                         >
                           {win.label}
                         </Badge>
                         {opp.assetId && (
                           <Badge
                             variant="outline"
-                            className="text-[10px] border-border bg-muted text-muted-foreground font-mono"
+                            className="text-xs border-border bg-muted text-muted-foreground font-mono"
                           >
                             {opp.assetId}
                           </Badge>
@@ -120,7 +120,7 @@ export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
                         {opp.riskCategory && (
                           <Badge
                             variant="outline"
-                            className={`text-[10px] ${
+                            className={`text-xs ${
                               opp.riskCategory === "stable"
                                 ? "bg-allow/10 text-allow-foreground border-allow/40"
                                 : opp.riskCategory === "conservative"
@@ -136,7 +136,7 @@ export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-0.5">
-                      <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                      <span className="text-xs uppercase tracking-widest text-muted-foreground">
                         expected edge
                       </span>
                       <p className="font-serif text-2xl font-bold tracking-tight house-num text-allow-foreground">
@@ -153,7 +153,7 @@ export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
                   </p>
 
                   <footer className="flex flex-col gap-1.5">
-                    <div className="flex items-center justify-between text-[10px] uppercase tracking-widest text-muted-foreground">
+                    <div className="flex items-center justify-between text-xs uppercase tracking-widest text-muted-foreground">
                       <span>confidence</span>
                       <span className="house-num text-foreground">
                         {confPct}%

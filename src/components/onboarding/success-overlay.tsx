@@ -231,7 +231,7 @@ export function SuccessOverlay({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.4, delay: 1.6 }}
-          className="text-[11px] text-muted-foreground"
+          className="text-xs text-muted-foreground"
         >
           Opening your portfolio…
         </motion.p>

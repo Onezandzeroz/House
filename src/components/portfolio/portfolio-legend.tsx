@@ -203,7 +203,7 @@ function LegendSleeveRow({
               >
                 {datum.label}
               </span>
-              <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+              <span className="text-xs uppercase tracking-widest text-muted-foreground">
                 {datum.assetCount}{" "}
                 {datum.assetCount === 1 ? "asset" : "assets"}
               </span>
@@ -221,7 +221,7 @@ function LegendSleeveRow({
                     %
                   </span>
                 </span>
-                <span className="font-mono text-[11px] text-muted-foreground house-num">
+                <span className="font-mono text-xs text-muted-foreground house-num">
                   {formatMoneyFull(datum.navContribution)}
                 </span>
               </div>
@@ -240,7 +240,7 @@ function LegendSleeveRow({
           </p>
         ) : (
           <div className="flex flex-col gap-1 pl-2">
-            <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 border-b border-border/40 pb-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+            <div className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-3 border-b border-border/40 pb-1 text-xs uppercase tracking-widest text-muted-foreground">
               <span>asset</span>
               <span className="text-right">value</span>
               <span className="text-right">of nav</span>
@@ -322,13 +322,13 @@ function AssetCollapsible({
           />
 
           <div className="ml-auto flex items-center gap-3 text-right">
-            <span className="font-mono text-[11px] text-foreground house-num">
+            <span className="font-mono text-xs text-foreground house-num">
               {formatMoneyFull(asset.value)}
             </span>
-            <span className="w-12 text-right font-mono text-[11px] text-muted-foreground house-num">
+            <span className="w-12 text-right font-mono text-xs text-muted-foreground house-num">
               {weightOfNavPct}%
             </span>
-            <span className="w-12 text-right font-mono text-[11px] text-muted-foreground house-num">
+            <span className="w-12 text-right font-mono text-xs text-muted-foreground house-num">
               {weightOfSleevePct}%
             </span>
           </div>
@@ -336,7 +336,7 @@ function AssetCollapsible({
 
         {/* Venue-count badge — sits below the trigger row, tiny. */}
         {asset.venues.length > 0 && (
-          <span className="mt-0.5 inline-block pl-4 text-[10px] uppercase tracking-widest text-muted-foreground">
+          <span className="mt-0.5 inline-block pl-4 text-xs uppercase tracking-widest text-muted-foreground">
             {asset.venues.length}{" "}
             {asset.venues.length === 1 ? "venue" : "venues"}
           </span>
@@ -360,14 +360,14 @@ function AssetCollapsible({
 function VenueList({ asset }: { asset: AssetDatum }) {
   if (asset.venues.length === 0) {
     return (
-      <p className="px-2 py-1.5 text-[10px] text-muted-foreground">
+      <p className="px-2 py-1.5 text-xs text-muted-foreground">
         No venue breakdown available for this asset.
       </p>
     );
   }
   return (
     <div className="flex flex-col gap-0.5 pl-4">
-      <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 border-b border-border/30 pb-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+      <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 border-b border-border/30 pb-1 text-xs uppercase tracking-widest text-muted-foreground">
         <span>venue</span>
         <span className="text-right">value</span>
         <span className="text-right">of asset</span>
@@ -410,17 +410,17 @@ function VenueRow({
           className="size-2 shrink-0 rounded-[2px]"
           style={{ backgroundColor: assetColor, opacity: 0.6 }}
         />
-        <span className="font-mono text-[11px] text-foreground">
+        <span className="font-mono text-xs text-foreground">
           {venue.venue}
         </span>
-        <span className="rounded-sm border border-border/60 px-1.5 py-0.5 text-[9px] uppercase tracking-widest text-muted-foreground">
+        <span className="rounded-sm border border-border/60 px-1.5 py-0.5 text-xs uppercase tracking-widest text-muted-foreground">
           {venueKindLabel(venue.venueKind)}
         </span>
       </div>
-      <span className="text-right font-mono text-[11px] text-foreground house-num">
+      <span className="text-right font-mono text-xs text-foreground house-num">
         {formatMoneyFull(venue.value)}
       </span>
-      <span className="text-right font-mono text-[11px] text-muted-foreground house-num">
+      <span className="text-right font-mono text-xs text-muted-foreground house-num">
         {shareOfAssetPct}%
       </span>
     </div>

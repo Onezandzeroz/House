@@ -135,7 +135,7 @@ export function PageReview({
       className="flex flex-col gap-6"
     >
       <header className="flex flex-col gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+        <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
           Onboarding · page 06 of 06
         </span>
         <h2
@@ -217,7 +217,7 @@ export function PageReview({
                   </span>
                   <Badge
                     variant="outline"
-                    className="text-[10px] text-muted-foreground"
+                    className="text-xs text-muted-foreground"
                   >
                     {b.reportingLevel === "full" ? "Full view" : "Summary only"}
                   </Badge>
@@ -230,7 +230,7 @@ export function PageReview({
                     Relationship: {b.relationship}
                   </div>
                 )}
-                <div className="mt-1 text-[10px] uppercase tracking-widest text-muted-foreground">
+                <div className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
                   Beneficiary · {String(idx + 1).padStart(2, "0")}
                 </div>
               </li>
@@ -288,7 +288,7 @@ export function PageReview({
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <thead>
-                <tr className="border-b border-border/60 text-[10px] uppercase tracking-widest text-muted-foreground">
+                <tr className="border-b border-border/60 text-xs uppercase tracking-widest text-muted-foreground">
                   <th className="py-2 pr-3 text-left font-semibold">Asset</th>
                   <th className="py-2 px-3 text-right font-semibold">Qty</th>
                   <th className="py-2 px-3 text-right font-semibold">Entry</th>
@@ -326,7 +326,7 @@ export function PageReview({
                         )}
                       </td>
                       <td className="py-2 px-3 text-muted-foreground">
-                        <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                        <span className="text-xs uppercase tracking-widest text-muted-foreground">
                           {p.venueKind}
                         </span>
                         <br />
@@ -353,7 +353,7 @@ export function PageReview({
               </tbody>
               <tfoot>
                 <tr className="border-t border-border/60">
-                  <td className="py-2 pr-3 text-left text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                  <td className="py-2 pr-3 text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                     NAV
                   </td>
                   <td colSpan={4} />
@@ -427,7 +427,7 @@ function ReviewSection({
   return (
     <article className="rounded-lg border border-border/60 bg-muted/20 p-4">
       <header className="mb-3 flex items-baseline justify-between gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           {label}
         </span>
         <div className="flex flex-col items-end gap-0.5 text-right">
@@ -435,7 +435,7 @@ function ReviewSection({
             {value}
           </span>
           {subValue && (
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {subValue}
             </span>
           )}
@@ -462,7 +462,7 @@ function Row({ label, value, mono, multiline }: RowProps) {
     <div
       className={`flex gap-3 ${multiline ? "flex-col" : "flex-row items-baseline"}`}
     >
-      <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+      <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
         {label}
       </span>
       <span
@@ -504,7 +504,7 @@ function DryPowderWarning({ onBack }: DryPowderWarningProps) {
         </div>
         <Badge
           variant="outline"
-          className="bg-warn/15 text-warn-foreground border-warn/40 text-[10px]"
+          className="bg-warn/15 text-warn-foreground border-warn/40 text-xs"
         >
           warn
         </Badge>
@@ -517,7 +517,7 @@ function DryPowderWarning({ onBack }: DryPowderWarningProps) {
       </p>
       <footer className="mt-auto flex items-center justify-between gap-3 rounded-md border border-border/40 bg-muted/40 p-3">
         <div>
-          <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+          <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             Remediation
           </div>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
