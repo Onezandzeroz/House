@@ -41,7 +41,6 @@ agent-ctx/
 tool-results/
 screenshots/
 skills/
-mini-services/
 examples/
 .zscripts/
 worklog.md
