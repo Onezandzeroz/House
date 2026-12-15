@@ -19,6 +19,12 @@ const eslintConfig = [...nextCoreWebVitals, ...nextTypescript, {
     // React rules
     "react-hooks/exhaustive-deps": "off",
     "react-hooks/purity": "off",
+    // This app loads data in effects (fetch, then setState) and syncs a
+    // few fields from props there, on purpose. eslint-plugin-react-hooks
+    // 7.1+ — which a newer eslint-config-next turns on — objects to that
+    // with this rule, so lint would fail in a copy that resolved newer
+    // packages while passing in another. Its sibling above is already off.
+    "react-hooks/set-state-in-effect": "off",
     "react/no-unescaped-entities": "off",
     "react/display-name": "off",
     "react/prop-types": "off",
