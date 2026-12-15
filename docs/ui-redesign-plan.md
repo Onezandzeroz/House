@@ -124,7 +124,7 @@ Kontrasten er målt efter WCAG. Tekst skal være mindst 4,5:1.
 
 **Hvorfor der skal to guld- og to smaragdfarver til:** Dagens guld (`#C9A227`) giver 2,4 : 1 på hvid, og dagens smaragd (`#10B981`) giver 2,5 : 1. De dur til at fylde med, men ikke til tekst i lys tilstand. Tallene er målt af den automatiske test (`tests/theme-contrast.test.ts`), som kører med alle andre test.
 
-**Kanten på inputfelter** (skulle findes og måles i fase 0a): i lys tilstand er den nu `#8F8984`, som giver 3,45 : 1. I mørk tilstand er kanten som hidtil 12 % hvid, hvilket kun er 1,36 : 1 — den er næsten usynlig. Det er din beslutning, om den skal være tydeligere i mørk.
+**Kanten på inputfelter:** I lys tilstand er den `#8F8984`, som giver 3,3–3,5 : 1. I mørk tilstand var den 12 % hvid, hvilket kun er 1,4 : 1 — feltet havde ingen kant, man kunne se. Siden 15. december 2026 er den 36 % hvid (3,2–3,3 : 1), det mindste, der holder mål både mod siden og mod et kort. Det samme gælder afkrydsningsfelter, kontakter, knapper med kant og den valgte fane.
 
 ### Hvad der skal bygges om
 
@@ -142,6 +142,7 @@ Langt de fleste skærme bruger allerede de fælles farvenavne. Det, der er hård
 ### Det bliver ved med at være som i dag
 
 - Tre ringe og ét aktiv – én farve.
+- Udtoningen fra midten: 100 / 75 / 50 % i dark, som du har bedt om. Den bliver bevaret, selv om den yderste ring derved kun er 1,9–3,3 : 1 mod baggrunden: skiverne har en klar guldkant, deres navne er læsbare, og oplysningen står også på info-kortene. I light toner ringene mindre (100 / 90 / 80 %), fordi en gennemskinnelig farve mister kontrast på hvid.
 - Info-kortene er altid synlige med tynde streglinjer. De er små og vokser ved hover.
 - Hover udvider en skive og dæmper de andre. Klik fastlåser.
 - Det bygges videre på det nuværende diagram-bibliotek (recharts), så logikken ikke skal skrives om.
@@ -151,7 +152,7 @@ Langt de fleste skærme bruger allerede de fælles farvenavne. Det, der er hård
 1. **Piehartet står midt i den første skærm.** Overskriften og den lange forklaring fjernes fra ovenfor. Forklaringen flytter til et "?"-værktøjstip, og headeren bliver lavere.
 2. **Formuen kommer i midten.** NAV i stort med "NAV" og valutaen under. Pladsen måles, så tallet aldrig klippes. Det var problemet sidste gang, midten blev brugt.
 3. **Info-kort uden overlap.** Kortene placeres efter en fast regel: i rækkefølge rundt om piehartet, stablet langs venstre og højre side, og streglinjerne krydser ikke hinanden.
-4. **Læsbar tekst i skiverne.** Teksten står langs skivens retning (radialt, som i dag, efter din tidligere rettelse) og vendes, så den aldrig står på hovedet. I dag står den på hovedet i venstre halvdel. Der er kun tekst på skiver, der er store nok. Små skiver har ingen tekst. Deres info-kort viser navnet.
+4. **Læsbar tekst i skiverne.** Teksten står langs skivens retning (radialt, som i dag, efter din tidligere rettelse) og vendes, så den aldrig står på hovedet. I dag står den på hovedet i venstre halvdel. Teksten er mørk eller hvid efter skivens farve (bygget i fase 0a), så den altid kan læses. Der er kun tekst på skiver, der er store nok. Små skiver har ingen tekst. Deres info-kort viser navnet.
 5. **Ærmet ses tydeligt.** Der kommer en tydelig adskillelse mellem ærmerne i alle tre ringe, og hvert info-kort får en lille farvet prik og navnet på sit ærme.
 6. **Klik på en skive åbner et detaljepanel** ved siden af piehartet: værdi, vægt, kostpris, gevinst eller tab, og opbevaringssted. Piehartet bliver navigationen, så man klikker sig til detaljerne uden at forlade overblikket.
 7. **Tastatur.** Skiverne kan tabbes frem til og vælges med Enter. Der er også en liste-version af piehartet (ærme, aktiv, opbevaring) som alternativ for alle, der ikke kan læse diagrammet.
@@ -214,20 +215,34 @@ I dag er der tre faner, og opsætningen er gemt i en smal dialog bag et tandhjul
 
 **Sådan bliver to sprog bygget:** Biblioteket `next-intl` ligger allerede i projektet. Det holder teksterne i to filer (`da.json` og `en.json`), og hver skærm henter sin tekst der. Adressen i browseren ændrer sig ikke.
 
-**Danske ord for fagbegreberne (mit forslag – ret mig gerne i afsnit 11):**
+**Danske ord for fagbegreberne (besluttet 15. december 2026 — sig til, hvis et ord føles forkert):**
 
-| Engelsk i dag | Dansk foreslået | Engelsk fremover |
+| Engelsk i dag | Dansk | Engelsk fremover |
 |---|---|---|
 | Trust | Trust | Trust |
-| Trustee | Bestyrer (trustee) | Trustee |
+| Trustee | Bestyrer | Trustee |
 | Beneficiary | Begunstiget | Beneficiary |
-| Net asset value (NAV) | Formue (NAV) | Net asset value (NAV) |
+| Net asset value (NAV) | Porteføljeværdi (kort: Værdi) | Net asset value (NAV) |
 | Dry powder | Tør krudt | Dry powder |
 | Sleeve (Stable, Conservative…) | Kategori (Stabil, Konservativ, Balanceret, Aggressiv) | Sleeve |
 | Venue | Opbevaringssted | Venue |
-| Regime | Markedsregime | Regime |
+| Regime | Markedstilstand | Regime |
 | Mandate | Mandat | Mandate |
 | Wallet | Wallet | Wallet |
+| Advisor / Operator | Rådgiver / Operatør | Advisor / Operator |
+| Snapshot | Øjebliksbillede | Snapshot |
+| Decision log | Beslutningslog | Decision log |
+| Cost basis | Kostpris | Cost basis |
+| Book currency | Regnskabsvaluta | Book currency |
+
+**Reglerne bag ordene:**
+
+- Almindeligt dansk, som man siger det højt.
+- Dine egne ord bevares. "Tør krudt" står der, fordi du har skrevet det selv.
+- Engelsk beholdes kun, hvor der ikke findes et dansk ord, som alle bruger (trust, wallet).
+- "Formue" ville love hele trustens værdi. Tallet er kun de positioner, der har en pris, derfor "Porteføljeværdi".
+- Et begreb har ét ord overalt i appen.
+- De øvrige ord (f.eks. typer af opbevaringssted) afgøres, når teksterne skrives, efter de samme regler.
 
 ---
 
@@ -257,17 +272,18 @@ Jeg stopper efter hver fase og venter på "fortsæt".
 | Fase | Hvad | Resultat |
 |---|---|---|
 | **0a. Fundament og tema** — *bygget 15. december 2026* | Tokens i tre lag med lys og mørk værdi til alle. Temaskift (Light, Dark, System) i headeren, i guiden og på login. Diagramfarver til begge temaer. `.house-*`-hjælperne til begge temaer. Kontrast-tjek som automatisk test | Hele appen virker i light og dark. Samme layout som i dag. Mørk tilstand ser ud som før, bortset fra at teksten i piehartets skiver nu er læsbar. |
-| **0b. Læsbarhed og sprog** | Typeskalaen. Fælles format for tal og datoer pr. sprog. Sprogskift med dansk som standard. Appens skal (navigation, header, footer, login) på begge sprog. Al tekst under 12 px erstattes | Sproget kan skiftes, og skallen er på dansk. Tekst og tal er læsbare og ens. |
-| **1. Overblik med piehartet** | Ny forside: piehartet centreret, NAV i midten, info-kort uden overlap, detaljepanel, tastatur, liste-version og mobil. Teksterne på begge sprog | Piehartet er appens centrum. |
-| **2. Navigation og Trust** | Ny navigation og skal. Indstillings-dialogen bliver til Trust-visningen i fuld bredde. "Reset trust" flyttes. Tekst om AI og policy engine bliver sand. Teksterne på begge sprog | Alle fem visninger er lette at komme til. |
-| **3. Portefølje** | Tabel med sortering, søgning, grupper pr. kategori og foldbare rækker. Til- og fjern-flow. Teksterne på begge sprog | Positionerne kan overskues på én skærm. |
-| **4. Råd og Historik** | Nyt hierarki på Råd. NAV-kurve med rigtig akse og periodevalg. Læsbar beslutningslog. Teksterne på begge sprog | De to faner er korte og tydelige. |
-| **5. Onboarding og login** | Nyt udseende på guide og login. Tydelig fremdrift. Teksterne på begge sprog | Indgangen matcher resten. |
-| **6. Polering** | Bevægelse og "reducér bevægelse". Fokusringe. Tastatur-gennemgang. Død kode fjernet. En automatisk tjek, at ingen tekst står hårdkodet. Dokumentation med skærmbilleder | Færdigt og vedligeholdbart. |
+| **0b. Læsbarhed og sprog-grundlag** | Typeskalaen. Al tekst under 12 px erstattes. Fælles format for tal og datoer pr. sprog. Sprogskift med dansk som standard, og appens skal (navigation, header, footer, login) på begge sprog | Tekst og tal er læsbare og ens. Sproget kan skiftes. |
+| **0c. Hele appen på dansk** — *tilføjet 15. december 2026* | Alle resterende tekster på dansk og engelsk i to tekstfiler. En automatisk test, at ingen tekst står hårdkodet i en skærm | Skiftet mellem dansk og engelsk virker overalt. |
+| **1. Overblik med piehartet** | Ny forside: piehartet centreret, NAV i midten, info-kort uden overlap, detaljepanel, tastatur, liste-version og mobil. Teksterne omskrives på begge sprog | Piehartet er appens centrum. |
+| **2. Navigation og Trust** | Ny navigation og skal. Indstillings-dialogen bliver til Trust-visningen i fuld bredde. "Reset trust" flyttes. Tekst om AI og policy engine bliver sand, på begge sprog | Alle fem visninger er lette at komme til. |
+| **3. Portefølje** | Tabel med sortering, søgning, grupper pr. kategori og foldbare rækker. Til- og fjern-flow. Teksterne omskrives på begge sprog | Positionerne kan overskues på én skærm. |
+| **4. Råd og Historik** | Nyt hierarki på Råd. NAV-kurve med rigtig akse og periodevalg. Læsbar beslutningslog. Teksterne omskrives på begge sprog | De to faner er korte og tydelige. |
+| **5. Onboarding og login** | Nyt udseende på guide og login. Tydelig fremdrift. Teksterne omskrives på begge sprog | Indgangen matcher resten. |
+| **6. Polering** | Bevægelse og "reducér bevægelse". Fokusringe. Tastatur-gennemgang. Død kode fjernet. Dokumentation med skærmbilleder | Færdigt og vedligeholdbart. |
 
-**Rækkefølgen er valgt, så du tidligt ser det vigtigste.** Fase 0 gør light mode mulig overalt. Fase 1 giver piehartet den centrale plads. Faserne derefter rydder op i resten.
+**Rækkefølgen er valgt, så du tidligt ser det vigtigste.** Fase 0 gør light mode mulig overalt og giver et sprog. Fase 1 giver piehartet den centrale plads. Faserne derefter rydder op i resten.
 
-**Om sproget undervejs:** Hver fase oversætter de skærme, den bygger om. Skærme, der ikke er nået endnu, står derfor på engelsk indtil deres fase, også når man har valgt dansk. Først efter fase 6 er det hele på dansk. Sig til, hvis du hellere vil have alle tekster oversat først, som en fase for sig.
+**Om sproget undervejs (besluttet 15. december 2026):** Alle tekster oversættes først, i fase 0c. Planen sagde først skærm for skærm. Det ville lade appen blandet dansk og engelsk i fem faser, hver gang du tester den. Oversættes alt først, er appen dansk efter fase 0c, og hver senere fase bare holder begge sprog ajour, når den omskriver en tekst. Prisen er, at nogle tekster skrives to gange: de, som fase 1–5 alligevel kortner ned.
 
 ---
 
@@ -303,12 +319,19 @@ Jeg stopper efter hver fase og venter på "fortsæt".
 | 4 | Positioner | **Kompakt tabel med foldbare rækker** | Fase 3. |
 | 5 | Tekst om AI, kill switch og policy engine | **Som anbefalet: teksten bliver sand** | Se princippet i afsnit 3. |
 | 6 | Dine realtidspris-filer | **På GitHub som deres eget commit først** | Sket: commit `5cdc190`, uændret. Fase 3 kan nu bygge videre på dem. |
-| 7 | Sprog | **Dansk med skift til engelsk** | Nyt i planen: afsnit 7 og 8, og fase 0b hedder nu "Læsbarhed og sprog". |
+| 7 | Sprog | **Dansk med skift til engelsk** | Nyt i planen: afsnit 7 og 8. Fase 0b er læsbarhed og sprog-grundlag, og fase 0c sætter hele appen på dansk. |
 
-**To ting jeg gerne vil have dig til at se på:**
+**De to spørgsmål ovenfor og tre mere lod du mig træffe den 15. december 2026 ("efter dine design skills"):**
 
-- **Danske ord for fagbegreberne** i tabellen i afsnit 7. Det er mit forslag.
-- **Rækkefølgen på sproget:** oversætte skærm for skærm (som planlagt) eller alle tekster først, som en fase for sig? Jeg anbefaler skærm for skærm.
+| Spørgsmål | Beslutning | Begrundelse |
+|---|---|---|
+| Danske ord for fagbegreberne | Tabellen i afsnit 7 | Almindeligt dansk. Dine egne ord bevares. Et begreb, ét ord. |
+| Rækkefølgen for oversættelsen | Alle tekster først, i fase 0c | Appen må ikke stå blandet dansk og engelsk i fem faser. |
+| Kant på felter i dark | Tydelig: 3,2–3,3 : 1 (bygget) | Kanten er sådan, man finder feltet. |
+| Den yderste rings udtoning i dark | Bevares: 100 / 75 / 50 % | Trinene giver ro og hierarki. Skiverne har en guldkant og læsbare navne. Tonede de mindre, ville de tre ringer stå lige stærkt. |
+| Tekstfarve i skiverne i dark | Mørk eller hvid efter skivens farve | Samme regel i begge temaer, og teksten holder altid 4,5 : 1. Altid hvid var nede på 2,1 : 1. |
+| Tekstens retning i skiverne | Langs skiven (radialt), aldrig på hovedet | Sådan har du bedt om det. Fase 1 vender teksten i venstre halvdel. |
+| Info-kort, der overlapper, og piehartet på mobil | Fase 1, som beskrevet i afsnit 5 | Fast placeringsregel og kortene som en liste på mobil. |
 
 **Det har jeg selv valgt, indtil du siger andet:** Engelsk bruger `$197,994.00` med komma som tusindeseparator og punktum som decimaltal, og datoer står som `15 Dec 2026` på begge sprog.
 
@@ -347,6 +370,7 @@ Arbejdet står klar til at blive taget op igen:
 |---|---|
 | 0a | `globals.css`, `layout.tsx`, `providers.tsx`, ny `theme-toggle.tsx`, `page.tsx` (header), `portfolio/types.ts`, `portfolio-pie-chart.tsx`, `nav-history-chart.tsx`, `success-overlay.tsx`, ny kontrast-test |
 | 0b | Tekstfiler (`da.json`, `en.json`), ny sprogudbyder og `lib/format.ts`, sprog- og temakontakt, `page.tsx`, `auth-modal.tsx` (skallen), ca. 30 filer med tekst under 12 px |
+| 0c | Tekstfilerne (`da.json`, `en.json`) og alle skærme, der har tekst: `house/*`, `advisory/*`, `onboarding/*`, `wallets/*`, `auth/*`; ny test for hårdkodet tekst |
 | 1 | `portfolio-pie-chart.tsx`, `info-card.tsx`, `portfolio-summary-strip.tsx`, `house-overview.tsx`, `portfolio-view.tsx` |
 | 2 | `page.tsx`, ny skal og navigation, ny Trust-visning, `trustee-view.tsx`, `mandate-editor.tsx`, `wallets-panel.tsx` |
 | 3 | `positions-table.tsx` (vækkes til live), `manage-positions-panel.tsx`, `positions-card-view.tsx` (dine ændringer), `position-card.tsx`, `live-price-badge.tsx` |
