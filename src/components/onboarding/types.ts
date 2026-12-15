@@ -133,7 +133,7 @@ export interface Beneficiary {
   id: string;
   /** Beneficiary full name. Required when the row is non-empty. */
   name: string;
-  /** Email where reports are delivered. Required when the row is non-empty. */
+  /** Beneficiary email. Required when the row is non-empty. */
   email: string;
   /** Free-text relationship to the trustee ("Son", "Spouse", etc.). */
   relationship: string;

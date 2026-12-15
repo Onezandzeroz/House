@@ -56,8 +56,9 @@ const DRY_POWDER_FLOOR_BPS = 3000;
  *
  * Visual language:
  *   - Hero heading: "Review your trust".
- *   - Subtitle: "This is your starting configuration. You can change
- *      everything later."
+ *   - Subtitle: "This is your starting configuration." It says what can
+ *      still change afterwards (wallets, positions, mandate, mode) and
+ *      what is then fixed (the name, the beneficiaries).
  *   - Each summary section is a card with a header row (label + value
  *      count) + the data rows.
  *   - The pie-chart preview uses the same PortfolioPieChart the live
@@ -144,9 +145,10 @@ export function PageReview({
           Review your <span className="text-primary">trust</span>
         </h2>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          This is your starting configuration. You can change everything
-          later — the trust&apos;s name, the beneficiaries, the wallet
-          addresses, the positions, the mandate, and the mode.
+          This is your starting configuration. After the trust is created
+          you can still change the wallet addresses, the positions, the
+          mandate and the mode. The trust&apos;s name and its beneficiaries
+          are then fixed.
         </p>
       </header>
 
@@ -193,14 +195,14 @@ export function PageReview({
         subValue={
           completeBeneficiaries.length === 0
             ? "Trust starts without beneficiaries"
-            : "Will receive reports"
+            : "One approval wallet each"
         }
       >
         {completeBeneficiaries.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No beneficiaries named — the trust will start without
-            recipients for reports. You can add them later from the
-            Mandate tab.
+            No beneficiaries named — the trust starts without approval
+            wallets. Beneficiaries cannot be added after the trust is
+            created.
           </p>
         ) : (
           <ul className="flex flex-col gap-2">

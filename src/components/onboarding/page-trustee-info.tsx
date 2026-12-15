@@ -30,8 +30,10 @@ import type { WizardForm } from "./types";
  *
  * Visual language:
  *   - Hero heading in serif: "Trustee details".
- *   - Subtitle: "You are the trustee. This information is used for
- *      trust documentation."
+ *   - Subtitle: "You are the trustee. This information is saved with
+ *      your account." It no longer promises an edit form in the
+ *      Mandate tab — none exists — nor beneficiary reports, which
+ *      are not sent.
  *   - The email field is rendered with a small lock icon to communicate
  *      "read-only — this is your login".
  *   - A small explanation card at the bottom: "The trustee holds the
@@ -85,9 +87,8 @@ export function PageTrusteeInfo({
           Trustee <span className="text-primary">details</span>
         </h2>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          You are the trustee. This information is used for trust
-          documentation and beneficiary reports. You can update it
-          later from the Mandate tab.
+          You are the trustee. This information is saved with your
+          account.
         </p>
       </header>
 

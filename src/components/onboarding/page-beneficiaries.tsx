@@ -25,10 +25,16 @@ import {
 /**
  * PageBeneficiaries — Side 3 of the multi-page onboarding (Task 47-49).
  *
- * The trustee adds named parties who receive reports. Each beneficiary
- * row carries name + email + optional relationship + reporting level.
- * The list is dynamic — the user can add and remove rows; a "Skip for
- * now" link starts the trust with zero beneficiaries.
+ * The trustee names the parties the trust is for. Each beneficiary row
+ * carries name + email + optional relationship + reporting level.
+ * The list is dynamic — the user can add and remove rows; a "Start
+ * without beneficiaries" link starts the trust with zero beneficiaries.
+ *
+ * Two things are true today, and the page says so rather than promise
+ * otherwise: beneficiaries are set here and cannot be added or removed
+ * once the trust exists (the service creates them only when it creates
+ * the trust), and no reports are sent yet. Every beneficiary needs an
+ * approval wallet; page 4 asks for its address.
  *
  * Validation (lifted to the wizard container):
  *   - If ANY non-empty row exists, every started row must be complete
@@ -39,14 +45,14 @@ import {
  *
  * Visual language:
  *   - Hero heading in serif: "Beneficiaries".
- *   - Subtitle: "Named parties who receive reports. You can add more
- *      later."
+ *   - Subtitle: who they are, the wallet each one needs, and that the
+ *      list cannot be changed after creation.
  *   - Each row is a bordered card with 4 inputs (name, email,
- *      relationship, reporting-level select) + a remove button.
+ *     relationship, reporting-level select) + a remove button.
  *   - On desktop the row is a 4-column grid; on mobile it stacks
- *      vertically inside the card.
- *   - Below the rows: "Add another beneficiary" (Plus icon) + "Skip
- *      for now" link.
+ *     vertically inside the card.
+ *   - Below the rows: "Add another beneficiary" (Plus icon) + "Start
+ *     without beneficiaries" link.
  *
  * Accessibility:
  *   - Each input has an associated <Label htmlFor> pair (the label is
@@ -122,15 +128,20 @@ export function PageBeneficiaries({
           Beneficiaries
         </h2>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Named parties who receive reports. You can add more later from
-          the Mandate tab. Beneficiaries are not signed in to House;
-          they receive reports at the email you enter here.
+          Named parties the trust is for. Each one has a wallet of their
+          own on Flare, whose address the next page asks for.
+          Beneficiaries do not sign in to House, and no reports are sent
+          yet — their details are kept with the trust for when they are.
+        </p>
+        <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
+          Beneficiaries cannot be added or removed once the trust is
+          created, so name them all here.
         </p>
       </header>
 
       <div className="house-hairline" aria-hidden />
 
-      {/* Empty state — when the user clicked "Skip for now". */}
+      {/* Empty state — when the user chose to start without beneficiaries. */}
       {beneficiaries.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-border/60 px-4 py-12 text-center">
           <div
@@ -141,12 +152,11 @@ export function PageBeneficiaries({
           </div>
           <div className="flex flex-col gap-1">
             <p className="font-serif text-lg font-semibold text-foreground">
-              No beneficiaries yet
+              No beneficiaries
             </p>
             <p className="max-w-md text-xs text-muted-foreground">
-              The trust can start without beneficiaries. You can add
-              them later from the Mandate tab when you are ready to
-              send reports.
+              The trust can start without beneficiaries. They cannot be
+              added after the trust is created.
             </p>
           </div>
           <Button
@@ -186,7 +196,7 @@ export function PageBeneficiaries({
             onClick={skipAll}
             className="self-start text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline sm:self-auto"
           >
-            Skip for now — start without beneficiaries
+            Start without beneficiaries
           </button>
         )}
       </div>

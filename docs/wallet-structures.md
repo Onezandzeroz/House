@@ -161,6 +161,11 @@ A trust created before wallet structures existed has none. Its Wallets
 tab starts with the choice. The demo trust gets "Treasury + actions"
 with example addresses that hold nothing.
 
+Beneficiaries are named on page 3 and cannot be added or removed once
+the trust exists, so every approval wallet is asked for during onboarding.
+Their details are kept with the trust. House sends no reports yet, and
+the wizard says so.
+
 **Stored** in the `TrustWallet` table (role, the beneficiary it belongs
 to, a name, the chain, the address) and `Trust.walletStructure` on the
 trust. The wallets are deleted with the trust.

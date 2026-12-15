@@ -44,7 +44,10 @@ import {
  *
  * Visual language:
  *   - Hero heading in Cormorant serif 2xl/3xl: "Set up your trust".
- *   - Subtitle in muted text: "Every trust is a separate fond..."
+ *   - Subtitle in muted text: "Every trust is a separate fund." It
+ *      says the name, type and book currency are fixed once the trust
+ *      is created — the service has no way to change them afterwards,
+ *      so the page does not offer one.
  *   - The form is a vertical stack of Label + control pairs inside the
  *     glass card (the card lives in the wizard container, not here).
  *   - Trust name carries a character counter (X/120) so the user sees
@@ -91,9 +94,9 @@ export function PageTrustDetails({
           Set up your <span className="text-primary">trust</span>
         </h2>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Every trust is a separate fond. This is the foundation — the
-          name, the type, the book currency. You can change all of this
-          later from the Mandate tab.
+          Every trust is a separate fund. This is the foundation — the
+          name, the type, the book currency. They are fixed once the
+          trust is created.
         </p>
       </header>
 
@@ -123,7 +126,7 @@ export function PageTrustDetails({
             className="font-serif text-lg"
           />
           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span>The display name for this fond. Changeable later.</span>
+            <span>The display name for this fund. Fixed once the trust is created.</span>
             <span className="house-num">{trimmed.length}/120</span>
           </div>
           {showError && (
@@ -233,8 +236,7 @@ export function PageTrustDetails({
             id="trust-description-hint"
             className="text-[11px] text-muted-foreground"
           >
-            Plain text. Stored on the trust row; surfaced in the Mandate
-            tab and beneficiary reports.
+            Plain text. Stored with the trust.
           </p>
         </div>
       </div>

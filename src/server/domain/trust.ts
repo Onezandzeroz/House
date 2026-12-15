@@ -119,7 +119,8 @@ export type TrustState = z.infer<typeof TrustStateSchema>;
  *     trusteeAddress : optional legal address
  *
  *   Side 3 — Beneficiaries:
- *     beneficiaries[] : named parties who receive reports; each with
+ *     beneficiaries[] : named parties the trust is for (no reports are
+ *                       sent yet); each with
  *                       name + email + optional relationship +
  *                       reportingLevel ("full" | "summary").
  *                       `ref` is the id the client gave the row, so a
