@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useSession, signOut } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import {
   AlertCircle,
   GitBranch,
@@ -141,6 +142,13 @@ export default function HomePage() {
  * already short-circuited unauthenticated requests to <AuthModal />.
  */
 function Dashboard({ email }: { email?: string }) {
+  // The shell's texts. Narrowed per group so a tab's name is `tTab("history")`.
+  const t = useTranslations("shell");
+  const tTab = useTranslations("shell.tab");
+  const tSettingsTab = useTranslations("shell.settings.tabs");
+  const tLoadError = useTranslations("shell.loadError");
+  const tFooter = useTranslations("shell.footer");
+
   const [trustState, setTrustState] = React.useState<TrustState>({
     kind: "loading",
   });
@@ -248,8 +256,8 @@ function Dashboard({ email }: { email?: string }) {
                 variant="ghost"
                 size="icon"
                 onClick={() => setSettingsOpen(true)}
-                aria-label="Settings — Trustee, Mandate and Wallets"
-                title="Settings — Trustee, Mandate and Wallets"
+                aria-label={t("settings.open")}
+                title={t("settings.open")}
                 className="text-muted-foreground hover:text-foreground"
               >
                 <Settings className="size-4" aria-hidden />
@@ -266,17 +274,15 @@ function Dashboard({ email }: { email?: string }) {
         {trustState.kind === "error" && (
           <Alert variant="destructive">
             <AlertCircle className="size-4" aria-hidden />
-            <AlertTitle>Could not load the trust</AlertTitle>
+            <AlertTitle>{tLoadError("title")}</AlertTitle>
             <AlertDescription>
               <p>
-                The BFF route <code>/api/trust</code> returned an error.
+                {tLoadError.rich("route", {
+                  code: (chunks) => <code>{chunks}</code>,
+                })}
               </p>
               <p className="mt-1 font-mono text-xs">{trustState.message}</p>
-              <p className="mt-2 text-xs">
-                The trust endpoint is required for the Portfolio tab. The
-                advisory + architecture routes are independent — try the
-                other tabs or refresh.
-              </p>
+              <p className="mt-2 text-xs">{tLoadError("hint")}</p>
             </AlertDescription>
           </Alert>
         )}
@@ -288,20 +294,20 @@ function Dashboard({ email }: { email?: string }) {
             className="flex flex-col gap-6"
           >
             <TabsList
-              aria-label="House views"
+              aria-label={t("views")}
               className="self-start sm:self-auto"
             >
               <TabsTrigger value="portfolio" className="gap-1.5">
                 <PieChart className="size-3.5" aria-hidden />
-                Portfolio
+                {tTab("portfolio")}
               </TabsTrigger>
               <TabsTrigger value="advisory" className="gap-1.5">
                 <GitBranch className="size-3.5" aria-hidden />
-                Advisory
+                {tTab("advisory")}
               </TabsTrigger>
               <TabsTrigger value="history" className="gap-1.5">
                 <History className="size-3.5" aria-hidden />
-                History
+                {tTab("history")}
               </TabsTrigger>
             </TabsList>
 
@@ -346,11 +352,10 @@ function Dashboard({ email }: { email?: string }) {
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                   <Settings className="size-4" aria-hidden />
-                  Settings
+                  {t("settings.title")}
                 </DialogTitle>
                 <DialogDescription>
-                  Trustee controls, the mandate editor, and the trust&apos;s
-                  wallets. Changes apply immediately.
+                  {t("settings.description")}
                 </DialogDescription>
               </DialogHeader>
 
@@ -359,15 +364,15 @@ function Dashboard({ email }: { email?: string }) {
                 <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="trustee" className="gap-1.5">
                     <ShieldCheck className="size-3.5" aria-hidden />
-                    Trustee
+                    {tSettingsTab("trustee")}
                   </TabsTrigger>
                   <TabsTrigger value="mandate" className="gap-1.5">
                     <Scale className="size-3.5" aria-hidden />
-                    Mandate
+                    {tSettingsTab("mandate")}
                   </TabsTrigger>
                   <TabsTrigger value="wallets" className="gap-1.5">
                     <Wallet className="size-3.5" aria-hidden />
-                    Wallets
+                    {tSettingsTab("wallets")}
                   </TabsTrigger>
                 </TabsList>
 
@@ -403,16 +408,12 @@ function Dashboard({ email }: { email?: string }) {
                 House
               </span>
               <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                Foundation build · Non-custody · Trade keys not yet connected
+                {tFooter("line")}
               </span>
             </div>
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Private family-fond build. The advisory opinion is
-            rådgivning — not an executable intent. No trade key is
-            connected. The next step (plan §13) is to stand up Observe
-            against one exchange and one wallet; paper decision log
-            review for a week comes first.
+            {tFooter("text")}
           </p>
         </div>
       </footer>
@@ -443,6 +444,7 @@ function PageLoadingSkeleton() {
 // ---------------------------------------------------------------------------
 
 function FoundationBadge({ foundation }: { foundation: FoundationState }) {
+  const t = useTranslations("shell");
   if (foundation.kind === "loading") {
     return <Skeleton className="h-5 w-24 rounded-full" />;
   }
@@ -457,7 +459,7 @@ function FoundationBadge({ foundation }: { foundation: FoundationState }) {
       className="bg-primary/10 text-primary border-primary/40"
     >
       <Lock className="size-3" aria-hidden />
-      Foundation
+      {t("foundation")}
     </Badge>
   );
 }
@@ -471,6 +473,7 @@ function FoundationBadge({ foundation }: { foundation: FoundationState }) {
 // ---------------------------------------------------------------------------
 
 function UserBadge({ email }: { email?: string }) {
+  const t = useTranslations("shell");
   return (
     <div className="flex items-center gap-2">
       {email && (
@@ -486,7 +489,7 @@ function UserBadge({ email }: { email?: string }) {
         onClick={() => signOut({ callbackUrl: "/" })}
       >
         <LogOut className="size-3" aria-hidden />
-        Sign out
+        {t("signOut")}
       </Button>
     </div>
   );
@@ -499,6 +502,7 @@ function UserBadge({ email }: { email?: string }) {
 // ---------------------------------------------------------------------------
 
 function SessionLoadingScreen() {
+  const t = useTranslations("shell");
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
       <div className="flex flex-col items-center gap-3">
@@ -506,7 +510,7 @@ function SessionLoadingScreen() {
           House
         </span>
         <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-          Family Reserve · loading session
+          {t("session")}
         </span>
       </div>
     </div>

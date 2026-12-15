@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import {
   AnimatePresence,
   motion,
@@ -35,6 +36,7 @@ import { PageAssets } from "./page-assets";
 import { PageReview } from "./page-review";
 import { SuccessOverlay } from "./success-overlay";
 import {
+  MULTI_PAGE_STEPS,
   beneficiariesToInput,
   filterCompleteBeneficiaries,
   filterCompletePositionsV2,
@@ -132,6 +134,9 @@ export function MultiPageWizard({
   const { data: session } = useSession();
   const email = session?.user?.email ?? "—";
   const sessionName = session?.user?.name ?? "";
+  // The header's own texts. The pages' texts come with the rest of the
+  // wizard (phase 0c).
+  const tHeader = useTranslations("wizard.header");
 
   // ---- State ----------------------------------------------------------
   const [currentPage, setCurrentPage] = React.useState<MultiPageStep>(1);
@@ -369,13 +374,16 @@ export function MultiPageWizard({
                 onClick={loadDemoData}
                 disabled={submitState === "saving"}
                 className="gap-1.5"
-                title="Fill all pages with demo data (Smith Family Reserve)"
+                title={tHeader("loadDemoTitle")}
               >
                 <Sparkles className="size-3.5" aria-hidden />
-                Load demo data
+                {tHeader("loadDemo")}
               </Button>
               <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                Page {currentPage} of 6
+                {tHeader("page", {
+                  page: currentPage,
+                  total: MULTI_PAGE_STEPS.length,
+                })}
               </span>
             </div>
           </div>

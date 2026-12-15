@@ -9,5 +9,88 @@
     "label": "Language",
     "da": "Dansk",
     "en": "English"
+  },
+  "shell": {
+    "views": "House views",
+    "tab": {
+      "portfolio": "Portfolio",
+      "advisory": "Advisory",
+      "history": "History"
+    },
+    "foundation": "Foundation",
+    "signOut": "Sign out",
+    "settings": {
+      "open": "Settings — Trustee, Mandate and Wallets",
+      "title": "Settings",
+      "description": "Trustee controls, the mandate, and the trust's wallets. Changes apply right away.",
+      "tabs": {
+        "trustee": "Trustee",
+        "mandate": "Mandate",
+        "wallets": "Wallets"
+      }
+    },
+    "loadError": {
+      "title": "Could not load the trust",
+      "route": "The route <code>/api/trust</code> returned an error.",
+      "hint": "The trust has to load before the Portfolio tab can be shown. Try refreshing the page."
+    },
+    "footer": {
+      "line": "Foundation build · House does not hold your keys · No trade key connected",
+      "text": "House is a private build for one family. The advice is advice — House does not trade, and no trade key is connected."
+    },
+    "session": "Family Reserve · signing in"
+  },
+  "auth": {
+    "title": {
+      "signin": "Sign in to your trust",
+      "register": "Create your trust"
+    },
+    "tab": {
+      "signin": "Sign in",
+      "register": "Create account"
+    },
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "trustName": "Trust name",
+    "placeholder": {
+      "email": "you@example.com",
+      "trustName": "e.g. Smith Family Reserve"
+    },
+    "submit": {
+      "signin": "Sign in",
+      "register": "Create trust",
+      "signinBusy": "Signing in…",
+      "registerBusy": "Creating trust…"
+    },
+    "demo": {
+      "title": "Demo credentials"
+    },
+    "error": {
+      "missing": "Enter your email and password.",
+      "invalid": "Invalid email or password.",
+      "signInFailed": "Sign-in failed. Please try again.",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Password is required.",
+      "passwordShort": "Password must be at least {min} characters.",
+      "passwordMismatch": "Passwords do not match.",
+      "trustNameRequired": "Trust name is required.",
+      "emailTaken": "Email already registered — try signing in instead.",
+      "registerFailed": "Registration failed (HTTP {status}).",
+      "signInAfterRegister": "Account created — please sign in.",
+      "registerFailedRetry": "Registration failed. Please try again."
+    },
+    "welcome": {
+      "title": "Welcome to House.",
+      "description": "Your trust is being prepared."
+    }
+  },
+  "wizard": {
+    "header": {
+      "loadDemo": "Load demo data",
+      "loadDemoTitle": "Fill all pages with demo data (Smith Family Reserve)",
+      "page": "Page {page} of {total}"
+    }
   }
 }

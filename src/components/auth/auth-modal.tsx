@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { signIn } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { Loader2, Lock, Shield } from "lucide-react";
 import { toast } from "sonner";
 
@@ -96,7 +97,18 @@ const INITIAL_FORM: FormState = {
   trustName: "",
 };
 
+/** Shortest password an account may have. Also named in the texts. */
+const MIN_PASSWORD_LENGTH = 8;
+
 export function AuthModal() {
+  // The card's texts, narrowed per group so a tab's name is `tTab("signin")`.
+  const t = useTranslations("auth");
+  const tTitle = useTranslations("auth.title");
+  const tTab = useTranslations("auth.tab");
+  const tSubmit = useTranslations("auth.submit");
+  const tError = useTranslations("auth.error");
+  const tWelcome = useTranslations("auth.welcome");
+
   // Tabs state — defaults to "signin" since most visitors are returning.
   const [tab, setTab] = React.useState<AuthMode>("signin");
   const [form, setForm] = React.useState<FormState>(INITIAL_FORM);
@@ -133,7 +145,7 @@ export function AuthModal() {
   const handleSignIn = React.useCallback(async () => {
     setError(null);
     if (!form.email || !form.password) {
-      setError("Enter your email and password.");
+      setError(tError("missing"));
       return;
     }
     setSubmitting(true);
@@ -144,18 +156,18 @@ export function AuthModal() {
         redirect: false,
       });
       if (!res || res.error) {
-        setError("Invalid email or password.");
+        setError(tError("invalid"));
         return;
       }
       // Reload so SSR sees the new session cookie and the dashboard
       // mounts with the user's trust. Avoids client-only state hydration.
       window.location.reload();
     } catch {
-      setError("Sign-in failed. Please try again.");
+      setError(tError("signInFailed"));
     } finally {
       setSubmitting(false);
     }
-  }, [form.email, form.password]);
+  }, [form.email, form.password, tError]);
 
   /**
    * Create a new account. Pre-validates (email format, password ≥ 8,
@@ -169,20 +181,20 @@ export function AuthModal() {
 
     const errors: Partial<Record<keyof FormState, string>> = {};
     if (!form.email) {
-      errors.email = "Email is required.";
+      errors.email = tError("emailRequired");
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      errors.email = "Enter a valid email address.";
+      errors.email = tError("emailInvalid");
     }
     if (!form.password) {
-      errors.password = "Password is required.";
-    } else if (form.password.length < 8) {
-      errors.password = "Password must be at least 8 characters.";
+      errors.password = tError("passwordRequired");
+    } else if (form.password.length < MIN_PASSWORD_LENGTH) {
+      errors.password = tError("passwordShort", { min: MIN_PASSWORD_LENGTH });
     }
     if (form.confirmPassword !== form.password) {
-      errors.confirmPassword = "Passwords do not match.";
+      errors.confirmPassword = tError("passwordMismatch");
     }
     if (!form.trustName.trim()) {
-      errors.trustName = "Trust name is required.";
+      errors.trustName = tError("trustNameRequired");
     }
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
@@ -202,9 +214,7 @@ export function AuthModal() {
       });
       if (res.status === 409) {
         // Email already registered — nudge to the signin tab.
-        setFieldErrors({
-          email: "Email already registered — try signing in instead.",
-        });
+        setFieldErrors({ email: tError("emailTaken") });
         setTab("signin");
         return;
       }
@@ -215,7 +225,7 @@ export function AuthModal() {
         setError(
           data && typeof data.message === "string"
             ? data.message
-            : `Registration failed (HTTP ${res.status}).`,
+            : tError("registerFailed", { status: res.status }),
         );
         return;
       }
@@ -231,19 +241,26 @@ export function AuthModal() {
         // Account was created but auto-login failed — fall back to the
         // signin tab so the user can enter credentials manually.
         setTab("signin");
-        setError("Account created — please sign in.");
+        setError(tError("signInAfterRegister"));
         return;
       }
-      toast.success("Welcome to House.", {
-        description: "Your trust is being prepared.",
+      toast.success(tWelcome("title"), {
+        description: tWelcome("description"),
       });
       window.location.reload();
     } catch {
-      setError("Registration failed. Please try again.");
+      setError(tError("registerFailedRetry"));
     } finally {
       setSubmitting(false);
     }
-  }, [form.email, form.password, form.confirmPassword, form.trustName]);
+  }, [
+    form.email,
+    form.password,
+    form.confirmPassword,
+    form.trustName,
+    tError,
+    tWelcome,
+  ]);
 
   /**
    * Enter key submits the active form. Tab-switch is handled by the
@@ -290,9 +307,7 @@ export function AuthModal() {
             id="auth-modal-title"
             className="mt-2 text-sm text-muted-foreground"
           >
-            {tab === "signin"
-              ? "Sign in to your trust"
-              : "Create your trust"}
+            {tTitle(tab)}
           </p>
         </div>
 
@@ -303,20 +318,20 @@ export function AuthModal() {
           className="mt-6"
         >
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="signin">Sign in</TabsTrigger>
-            <TabsTrigger value="register">Create account</TabsTrigger>
+            <TabsTrigger value="signin">{tTab("signin")}</TabsTrigger>
+            <TabsTrigger value="register">{tTab("register")}</TabsTrigger>
           </TabsList>
         </Tabs>
 
         {/* Form fields */}
         <div className="mt-6 flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="auth-email">Email</Label>
+            <Label htmlFor="auth-email">{t("email")}</Label>
             <Input
               id="auth-email"
               type="email"
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder={t("placeholder.email")}
               value={form.email}
               onChange={updateField("email")}
               aria-invalid={Boolean(fieldErrors.email)}
@@ -328,7 +343,7 @@ export function AuthModal() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="auth-password">Password</Label>
+            <Label htmlFor="auth-password">{t("password")}</Label>
             <Input
               id="auth-password"
               type="password"
@@ -352,7 +367,7 @@ export function AuthModal() {
           {tab === "register" && (
             <>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="auth-confirm">Confirm password</Label>
+                <Label htmlFor="auth-confirm">{t("confirmPassword")}</Label>
                 <Input
                   id="auth-confirm"
                   type="password"
@@ -371,12 +386,12 @@ export function AuthModal() {
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="auth-trust-name">Trust name</Label>
+                <Label htmlFor="auth-trust-name">{t("trustName")}</Label>
                 <Input
                   id="auth-trust-name"
                   type="text"
                   autoComplete="organization"
-                  placeholder="e.g. Smith Family Reserve"
+                  placeholder={t("placeholder.trustName")}
                   value={form.trustName}
                   onChange={updateField("trustName")}
                   aria-invalid={Boolean(fieldErrors.trustName)}
@@ -415,7 +430,7 @@ export function AuthModal() {
             {submitting ? (
               <>
                 <Loader2 className="size-4 animate-spin" aria-hidden />
-                {tab === "signin" ? "Signing in..." : "Creating trust..."}
+                {tSubmit(tab === "signin" ? "signinBusy" : "registerBusy")}
               </>
             ) : (
               <>
@@ -424,7 +439,7 @@ export function AuthModal() {
                 ) : (
                   <Shield className="size-4" aria-hidden />
                 )}
-                {tab === "signin" ? "Sign in" : "Create trust"}
+                {tSubmit(tab)}
               </>
             )}
           </Button>
@@ -433,7 +448,7 @@ export function AuthModal() {
         {/* Demo credentials hint */}
         <div className="mt-6 rounded-lg border border-border/60 bg-muted/40 p-3">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            Demo credentials
+            {t("demo.title")}
           </p>
           <p className="mt-1 font-mono text-xs text-foreground">
             trustee@house.local

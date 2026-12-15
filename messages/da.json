@@ -9,5 +9,88 @@
     "label": "Sprog",
     "da": "Dansk",
     "en": "English"
+  },
+  "shell": {
+    "views": "Houses visninger",
+    "tab": {
+      "portfolio": "Portefølje",
+      "advisory": "Råd",
+      "history": "Historik"
+    },
+    "foundation": "Fundament",
+    "signOut": "Log ud",
+    "settings": {
+      "open": "Indstillinger – Bestyrer, Mandat og Wallets",
+      "title": "Indstillinger",
+      "description": "Bestyrer, mandat og trustens wallets. Ændringer træder i kraft med det samme.",
+      "tabs": {
+        "trustee": "Bestyrer",
+        "mandate": "Mandat",
+        "wallets": "Wallets"
+      }
+    },
+    "loadError": {
+      "title": "Kunne ikke hente trusten",
+      "route": "Ruten <code>/api/trust</code> svarede med en fejl.",
+      "hint": "Trusten skal være hentet, før Portefølje kan vises. Prøv at opdatere siden."
+    },
+    "footer": {
+      "line": "Fundament-build · House holder ikke dine nøgler · Ingen handelsnøgler forbundet",
+      "text": "House er en privat version til én familie. Rådene er råd – House handler ikke, og ingen handelsnøgle er forbundet."
+    },
+    "session": "Family Reserve · henter login"
+  },
+  "auth": {
+    "title": {
+      "signin": "Log ind på din trust",
+      "register": "Opret din trust"
+    },
+    "tab": {
+      "signin": "Log ind",
+      "register": "Opret konto"
+    },
+    "email": "Email",
+    "password": "Adgangskode",
+    "confirmPassword": "Gentag adgangskode",
+    "trustName": "Trustens navn",
+    "placeholder": {
+      "email": "navn@eksempel.dk",
+      "trustName": "fx Smith Family Reserve"
+    },
+    "submit": {
+      "signin": "Log ind",
+      "register": "Opret trust",
+      "signinBusy": "Logger ind…",
+      "registerBusy": "Opretter trust…"
+    },
+    "demo": {
+      "title": "Demo-login"
+    },
+    "error": {
+      "missing": "Skriv din email og adgangskode.",
+      "invalid": "Forkert email eller adgangskode.",
+      "signInFailed": "Login mislykkedes. Prøv igen.",
+      "emailRequired": "Email er påkrævet.",
+      "emailInvalid": "Skriv en gyldig emailadresse.",
+      "passwordRequired": "Adgangskode er påkrævet.",
+      "passwordShort": "Adgangskoden skal være mindst {min} tegn.",
+      "passwordMismatch": "Adgangskoderne er ikke ens.",
+      "trustNameRequired": "Trustens navn er påkrævet.",
+      "emailTaken": "Emailen er allerede registreret – log ind i stedet.",
+      "registerFailed": "Registrering mislykkedes (HTTP {status}).",
+      "signInAfterRegister": "Kontoen er oprettet – log ind.",
+      "registerFailedRetry": "Registrering mislykkedes. Prøv igen."
+    },
+    "welcome": {
+      "title": "Velkommen til House.",
+      "description": "Din trust bliver klargjort."
+    }
+  },
+  "wizard": {
+    "header": {
+      "loadDemo": "Indlæs demodata",
+      "loadDemoTitle": "Udfyld alle sider med demodata (Smith Family Reserve)",
+      "page": "Side {page} af {total}"
+    }
   }
 }

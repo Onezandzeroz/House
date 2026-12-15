@@ -130,21 +130,24 @@ describe("what the components ask for", () => {
     const namespaces = [...source.matchAll(/useTranslations\(\s*["']([\w.-]+)["']\s*\)/g)].map(
       (m) => m[1]!,
     );
-    const keys = [...source.matchAll(/\bt\(\s*["']([\w.-]+)["']/g)].map((m) => m[1]!);
+    // `t("key")`, `tTab("key")`, `t.rich("key", …)` — a key written out.
+    const keys = [...source.matchAll(/\bt(?:\.[a-z]+)?\(\s*["']([\w.-]+)["']/g)].map(
+      (m) => m[1]!,
+    );
     if (namespaces.length > 0 || keys.length > 0) {
       uses.push({ file: relative(SRC, file).replace(/\\/g, "/"), namespaces, keys });
     }
   }
 
   /** Whether `path` ("" for the group itself) leads to a text below
-   * `namespace` in a file. */
+   * `namespace` in a file. Either may itself be a path, "auth.title". */
   function has(locale: (typeof locales)[number], namespace: string, path: string): boolean {
     let node: string | Tree = FILES[locale];
-    for (const part of [namespace, ...(path ? path.split(".") : [])]) {
+    for (const part of [namespace, path].filter(Boolean).join(".").split(".")) {
       if (typeof node !== "object" || !(part in node)) return false;
       node = node[part]!;
     }
-    return typeof node === "string" || (path === "" && typeof node === "object");
+    return path === "" ? typeof node === "object" : typeof node === "string";
   }
 
   test("every group a component asks for exists", () => {
