@@ -501,7 +501,7 @@ export function MandateEditor() {
             className="size-24 rounded-full"
             style={{
               background:
-                "radial-gradient(circle at 50% 50%, rgba(201, 162, 39, 0.22), transparent 70%)",
+                "var(--glow-gold-soft)",
             }}
           />
           <div className="flex flex-col gap-1">

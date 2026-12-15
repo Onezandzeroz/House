@@ -18,8 +18,9 @@ import { Separator } from "@/components/ui/separator";
 
 import type {
   AssetDatum,
-  PortfolioPieChartProps,
+  ChartTheme,
   PieDatum,
+  PortfolioPieChartProps,
   VenueDatum,
 } from "./types";
 import {
@@ -27,10 +28,14 @@ import {
   bpsToPercent,
   formatMoneyFull,
   formatMoneyShort,
-  lightenColor,
-  SLEEVE_GRADIENTS,
+  assetGradientTo,
+  sliceLabelInk,
+  sleeveGradients,
+  PIE_STYLE,
+  SLICE_INK,
 } from "./types";
 import { useAnimatedCounter } from "./use-animated-counter";
+import { useChartTheme } from "@/hooks/use-chart-theme";
 import { InfoCard } from "./info-card";
 import { PortfolioSummaryStrip } from "./portfolio-summary-strip";
 
@@ -90,15 +95,12 @@ import { PortfolioSummaryStrip } from "./portfolio-summary-strip";
  * is rådgivning, IKKE en executable intent.
  */
 
-/** The background hex — used as the slice stroke for the "clipped" look.
- * Matches `--background` (#060708) per Task 19. */
-const BACKGROUND_HEX = "#060708";
-
-/** Light golden outline colour for all ring sections (per eier
- * direction — replaces the black BACKGROUND_HEX stroke so the slices
- * are separated by a warm gold hairline instead of a dark gap). The
- * gold is desaturated + light so it reads as an outline, not a fill. */
-const RING_STROKE_HEX = "#f5d491";
+/** Colours, ring fade and label ink come from `PIE_STYLE[theme]` in
+ * ./types — one table per theme, so this file only lays out.
+ *
+ * The slice stroke is a warm gold hairline (per eier direction — it
+ * replaced a black stroke, so the slices are separated by gold instead
+ * of a dark gap): pale champagne in dark mode, the House gold in light. */
 
 /** Per-ring radii — scaled ×1.25 again (second 25 % bump) so the
  * outer ring's outer edge is ~96 % of halfSize (was 81 %). For an
@@ -107,27 +109,20 @@ const RING_STROKE_HEX = "#f5d491";
  * the outermost ring's stroke + hover-expand don't clip.
  *
  * Per-ring fade (per eier direction, inspired by the reference
- * image): each ring fades 25 % opacity per step from the centre —
+ * image): each ring fades from the centre out, as a base fillOpacity
+ * on every Cell —
  *   INNER  : 100 % opacity  (fullest, the strategic sleeves)
  *   MIDDLE :  75 % opacity  (per-asset slices, slightly faded)
  *   OUTER  :  50 % opacity  (per-venue slices, most faded)
- * The fade is applied as a base fillOpacity on every Cell; the
- * existing hover/pin dim logic multiplies on top of it. */
+ * The light theme fades less (100 / 90 / 80 %): a translucent colour
+ * over white loses contrast as it fades. The hover/pin dim logic
+ * multiplies on top of the base. */
 const INNER_INNER_R = "32%";
 const INNER_OUTER_R = "46%";
 const MIDDLE_INNER_R = "49%";
 const MIDDLE_OUTER_R = "63%";
 const OUTER_INNER_R = "66%";
 const OUTER_OUTER_R = "82%";
-
-/** Per-ring base opacity (the fade-from-centre effect).
- *   INNER  = 1.00  (full)
- *   MIDDLE = 0.75  (25 % faded)
- *   OUTER  = 0.50  (50 % faded — matches the reference image's outer ring)
- * The hover/pin dim logic multiplies these as the non-focused baseline. */
-const RING_OPACITY_INNER = 1.0;
-const RING_OPACITY_MIDDLE = 0.75;
-const RING_OPACITY_OUTER = 0.5;
 
 /** Per-ring radii as numeric percent (used in the card-position math).
  * Updated to match the second ×1.25 scale so info-cards sit at the
@@ -154,20 +149,14 @@ const HOVER_EXPAND_OUTER = 5;
 const DIM_HOVER = 0.4;
 const DIM_PIN = 0.6;
 
-/** Outer-ring fill opacity — the final per-state opacity values.
- * The base fade (RING_OPACITY_OUTER = 0.5) is baked into these:
- *   normal    = 0.50  (the faded baseline — 50 % opacity, matching the
- *                       reference image's outer ring)
- *   focused   = 0.85  (hovered/pinned — brightens to nearly full so the
- *                       trustee can see the focused venue clearly)
+/** Outer-ring fill opacity per state (`style.outerOpacity`; dark values
+ * shown). The base fade is baked into these, so the contrast between
+ * states makes the hover/pin interaction read despite the low baseline:
+ *   normal    = 0.50  (the faded baseline, matching the reference image)
+ *   focused   = 0.85  (hovered/pinned — brightens so the trustee can see
+ *                       the focused venue clearly)
  *   dim-hover = 0.25  (another slice hovered — dimmed below the baseline)
- *   dim-pin   = 0.35  (another slice pinned — dimmed but less than hover)
- * The contrast between states is preserved so the hover/pin interaction
- * still reads clearly despite the lower baseline. */
-const OUTER_OPACITY_NORMAL = 0.5;
-const OUTER_OPACITY_FOCUSED = 0.85;
-const OUTER_OPACITY_HOVER_DIM = 0.25;
-const OUTER_OPACITY_PIN_DIM = 0.35;
+ *   dim-pin   = 0.35  (another slice pinned — dimmed but less than hover) */
 
 // ---------------------------------------------------------------------------
 // Radial in-slice labels (per eier direction):
@@ -189,13 +178,26 @@ const MIN_PCT_INNER = 0.04; // 4%
 const MIN_PCT_MIDDLE = 0.025; // 2.5%
 const MIN_PCT_OUTER = 0.035; // 3.5%
 
+/** What recharts hands a label renderer: the sector's geometry and the
+ * datum the slice was drawn from. */
+interface RadialLabelProps<P> {
+  cx?: number;
+  cy?: number;
+  midAngle?: number;
+  innerRadius?: number;
+  outerRadius?: number;
+  percent?: number;
+  payload?: P;
+  name?: string;
+}
+
 /**
  * Compute the SVG position + rotation for a radial label inside a slice.
  * Returns {x, y, rotation} or null if the slice is too small.
  *
  * - midAngle is in recharts' convention (0°=right, 90°=top, going
- *   counterclockwise in math coords; but startAngle=90 endAngle=-270
- *   makes slices go CLOCKWISE from top).
+ * counterclockwise in math coords; but startAngle=90 endAngle=-270
+ * makes slices go CLOCKWISE from top).
  * - Position: mid-radius along the mid-angle direction.
  * - Rotation: text top points AWAY from centre, bottom TOWARD centre
  *   (per eier direction: "the text top should be pointing away from
@@ -227,41 +229,58 @@ function radialLabelTransform(
 }
 
 /**
- * INNER ring label — shows the sleeve name (Stable / Conservative /
- * Balanced / Aggressive). 12px bold white text.
+ * Ink for a label on a slice: the theme's own ink unless it is too weak
+ * on that colour (`sliceLabelInk` in ./types has the rule).
+ * `fills` are the gradient stops the label runs across; `opacities`
+ * the fill opacities the slice is drawn at.
  */
-function renderInnerRadialLabel(props: {
-  cx?: number;
-  cy?: number;
-  midAngle?: number;
-  innerRadius?: number;
-  outerRadius?: number;
-  percent?: number;
-  payload?: PieDatum;
-  name?: string;
-}) {
-  const cx = props.cx ?? 0;
-  const cy = props.cy ?? 0;
-  const midAngle = props.midAngle ?? 0;
-  const innerRadius = props.innerRadius ?? 0;
-  const outerRadius = props.outerRadius ?? 0;
-  const percent = props.percent ?? 0;
-  const text = props.payload?.label ?? props.name ?? "";
+function sliceLabel(
+  fills: readonly string[],
+  opacities: readonly number[],
+  ring: "inner" | "middle" | "outer",
+  theme: ChartTheme,
+): { fill: string; fillOpacity: number } {
+  const inkOpacity = PIE_STYLE[theme].labelOpacity[ring];
+  const ink = sliceLabelInk(fills, opacities, inkOpacity, theme);
+  // The other theme's ink is measured at full opacity, so it is drawn
+  // that way.
+  return {
+    fill: ink,
+    fillOpacity: ink === SLICE_INK[theme] ? inkOpacity : 1,
+  };
+}
+
+/** `<text>` turned to run along the slice's radius, centred on the
+ * slice. Null when the slice is too small for it. */
+function radialText(
+  props: RadialLabelProps<unknown>,
+  minPct: number,
+  text: string,
+  ink: { fill: string; fillOpacity: number },
+  fontSize: number,
+  fontWeight: number,
+) {
   const t = radialLabelTransform(
-    cx, cy, midAngle, innerRadius, outerRadius, percent, MIN_PCT_INNER,
+    props.cx ?? 0,
+    props.cy ?? 0,
+    props.midAngle ?? 0,
+    props.innerRadius ?? 0,
+    props.outerRadius ?? 0,
+    props.percent ?? 0,
+    minPct,
   );
   if (!t) return null;
   return (
     <text
       x={t.x}
       y={t.y}
-      fill="#ffffff"
-      fillOpacity={0.95}
+      fill={ink.fill}
+      fillOpacity={ink.fillOpacity}
       textAnchor="middle"
       dominantBaseline="central"
       transform={`rotate(${t.rotation} ${t.x} ${t.y})`}
-      fontSize={12}
-      fontWeight={700}
+      fontSize={fontSize}
+      fontWeight={fontWeight}
       style={{ pointerEvents: "none" }}
     >
       {text}
@@ -270,88 +289,75 @@ function renderInnerRadialLabel(props: {
 }
 
 /**
- * MIDDLE ring label — shows the asset ID (BTC, USDC, etc.). 11px bold
- * white text. Skips very small slices (<2.5%).
+ * INNER ring label — the sleeve name (Stable / Conservative / Balanced /
+ * Aggressive). 12px bold.
  */
-function renderMiddleRadialLabel(props: {
-  cx?: number;
-  cy?: number;
-  midAngle?: number;
-  innerRadius?: number;
-  outerRadius?: number;
-  percent?: number;
-  payload?: AssetDatum;
-  name?: string;
-}) {
-  const cx = props.cx ?? 0;
-  const cy = props.cy ?? 0;
-  const midAngle = props.midAngle ?? 0;
-  const innerRadius = props.innerRadius ?? 0;
-  const outerRadius = props.outerRadius ?? 0;
-  const percent = props.percent ?? 0;
-  const text = props.payload?.assetId ?? props.name ?? "";
-  const t = radialLabelTransform(
-    cx, cy, midAngle, innerRadius, outerRadius, percent, MIN_PCT_MIDDLE,
-  );
-  if (!t) return null;
-  return (
-    <text
-      x={t.x}
-      y={t.y}
-      fill="#ffffff"
-      fillOpacity={0.95}
-      textAnchor="middle"
-      dominantBaseline="central"
-      transform={`rotate(${t.rotation} ${t.x} ${t.y})`}
-      fontSize={11}
-      fontWeight={700}
-      style={{ pointerEvents: "none" }}
-    >
-      {text}
-    </text>
+function renderInnerRadialLabel(
+  props: RadialLabelProps<PieDatum>,
+  theme: ChartTheme,
+) {
+  const category = props.payload?.category;
+  if (!category) return null;
+  const gradient = sleeveGradients(theme)[category];
+  return radialText(
+    props,
+    MIN_PCT_INNER,
+    props.payload?.label ?? props.name ?? "",
+    sliceLabel(
+      [gradient.from, gradient.to],
+      [PIE_STYLE[theme].ringOpacity.inner],
+      "inner",
+      theme,
+    ),
+    12,
+    700,
   );
 }
 
 /**
- * OUTER ring label — shows the venue name (binance, xmagnetic.org, etc.).
- * 9px white text. Skips small slices (<3.5%).
+ * MIDDLE ring label — the asset ID (BTC, USDC, etc.). 11px bold.
+ * Skips very small slices (<2.5%).
  */
-function renderOuterRadialLabel(props: {
-  cx?: number;
-  cy?: number;
-  midAngle?: number;
-  innerRadius?: number;
-  outerRadius?: number;
-  percent?: number;
-  payload?: VenueDatum;
-  name?: string;
-}) {
-  const cx = props.cx ?? 0;
-  const cy = props.cy ?? 0;
-  const midAngle = props.midAngle ?? 0;
-  const innerRadius = props.innerRadius ?? 0;
-  const outerRadius = props.outerRadius ?? 0;
-  const percent = props.percent ?? 0;
-  const text = props.payload?.venue ?? props.name ?? "";
-  const t = radialLabelTransform(
-    cx, cy, midAngle, innerRadius, outerRadius, percent, MIN_PCT_OUTER,
+function renderMiddleRadialLabel(
+  props: RadialLabelProps<AssetDatum>,
+  theme: ChartTheme,
+) {
+  const color = props.payload?.color;
+  if (!color) return null;
+  return radialText(
+    props,
+    MIN_PCT_MIDDLE,
+    props.payload?.assetId ?? props.name ?? "",
+    sliceLabel(
+      [color, assetGradientTo(color, theme)],
+      [PIE_STYLE[theme].ringOpacity.middle],
+      "middle",
+      theme,
+    ),
+    11,
+    700,
   );
-  if (!t) return null;
-  return (
-    <text
-      x={t.x}
-      y={t.y}
-      fill="#ffffff"
-      fillOpacity={0.90}
-      textAnchor="middle"
-      dominantBaseline="central"
-      transform={`rotate(${t.rotation} ${t.x} ${t.y})`}
-      fontSize={9}
-      fontWeight={600}
-      style={{ pointerEvents: "none" }}
-    >
-      {text}
-    </text>
+}
+
+/**
+ * OUTER ring label — the venue name (binance, xmagnetic.org, etc.).
+ * 9px. Skips small slices (<3.5%).
+ */
+function renderOuterRadialLabel(
+  props: RadialLabelProps<VenueDatum>,
+  theme: ChartTheme,
+) {
+  const color = props.payload?.parentColor;
+  if (!color) return null;
+  const { outerOpacity } = PIE_STYLE[theme];
+  return radialText(
+    props,
+    MIN_PCT_OUTER,
+    props.payload?.venue ?? props.name ?? "",
+    // The venue is also drawn at the focused opacity (hovered or pinned).
+    sliceLabel([color], [outerOpacity.normal, outerOpacity.focused], "outer", theme),
+    9,
+    600,
   );
 }
 
@@ -401,18 +407,25 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
     unpricedAssets,
   } = props;
 
+  const theme = useChartTheme();
+  const style = PIE_STYLE[theme];
+  const gradients = sleeveGradients(theme);
+
   const data = useMemo(
     () =>
-      toPieData({
-        snapshot,
-        opinion,
-        bookCurrency,
-        mode,
-        aiRole,
-        killSwitchActive,
-        regime,
-        unpricedAssets,
-      }),
+      toPieData(
+        {
+          snapshot,
+          opinion,
+          bookCurrency,
+          mode,
+          aiRole,
+          killSwitchActive,
+          regime,
+          unpricedAssets,
+        },
+        theme,
+      ),
     [
       snapshot,
       opinion,
@@ -422,7 +435,25 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
       killSwitchActive,
       regime,
       unpricedAssets,
+      theme,
     ],
+  );
+
+  // Label renderers close over the theme; recharts takes a plain function.
+  const renderInnerLabel = useMemo(
+    () => (props: RadialLabelProps<PieDatum>) =>
+      renderInnerRadialLabel(props, theme),
+    [theme],
+  );
+  const renderMiddleLabel = useMemo(
+    () => (props: RadialLabelProps<AssetDatum>) =>
+      renderMiddleRadialLabel(props, theme),
+    [theme],
+  );
+  const renderOuterLabel = useMemo(
+    () => (props: RadialLabelProps<VenueDatum>) =>
+      renderOuterRadialLabel(props, theme),
+    [theme],
   );
 
   // Three independent hover/pin slot pairs — one per ring. Each ring is
@@ -762,7 +793,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(circle at 50% 50%, rgba(16,185,129,0.06), transparent 60%)",
+                "radial-gradient(circle at 50% 50%, rgba(var(--glow-emerald) / 0.06), transparent 60%)",
             }}
           />
 
@@ -787,7 +818,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
               <defs>
                 {/* INNER-ring gradients — one per sleeve. */}
                 {data.pieData.map((d) => {
-                  const g = SLEEVE_GRADIENTS[d.category];
+                  const g = gradients[d.category];
                   return (
                     <linearGradient
                       key={g.id}
@@ -804,7 +835,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                 })}
 
                 {/* MIDDLE-ring gradients — ONE PER UNIQUE ASSET.
-                 * Brand-colour → 15 % lighter via `lightenColor`. */}
+                 * Brand-colour → a little lighter (`assetGradientTo`). */}
                 {middleData.map((a) => (
                   <linearGradient
                     key={a.gradientId}
@@ -817,7 +848,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                     <stop offset="0%" stopColor={a.color} />
                     <stop
                       offset="100%"
-                      stopColor={lightenColor(a.color, 0.15)}
+                      stopColor={assetGradientTo(a.color, theme)}
                     />
                   </linearGradient>
                 ))}
@@ -835,9 +866,9 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                 paddingAngle={PADDING_INNER}
                 startAngle={PIE_START_ANGLE}
                 endAngle={PIE_END_ANGLE}
-                stroke={RING_STROKE_HEX}
+                stroke={style.ringStroke}
                 strokeWidth={1.125}
-                label={renderInnerRadialLabel}
+                label={renderInnerLabel}
                 labelLine={false}
                 isAnimationActive
                 animationDuration={800}
@@ -851,11 +882,11 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                     <Sector
                       {...props}
                       outerRadius={outerRadius + HOVER_EXPAND_INNER}
-                      stroke={RING_STROKE_HEX}
+                      stroke={style.ringStroke}
                       strokeWidth={1.125}
                       style={{
                         filter:
-                          "drop-shadow(0 0 10px rgba(16,185,129,0.45))",
+                          "drop-shadow(0 0 10px rgba(var(--glow-emerald) / 0.45))",
                       }}
                     />
                   );
@@ -880,8 +911,8 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                     <Cell
                       key={datum.category}
                       fill={`url(#${datum.gradientId})`}
-                      fillOpacity={dim ? dimAmount : RING_OPACITY_INNER}
-                      stroke={RING_STROKE_HEX}
+                      fillOpacity={dim ? dimAmount : style.ringOpacity.inner}
+                      stroke={style.ringStroke}
                       strokeWidth={1.125}
                     />
                   );
@@ -902,9 +933,9 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                   paddingAngle={PADDING_MIDDLE}
                   startAngle={PIE_START_ANGLE}
                   endAngle={PIE_END_ANGLE}
-                  stroke={RING_STROKE_HEX}
+                  stroke={style.ringStroke}
                   strokeWidth={1.125}
-                  label={renderMiddleRadialLabel}
+                  label={renderMiddleLabel}
                   labelLine={false}
                   isAnimationActive
                   animationDuration={700}
@@ -920,11 +951,11 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                       <Sector
                         {...props}
                         outerRadius={outerRadius + HOVER_EXPAND_MIDDLE}
-                        stroke={RING_STROKE_HEX}
+                        stroke={style.ringStroke}
                         strokeWidth={1.125}
                         style={{
                           filter:
-                            "drop-shadow(0 0 10px rgba(16,185,129,0.45))",
+                            "drop-shadow(0 0 10px rgba(var(--glow-emerald) / 0.45))",
                         }}
                       />
                     );
@@ -945,13 +976,13 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                     const dim = anythingFocused && !isHovered && !isPinned;
                     const dimAmount =
                       (hoveredMiddle !== null ? DIM_HOVER : DIM_PIN) *
-                      RING_OPACITY_MIDDLE;
+                      style.ringOpacity.middle;
                     return (
                       <Cell
                         key={`${datum.parentCategory}-${datum.assetId}`}
                         fill={`url(#${datum.gradientId})`}
-                        fillOpacity={dim ? dimAmount : RING_OPACITY_MIDDLE}
-                        stroke={RING_STROKE_HEX}
+                        fillOpacity={dim ? dimAmount : style.ringOpacity.middle}
+                        stroke={style.ringStroke}
                         strokeWidth={1.125}
                       />
                     );
@@ -960,8 +991,8 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
               )}
 
               {/* OUTER RING — per-venue slices. Each Cell uses the
-               * parent asset's brand-colour at fillOpacity 0.55 (or
-               * 0.85 focused / 0.3 dim-hover / 0.45 dim-pin). */}
+               * parent asset's brand-colour, faded per state
+               * (`style.outerOpacity`). */}
               {outerData.length > 0 && (
                 <Pie
                   data={outerData}
@@ -974,9 +1005,9 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                   paddingAngle={PADDING_OUTER}
                   startAngle={PIE_START_ANGLE}
                   endAngle={PIE_END_ANGLE}
-                  stroke={RING_STROKE_HEX}
+                  stroke={style.ringStroke}
                   strokeWidth={1.125}
-                  label={renderOuterRadialLabel}
+                  label={renderOuterLabel}
                   labelLine={false}
                   isAnimationActive
                   animationDuration={600}
@@ -992,11 +1023,11 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                       <Sector
                         {...props}
                         outerRadius={outerRadius + HOVER_EXPAND_OUTER}
-                        stroke={RING_STROKE_HEX}
+                        stroke={style.ringStroke}
                         strokeWidth={1.125}
                         style={{
                           filter:
-                            "drop-shadow(0 0 8px rgba(16,185,129,0.4))",
+                            "drop-shadow(0 0 8px rgba(var(--glow-emerald) / 0.4))",
                         }}
                       />
                     );
@@ -1016,18 +1047,18 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                       hoveredOuter !== null || pinnedOuter !== null;
                     const dim = anythingFocused && !isHovered && !isPinned;
                     const opacity = isHovered || isPinned
-                      ? OUTER_OPACITY_FOCUSED
+                      ? style.outerOpacity.focused
                       : dim
                         ? (hoveredOuter !== null
-                            ? OUTER_OPACITY_HOVER_DIM
-                            : OUTER_OPACITY_PIN_DIM)
-                        : OUTER_OPACITY_NORMAL;
+                            ? style.outerOpacity.dimHover
+                            : style.outerOpacity.dimPin)
+                        : style.outerOpacity.normal;
                     return (
                       <Cell
                         key={`${datum.parentAssetId}-${datum.venueKind}-${datum.venue}-${i}`}
                         fill={datum.parentColor}
                         fillOpacity={opacity}
-                        stroke={RING_STROKE_HEX}
+                        stroke={style.ringStroke}
                         strokeWidth={1.125}
                       />
                     );
@@ -1037,7 +1068,10 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
 
               <Tooltip
                 content={
-                  <PieTooltipContent bookCurrency={data.bookCurrency} />
+                  <PieTooltipContent
+                    bookCurrency={data.bookCurrency}
+                    gradients={gradients}
+                  />
                 }
                 cursor={false}
                 offset={16}
@@ -1061,7 +1095,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                   width: "68%",
                   height: "68%",
                   boxShadow:
-                    "0 0 24px rgba(16,185,129,0.35), inset 0 0 24px rgba(16,185,129,0.18)",
+                    "0 0 24px rgba(var(--glow-emerald) / 0.35), inset 0 0 24px rgba(var(--glow-emerald) / 0.18)",
                 }}
               />
             </div>
@@ -1248,6 +1282,8 @@ function UnpricedNotice({ assets }: { assets: string[] }) {
 // ---------------------------------------------------------------------------
 
 interface PieTooltipContentProps {
+  /** Sleeve gradients for the theme being drawn. */
+  gradients: ReturnType<typeof sleeveGradients>;
   active?: boolean;
   payload?: ReadonlyArray<{
     payload: PieDatum | AssetDatum | VenueDatum;
@@ -1282,6 +1318,7 @@ function PieTooltipContent({
   active,
   payload,
   bookCurrency,
+  gradients,
 }: PieTooltipContentProps) {
   if (!active || !payload || payload.length === 0) return null;
   const entry = payload[0];
@@ -1296,7 +1333,7 @@ function PieTooltipContent({
         ? (datum.shareOfAssetBps / 100).toFixed(1)
         : "0.0";
     return (
-      <div className="max-w-[16rem] rounded-md border border-border bg-popover p-3 shadow-xl shadow-black/50">
+      <div className="max-w-[16rem] rounded-md border border-border bg-popover p-3 house-shadow-pop">
         <div className="flex items-center gap-2 border-b border-border/40 pb-2">
           <span
             aria-hidden
@@ -1352,7 +1389,7 @@ function PieTooltipContent({
         : "0.0";
     const topVenues = datum.venues.slice(0, 4);
     return (
-      <div className="max-w-[18rem] rounded-md border border-border bg-popover p-3 shadow-xl shadow-black/50">
+      <div className="max-w-[18rem] rounded-md border border-border bg-popover p-3 house-shadow-pop">
         <div className="flex items-center gap-2 border-b border-border/40 pb-2">
           <span
             aria-hidden
@@ -1428,7 +1465,7 @@ function PieTooltipContent({
   const gradientId = datum.gradientId;
 
   return (
-    <div className="max-w-[18rem] rounded-md border border-border bg-popover p-3 shadow-xl shadow-black/50">
+    <div className="max-w-[18rem] rounded-md border border-border bg-popover p-3 house-shadow-pop">
       <div className="flex items-center gap-2 border-b border-border/40 pb-2">
         <svg
           viewBox="0 0 12 12"
@@ -1445,11 +1482,11 @@ function PieTooltipContent({
             >
               <stop
                 offset="0%"
-                stopColor={SLEEVE_GRADIENTS[datum.category].from}
+                stopColor={gradients[datum.category].from}
               />
               <stop
                 offset="100%"
-                stopColor={SLEEVE_GRADIENTS[datum.category].to}
+                stopColor={gradients[datum.category].to}
               />
             </linearGradient>
           </defs>
@@ -1600,9 +1637,9 @@ function EmptyState({
             className="relative size-40 rounded-full sm:size-48"
             style={{
               background:
-                "radial-gradient(circle at 50% 50%, transparent 56%, rgba(255,255,255,0.04) 56%, rgba(255,255,255,0.04) 100%)",
+                "radial-gradient(circle at 50% 50%, transparent 56%, var(--ring-tint) 56%, var(--ring-tint) 100%)",
               boxShadow:
-                "inset 0 0 0 1px rgba(255,255,255,0.08), 0 0 40px rgba(16,185,129,0.05)",
+                "inset 0 0 0 1px var(--ring-tint-edge), 0 0 40px rgba(var(--glow-emerald) / 0.05)",
             }}
           >
             <div className="absolute inset-0 flex items-center justify-center">

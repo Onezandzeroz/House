@@ -22,6 +22,48 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { useChartTheme } from "@/hooks/use-chart-theme";
+import type { ChartTheme } from "@/components/portfolio/types";
+
+/** Line, axis and label colours per theme. Light uses the darker emerald
+ * House uses for emerald text on white — the bright one is 2.5:1 there. */
+const NAV_STYLE: Record<
+  ChartTheme,
+  {
+    strokeFrom: string;
+    strokeTo: string;
+    grid: string;
+    axis: string;
+    tick: string;
+    cursor: string;
+    dotFill: string;
+    dotStroke: string;
+    halo: string;
+  }
+> = {
+  dark: {
+    strokeFrom: "#10b981",
+    strokeTo: "#14b8a6",
+    grid: "rgba(255,255,255,0.06)",
+    axis: "rgba(255,255,255,0.08)",
+    tick: "#a1a1aa",
+    cursor: "rgba(16,185,129,0.4)",
+    dotFill: "#10b981",
+    dotStroke: "#022c22",
+    halo: "rgba(16,185,129,0.20)",
+  },
+  light: {
+    strokeFrom: "#047857",
+    strokeTo: "#0f766e",
+    grid: "rgba(28,25,23,0.08)",
+    axis: "rgba(28,25,23,0.14)",
+    tick: "#57534e",
+    cursor: "rgba(4,120,87,0.45)",
+    dotFill: "#047857",
+    dotStroke: "#ffffff",
+    halo: "rgba(4,120,87,0.14)",
+  },
+};
 
 /**
  * NavHistoryChart (Task 38) — the NAV-historikk line chart on the
@@ -85,6 +127,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
     kind: "loading",
   });
   const [taking, setTaking] = React.useState(false);
+  const colors = NAV_STYLE[useChartTheme()];
 
   const refetch = React.useCallback(async () => {
     try {
@@ -193,7 +236,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
             className="size-20 rounded-full"
             style={{
               background:
-                "radial-gradient(circle at 50% 50%, rgba(16,185,129,0.20), transparent 70%)",
+                "radial-gradient(circle at 50% 50%, ${colors.halo}, transparent 70%)",
             }}
           />
           <div className="flex flex-col gap-1">
@@ -298,17 +341,17 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
             >
               <defs>
                 <linearGradient id="navStroke" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#10b981" stopOpacity={1} />
-                  <stop offset="100%" stopColor="#14b8a6" stopOpacity={1} />
+                  <stop offset="0%" stopColor={colors.strokeFrom} stopOpacity={1} />
+                  <stop offset="100%" stopColor={colors.strokeTo} stopOpacity={1} />
                 </linearGradient>
                 <linearGradient id="navFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#10b981" stopOpacity={0.32} />
-                  <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+                  <stop offset="0%" stopColor={colors.strokeFrom} stopOpacity={0.32} />
+                  <stop offset="100%" stopColor={colors.strokeFrom} stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="rgba(255,255,255,0.06)"
+                stroke={colors.grid}
                 vertical={false}
               />
               <XAxis
@@ -320,8 +363,8 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
                     day: "numeric",
                   });
                 }}
-                tick={{ fill: "#a1a1aa", fontSize: 10, fontFamily: "monospace" }}
-                axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
+                tick={{ fill: colors.tick, fontSize: 10, fontFamily: "monospace" }}
+                axisLine={{ stroke: colors.axis }}
                 tickLine={false}
                 minTickGap={20}
               />
@@ -330,14 +373,14 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
                 tickFormatter={(v) =>
                   `$${Math.round(Number(v)).toLocaleString("en-US")}`
                 }
-                tick={{ fill: "#a1a1aa", fontSize: 10, fontFamily: "monospace" }}
-                axisLine={{ stroke: "rgba(255,255,255,0.08)" }}
+                tick={{ fill: colors.tick, fontSize: 10, fontFamily: "monospace" }}
+                axisLine={{ stroke: colors.axis }}
                 tickLine={false}
                 width={56}
               />
               <Tooltip
                 cursor={{
-                  stroke: "rgba(16,185,129,0.4)",
+                  stroke: colors.cursor,
                   strokeWidth: 1,
                   strokeDasharray: "3 3",
                 }}
@@ -352,8 +395,8 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
                 dot={false}
                 activeDot={{
                   r: 4,
-                  fill: "#10b981",
-                  stroke: "#022c22",
+                  fill: colors.dotFill,
+                  stroke: colors.dotStroke,
                   strokeWidth: 2,
                 }}
                 isAnimationActive={true}

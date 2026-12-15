@@ -27,6 +27,13 @@
 
 import type { AdvisoryOpinion } from "@/server/domain/advisory";
 import type { RiskCategory } from "@/server/domain/bankroll";
+import {
+  composite,
+  contrastRatio,
+  parseColor,
+  toRgba,
+  type Rgb,
+} from "@/lib/color-contrast";
 
 /** The four sleeves — re-declared here to keep this file self-contained. */
 export type { RiskCategory };
@@ -50,10 +57,23 @@ export const SLEEVE_COLORS: Record<RiskCategory, string> = {
 };
 
 /**
- * Dimmed variants used for the legend dot outline + the slice on
- * non-hover. RGBA (alpha 0.35) per Task 19's modern palette — keeps the
- * slice visible but clearly recedes when a sibling is in focus.
+ * The same four hues for the light theme, darkened until each one holds
+ * two limits at once on the white card (measured — see
+ * `tests/theme-contrast.test.ts`): the slice stands at least 3:1 against
+ * the page, and dark label ink on it at least 4.5:1. The dark values
+ * above give white labels only 2.1–3.4:1, which is why the ink is chosen
+ * per slice (`sliceLabelInk`) rather than fixed per theme.
  */
+export const SLEEVE_COLORS_LIGHT: Record<RiskCategory, string> = {
+  stable: "#0d9a6b",
+  conservative: "#a58520",
+  balanced: "#bd7a08",
+  aggressive: "#ea3c5a",
+};
+
+/** Dimmed variants used for the legend dot outline + the slice on
+ * non-hover. RGBA (alpha 0.35) per Task 19's modern palette — keeps the
+ * slice visible but clearly recedes when a sibling is in focus. */
 export const SLEEVE_COLORS_DIM: Record<RiskCategory, string> = {
   stable: "rgba(16, 185, 129, 0.35)",
   conservative: "rgba(201, 162, 39, 0.35)",
@@ -79,6 +99,38 @@ export const SLEEVE_GRADIENTS: Record<
   balanced: { from: "#f59e0b", to: "#fbbf24", id: "grad-balanced" },
   aggressive: { from: "#f43f5e", to: "#fb7185", id: "grad-aggressive" },
 };
+
+/**
+ * The light-theme sleeve gradients: the same hue steps as above (emerald
+ * to teal, gold to brighter gold …), each stop darkened into the same
+ * measured band as `SLEEVE_COLORS_LIGHT`. A slice fades less in light
+ * mode, so the labels sit on something close to the full-strength colour.
+ */
+export const SLEEVE_GRADIENTS_LIGHT: Record<
+  RiskCategory,
+  { from: string; to: string; id: string }
+> = {
+  stable: { from: "#0d9a6b", to: "#11998a", id: "grad-stable" },
+  conservative: { from: "#a58520", to: "#a1852a", id: "grad-conservative" },
+  balanced: { from: "#bd7a08", to: "#ab8218", id: "grad-balanced" },
+  aggressive: { from: "#ea3c5a", to: "#d86172", id: "grad-aggressive" },
+};
+
+/** Which palette a chart draws with. "dark" is the palette House has
+ * always had. */
+export type ChartTheme = "light" | "dark";
+
+/** Sleeve hex colours for a theme. */
+export function sleeveColors(theme: ChartTheme): Record<RiskCategory, string> {
+  return theme === "light" ? SLEEVE_COLORS_LIGHT : SLEEVE_COLORS;
+}
+
+/** Sleeve gradients for a theme. */
+export function sleeveGradients(
+  theme: ChartTheme,
+): Record<RiskCategory, { from: string; to: string; id: string }> {
+  return theme === "light" ? SLEEVE_GRADIENTS_LIGHT : SLEEVE_GRADIENTS;
+}
 
 // ---------------------------------------------------------------------------
 // ASSET brand-colour palette (Task 26 — full rewrite of the pie).
@@ -131,26 +183,87 @@ export const ASSET_COLORS: Record<string, string> = {
   DOGE: "#C2A633", // doge tan-gold
 };
 
+/**
+ * The same brand colours for the light theme: each is the dark value with
+ * its channels scaled by one factor (so the hue is untouched), darkened
+ * until it holds two limits at once on the white card (measured — see
+ * `tests/theme-contrast.test.ts`): the slice stands at least 3:1 against
+ * the page even where the ring fades to 80 %, and dark label ink on it at
+ * least 4.5:1 at 90 %. Brand colours are made for dark pages; unaltered,
+ * most of them vanish on white.
+ */
+export const ASSET_COLORS_LIGHT: Record<string, string> = {
+  // Stable (5+1) — dry powder
+  USDC: "#2671c4",
+  USDT: "#1f8465",
+  DAI: "#986b22",
+  FRAX: "#dc3265",
+  RLUSD: "#387c9b",
+  // Liquid staking (3)
+  stETH: "#007cc2",
+  rETH: "#ba594d",
+  cbETH: "#737373",
+  // Conservative (3)
+  BTC: "#aa6512",
+  WBTC: "#aa6512",
+  ETH: "#556ecc",
+  // Balanced — established L1/L2 + DeFi blue-chips
+  SOL: "#0b8753",
+  ARB: "#4d73b6",
+  AVAX: "#da3d3e",
+  OP: "#f7041f",
+  UNI: "#f20074",
+  AAVE: "#b14e99",
+  LDO: "#a06358",
+  // XRP-ecosystem L1s
+  XRP: "#0080ab",
+  XLM: "#0f8747",
+  FLR: "#b25398",
+  // Aggressive (demo)
+  DOGE: "#867323",
+};
+
 /** Default colour for assets not in `ASSET_COLORS` (slate, neutral). */
 export const DEFAULT_ASSET_COLOR = "#94A3B8";
 
-/** Case-insensitive lookup table built once at module load (O(1) reads). */
+/** …and its light-theme counterpart. */
+export const DEFAULT_ASSET_COLOR_LIGHT = "#697483";
+
+/** Case-insensitive lookup tables built once at module load (O(1) reads). */
 const ASSET_COLORS_LOWER: Record<string, string> = Object.fromEntries(
   Object.entries(ASSET_COLORS).map(([k, v]) => [k.toLowerCase(), v]),
 );
+const ASSET_COLORS_LIGHT_LOWER: Record<string, string> = Object.fromEntries(
+  Object.entries(ASSET_COLORS_LIGHT).map(([k, v]) => [k.toLowerCase(), v]),
+);
 
-/** Brand colour for `assetId`. Case-insensitive; falls back to slate. */
-export function assetColor(assetId: string): string {
-  return ASSET_COLORS_LOWER[assetId.toLowerCase()] ?? DEFAULT_ASSET_COLOR;
+/** Brand colour for `assetId` in a theme. Case-insensitive; falls back to slate. */
+export function assetColor(assetId: string, theme: ChartTheme = "dark"): string {
+  const table =
+    theme === "light" ? ASSET_COLORS_LIGHT_LOWER : ASSET_COLORS_LOWER;
+  return (
+    table[assetId.toLowerCase()] ??
+    (theme === "light" ? DEFAULT_ASSET_COLOR_LIGHT : DEFAULT_ASSET_COLOR)
+  );
 }
 
 /**
  * Stable gradient-id for the per-asset MIDDLE-ring gradient. Each unique
- * asset gets its OWN `<linearGradient>` (asset brand-colour → 15% lighter
- * variant via `lightenColor`), referenced from the chart's `<defs>`.
+ * asset gets its OWN `<linearGradient>` (asset brand-colour → a slightly
+ * lighter variant via `assetGradientTo`), referenced from the chart's
+ * `<defs>`.
  */
 export function assetGradientId(assetId: string): string {
   return `grad-asset-${assetId.toLowerCase()}`;
+}
+
+/**
+ * The second stop of a per-asset gradient: the brand colour, a little
+ * lighter. Same direction in both themes, less of it in light where
+ * lightening costs contrast against the white card.
+ */
+export function assetGradientTo(color: string, theme: ChartTheme): string {
+  return lightenColor(color, theme === "light" ? 0.1 : 0.15);
 }
 
 /**
@@ -195,6 +308,138 @@ export function darkenColor(hex: string, amount = 0.25): string {
   return `#${((1 << 24) + (r << 16) + (g << 8) + b)
     .toString(16)
     .slice(1)}`;
+}
+
+/** Hex colour at `alpha` as a CSS `rgba()` string. Unparseable input is
+ * returned as it was. */
+export function withAlpha(hex: string, alpha: number): string {
+  const parsed = parseColor(hex);
+  return parsed ? toRgba(parsed.rgb, alpha) : hex;
+}
+
+// ---------------------------------------------------------------------------
+// How the pie is DRAWN in each theme, and the ink for labels on slices.
+// ---------------------------------------------------------------------------
+
+/** WCAG's two limits: text needs 4.5:1, a graphical object 3:1. */
+export const CONTRAST_TEXT = 4.5;
+export const CONTRAST_GRAPHIC = 3;
+
+export interface PieStyle {
+  /** Base fill opacity of the two inner rings — the fade from the centre
+   * out. Owner direction: 25 % per step in dark. Light fades less
+   * (10 / 20 %): a translucent colour over white loses contrast as it
+   * fades, over the near-black card it keeps it. The outer ring's fade
+   * is `outerOpacity.normal`, the next step. */
+  ringOpacity: { inner: number; middle: number };
+  /** Outer-ring fill opacity per state. In light the focused slice is
+   * not brightened: at full strength the colour is darker than faded,
+   * and the label on it is chosen for the faded tone. */
+  outerOpacity: {
+    normal: number;
+    focused: number;
+    dimHover: number;
+    dimPin: number;
+  };
+  /** Label opacity per ring. */
+  labelOpacity: { inner: number; middle: number; outer: number };
+  /** Warm gold hairline between the slices (owner direction). */
+  ringStroke: string;
+  /** The card the pie is drawn on, with the page glow and the container
+   * tint composited in. */
+  backdrop: string;
+}
+
+export const PIE_STYLE: Record<ChartTheme, PieStyle> = {
+  dark: {
+    ringOpacity: { inner: 1.0, middle: 0.75 },
+    outerOpacity: { normal: 0.5, focused: 0.85, dimHover: 0.25, dimPin: 0.35 },
+    labelOpacity: { inner: 0.95, middle: 0.95, outer: 0.9 },
+    ringStroke: "#f5d491",
+    backdrop: "#101214",
+  },
+  light: {
+    ringOpacity: { inner: 1.0, middle: 0.9 },
+    outerOpacity: { normal: 0.8, focused: 0.8, dimHover: 0.4, dimPin: 0.55 },
+    labelOpacity: { inner: 1, middle: 1, outer: 1 },
+    ringStroke: "#c9a227",
+    backdrop: "#ffffff",
+  },
+};
+
+/** Ink for text drawn on a slice. */
+export const SLICE_INK: Record<ChartTheme, string> = {
+  light: "#0b0d10",
+  dark: "#ffffff",
+};
+
+/** The other candidate when the theme's own ink is too weak. */
+const OTHER_THEME: Record<ChartTheme, ChartTheme> = {
+  light: "dark",
+  dark: "light",
+};
+
+/**
+ * The weakest contrast `ink` at `inkOpacity` has over `fills` drawn at
+ * each of `opacities` over `backdrop`. Ink over a translucent slice is
+ * itself composited, so a half-transparent label is not the ink colour.
+ */
+function weakestInkContrast(
+  ink: Rgb,
+  inkOpacity: number,
+  fills: readonly string[],
+  opacities: readonly number[],
+  backdrop: Rgb,
+): number {
+  let weakest = Infinity;
+  for (const fill of fills) {
+    const parsed = parseColor(fill);
+    if (!parsed) continue;
+    for (const opacity of opacities) {
+      const slice = composite(parsed.rgb, parsed.alpha * opacity, backdrop);
+      const label = composite(ink, inkOpacity, slice);
+      weakest = Math.min(weakest, contrastRatio(label, slice));
+    }
+  }
+  return weakest;
+}
+
+/**
+ * Ink for a label that spans `fills` (the gradient stops it runs across),
+ * where the slice is drawn at each of `opacities` over the theme's
+ * backdrop.
+ *
+ * The theme's own ink — dark on light, white on dark — unless it falls
+ * below 4.5:1 somewhere on the label and the other ink does not. White on
+ * the champagne-gold sleeve measures 2.3:1, so in dark mode too some
+ * labels take the dark ink. When neither ink reaches 4.5:1 (a mid-tone
+ * slice), the better of the two is used.
+ */
+export function sliceLabelInk(
+  fills: readonly string[],
+  opacities: readonly number[],
+  inkOpacity: number,
+  theme: ChartTheme,
+): string {
+  const backdrop = parseColor(PIE_STYLE[theme].backdrop)!.rgb;
+  const own = SLICE_INK[theme];
+  const ownContrast = weakestInkContrast(
+    parseColor(own)!.rgb,
+    inkOpacity,
+    fills,
+    opacities,
+    backdrop,
+  );
+  if (ownContrast >= CONTRAST_TEXT) return own;
+  const other = SLICE_INK[OTHER_THEME[theme]];
+  const otherContrast = weakestInkContrast(
+    parseColor(other)!.rgb,
+    1,
+    fills,
+    opacities,
+    backdrop,
+  );
+  return otherContrast > ownContrast ? other : own;
 }
 
 /** Sleeve display labels — title-cased for the legend / tooltip. */
@@ -736,7 +981,10 @@ function navContributionFromBps(weightBps: number, nav: string): string {
  * positions. The chart renders a centred "No positions yet" message in
  * that case.
  */
-export function toPieData(props: PortfolioPieChartProps): NormalizedPortfolio {
+export function toPieData(
+  props: PortfolioPieChartProps,
+  theme: ChartTheme = "dark",
+): NormalizedPortfolio {
   const {
     snapshot,
     opinion,
@@ -747,6 +995,8 @@ export function toPieData(props: PortfolioPieChartProps): NormalizedPortfolio {
     regime = "ranging",
     unpricedAssets,
   } = props;
+  const colors = sleeveColors(theme);
+  const gradients = sleeveGradients(theme);
 
   // Sleeve target weights — used by the legend's drift arrows. If the
   // source is an AdvisoryOpinion, each sleeve carries its own
@@ -776,9 +1026,9 @@ export function toPieData(props: PortfolioPieChartProps): NormalizedPortfolio {
         navContribution: sleeve?.navContribution ?? "0.00",
         assetCount: assets.length,
         assets,
-        color: SLEEVE_COLORS[category],
-        colorDim: SLEEVE_COLORS_DIM[category],
-        gradientId: SLEEVE_GRADIENTS[category].id,
+        color: colors[category],
+        colorDim: withAlpha(colors[category], 0.35),
+        gradientId: gradients[category].id,
       };
     });
 
@@ -795,7 +1045,7 @@ export function toPieData(props: PortfolioPieChartProps): NormalizedPortfolio {
       const parentWeightBps = sleeve.currentWeightBps;
       for (const asset of sleeve.assets) {
         if (asset.weightBps <= 0) continue;
-        const color = assetColor(asset.assetId);
+        const color = assetColor(asset.assetId, theme);
         const gradientId = assetGradientId(asset.assetId);
         const venues: VenueDatum[] = asset.venues.map((v) => ({
           venue: v.venue,
@@ -882,9 +1132,9 @@ export function toPieData(props: PortfolioPieChartProps): NormalizedPortfolio {
         navContribution: navContributionFromBps(weightBps, opinion.nav),
         assetCount: assets.length,
         assets,
-        color: SLEEVE_COLORS[category],
-        colorDim: SLEEVE_COLORS_DIM[category],
-        gradientId: SLEEVE_GRADIENTS[category].id,
+        color: colors[category],
+        colorDim: withAlpha(colors[category], 0.35),
+        gradientId: gradients[category].id,
       };
     });
 
@@ -906,7 +1156,7 @@ export function toPieData(props: PortfolioPieChartProps): NormalizedPortfolio {
           assetId: asset,
           value: navContributionFromBps(assetWeightBps, opinion.nav),
           weightBps: assetWeightBps,
-          color: assetColor(asset),
+          color: assetColor(asset, theme),
           gradientId: assetGradientId(asset),
           parentCategory: category,
           parentLabel,

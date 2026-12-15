@@ -42,10 +42,11 @@ import { Badge } from "@/components/ui/badge";
  *      parent can refresh the trust state and the dashboard mounts.
  *
  * Visual language:
- *   - Backdrop: bg-black/80 backdrop-blur-md — dark, semi-transparent.
- *   - The check is gold (#C9A227) with a soft radial gold glow behind it
- *     (radial-gradient(circle at 50% 50%, rgba(201,162,39,0.18), transparent 70%).
- *   - Drop-shadow on the SVG: drop-shadow(0 0 12px rgba(201,162,39,0.6)).
+ *   - Backdrop: the page colour at 80 % + backdrop-blur-md — dark and
+ *     semi-transparent in dark mode, a pale veil in light mode.
+ *   - The check is the primary gold (text-safe in both themes) with a
+ *     soft radial gold glow behind it (--glow-gold-soft).
+ *   - Drop-shadow on the SVG: --glow-check (stronger in dark mode).
  *   - "Success" is in Cormorant serif 3xl-4xl with the gold-gradient
  *     text fill (.house-text-gradient-gold).
  *   - "Welcome to {trustName}" is in serif medium muted.
@@ -116,7 +117,7 @@ export function SuccessOverlay({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-md"
     >
       <div className="flex flex-col items-center justify-center gap-6 px-6 py-12 text-center">
         {/* Check container — outer ring + SVG check + radial glow. */}
@@ -137,7 +138,7 @@ export function SuccessOverlay({
             className="absolute inset-0 rounded-full"
             style={{
               background:
-                "radial-gradient(circle at 50% 50%, rgba(201,162,39,0.18), transparent 70%)",
+                "var(--glow-gold-soft)",
             }}
           />
 
@@ -151,14 +152,14 @@ export function SuccessOverlay({
           <svg
             aria-hidden
             viewBox="0 0 100 100"
-            className="relative size-20"
+            className="relative size-20 text-primary"
             fill="none"
-            stroke="#C9A227"
+            stroke="currentColor"
             strokeWidth={5}
             strokeLinecap="round"
             strokeLinejoin="round"
             style={{
-              filter: "drop-shadow(0 0 12px rgba(201,162,39,0.6))",
+              filter: "var(--glow-check)",
             }}
           >
             {/* Circle path — drawn over 800ms with spring. */}

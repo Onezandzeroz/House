@@ -115,7 +115,7 @@ export function ProgressIndicator({
                     className={cn(
                       "flex size-7 shrink-0 items-center justify-center rounded-full border-2 transition-all sm:size-8",
                       isActive &&
-                        "border-primary bg-primary text-primary-foreground shadow-[0_0_12px_rgba(201,162,39,0.5)]",
+                        "border-primary bg-primary text-primary-foreground shadow-[var(--shadow-step)]",
                       !isActive &&
                         isComplete &&
                         "border-allow-foreground/60 bg-allow/10 text-allow-foreground",

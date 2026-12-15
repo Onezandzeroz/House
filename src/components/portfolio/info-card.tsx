@@ -118,7 +118,7 @@ export function InfoCard({
       tabIndex={0}
       role="button"
       aria-label={`${asset.assetId} slice — ${weightPct} percent of NAV`}
-      className="relative z-20 cursor-pointer overflow-hidden rounded-md border border-border/80 bg-popover shadow-lg shadow-black/50 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
+      className="relative z-20 cursor-pointer overflow-hidden rounded-md border border-border/80 bg-popover house-shadow-pop outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
       style={{
         borderLeftColor: asset.color,
         borderLeftWidth: 2,
