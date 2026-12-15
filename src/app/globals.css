@@ -47,7 +47,7 @@
   --emerald-400: #34d399;
   --emerald-500: #10b981;
   --emerald-700: #047857;
-  --emerald-950: #053326; /* focus ring on light: still 3:1 at half alpha */
+  --emerald-950: #042a20; /* focus ring on light: still 3:1 at half alpha, over the page as well as a card */
 
   /* Amber — attention */
   --amber-400: #fbbf24;
@@ -260,7 +260,10 @@
   --operator-foreground: #fafafa;
 
   --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.12);
+  /* The edge of fields and outline controls. It was 12 % white (1.4:1),
+     so in dark mode a field had no edge you could see. 36 % is the
+     least that holds 3:1 against both the page and a card. */
+  --input: rgba(255, 255, 255, 0.36);
   /* Brighter than the action colour on purpose: at half alpha (the
      focus ring) it is still 3:1 against the page. */
   --ring: var(--emerald-400);

@@ -524,16 +524,17 @@ describe("theme tokens (globals.css)", () => {
     }
   });
 
-  test("the edge of an input and the focus ring reach 3:1 in light", () => {
-    // Dark's input edge is 1.3:1 today: a 12 % white hairline, the look
-    // House shipped with. Raising it changes the dark theme, so it is
-    // the owner's call — until then this only stops it getting worse.
+  test("the edge of an input and the focus ring reach 3:1 in both themes", () => {
+    // A field's edge is how you find the field. Dark's used to be 12 %
+    // white (1.4:1), which left fields without a visible edge.
     for (const theme of THEMES) {
-      const edge = contrast(theme, "--input", "--card");
-      const ring = contrast(theme, "--ring", "--card", { fgAlpha: 0.5 });
-      console.log(`${theme} input edge ${edge.toFixed(2)}:1, focus ring at 50 % ${ring.toFixed(2)}:1`);
-      expect(edge, `${theme} input edge`).toBeGreaterThanOrEqual(theme === "light" ? CONTRAST_GRAPHIC : 1.25);
-      expect(ring, `${theme} focus ring`).toBeGreaterThanOrEqual(theme === "light" ? 3 : CONTRAST_GRAPHIC);
+      for (const surface of ["--card", "--background"]) {
+        const edge = contrast(theme, "--input", surface);
+        const ring = contrast(theme, "--ring", surface, { fgAlpha: 0.5 });
+        console.log(`${theme} on ${surface}: input edge ${edge.toFixed(2)}:1, focus ring at 50 % ${ring.toFixed(2)}:1`);
+        expect(edge, `${theme} input edge on ${surface}`).toBeGreaterThanOrEqual(CONTRAST_GRAPHIC);
+        expect(ring, `${theme} focus ring on ${surface}`).toBeGreaterThanOrEqual(CONTRAST_GRAPHIC);
+      }
     }
   });
 
