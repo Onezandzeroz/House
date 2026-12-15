@@ -24,6 +24,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useFormat } from "@/hooks/use-format";
 
 import { SLEEVE_META } from "@/components/onboarding/types";
 import { categorizeAsset, type RiskCategory } from "@/server/domain/bankroll";
@@ -87,26 +88,6 @@ export interface PositionCardData {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-function formatMoney(s: string | number): string {
-  const n = typeof s === "string" ? Number.parseFloat(s) : s;
-  if (!Number.isFinite(n)) return "0.00";
-  return n.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
-function formatNumber(s: string | number): string {
-  const n = typeof s === "string" ? Number.parseFloat(s) : s;
-  if (!Number.isFinite(n)) return "0";
-  if (Number.isInteger(n)) return n.toLocaleString("en-US");
-  return n.toLocaleString("en-US", { maximumFractionDigits: 8 });
-}
-
-function bpsToPercent(bps: number): string {
-  return (bps / 100).toFixed(2);
-}
 
 interface PnlValue {
   value: number;
@@ -271,6 +252,7 @@ const SLEEVE_ACCENT: Record<RiskCategory, string> = {
 };
 
 export function PositionCard({ row }: { row: PositionCardData }) {
+  const fmt = useFormat();
   const sleeveMeta = SLEEVE_META[row.sleeve];
   const pnl = computePnl(row);
   const isStable = categorizeAsset(row.assetId) === "stable";
@@ -321,7 +303,7 @@ export function PositionCard({ row }: { row: PositionCardData }) {
           </span>
           <p className="text-base leading-relaxed text-foreground/90">
             <span className="font-mono font-semibold house-num">
-              {formatNumber(row.quantity)}
+              {fmt.quantity(row.quantity)}
             </span>{" "}
             <span className="font-mono text-muted-foreground">{row.assetId}</span>{" "}
             held at{" "}
@@ -342,7 +324,7 @@ export function PositionCard({ row }: { row: PositionCardData }) {
             {isStable ? (
               <>
                 <span className="font-mono text-base text-muted-foreground/50">
-                  $1.00 / unit
+                  {fmt.money(1)} / unit
                 </span>
                 <span className="font-mono text-xs text-muted-foreground/50">
                   Par value
@@ -363,11 +345,11 @@ export function PositionCard({ row }: { row: PositionCardData }) {
             ) : (
               <>
                 <span className="font-mono text-base text-muted-foreground">
-                  ${formatMoney(row.entryPrice)}
+                  {fmt.money(row.entryPrice)}
                   <span className="text-xs text-muted-foreground/60"> / unit</span>
                 </span>
                 <span className="font-mono text-sm text-muted-foreground/70 house-num">
-                  ${formatMoney(pnl?.costBasis ?? 0)}
+                  {fmt.money(pnl?.costBasis ?? 0)}
                   <span className="text-xs text-muted-foreground/60"> total</span>
                 </span>
               </>
@@ -398,11 +380,11 @@ export function PositionCard({ row }: { row: PositionCardData }) {
             ) : (
               <>
                 <span className="font-serif text-xl font-bold text-foreground house-num">
-                  ${formatMoney(row.price)}
+                  {fmt.money(row.price)}
                   <span className="text-xs font-normal text-muted-foreground/60"> / unit</span>
                 </span>
                 <span className="font-mono text-sm text-muted-foreground/70 house-num">
-                  ${formatMoney(row.value)}
+                  {fmt.money(row.value)}
                   <span className="text-xs text-muted-foreground/60"> total</span>
                 </span>
               </>
@@ -433,11 +415,11 @@ export function PositionCard({ row }: { row: PositionCardData }) {
                         )}
                       >
                         {pnl.value > 0 ? "+" : ""}
-                        {formatMoney(pnl.value)}
+                        {fmt.decimal(pnl.value, { minDecimals: 2, maxDecimals: 2 })}
                         {pnl.percent !== null && (
                           <span className="ml-1.5 text-sm font-normal opacity-70">
                             ({pnl.value > 0 ? "+" : ""}
-                            {pnl.percent.toFixed(2)}%)
+                            {fmt.percent(pnl.percent)})
                           </span>
                         )}
                       </span>
@@ -447,13 +429,13 @@ export function PositionCard({ row }: { row: PositionCardData }) {
                         <div className="flex justify-between gap-3">
                           <span className="text-muted-foreground">Cost basis</span>
                           <span className="font-mono house-num">
-                            ${formatMoney(pnl.costBasis)}
+                            {fmt.money(pnl.costBasis)}
                           </span>
                         </div>
                         <div className="flex justify-between gap-3">
                           <span className="text-muted-foreground">Current value</span>
                           <span className="font-mono house-num">
-                            ${formatMoney(pnl.currentValue)}
+                            {fmt.money(pnl.currentValue)}
                           </span>
                         </div>
                       </div>
@@ -467,7 +449,7 @@ export function PositionCard({ row }: { row: PositionCardData }) {
                     Portfolio Weight
                   </span>
                   <span className="font-serif text-base font-semibold text-foreground house-num">
-                    {bpsToPercent(row.weightBps)}%
+                    {fmt.bps(row.weightBps)}
                   </span>
                 </div>
               )}

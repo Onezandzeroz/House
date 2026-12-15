@@ -68,30 +68,9 @@ export type ArchitectureOverviewProps = {
 
 // Helpers used across components — small, pure, no React.
 
-/** Convert basis points to a percent string with two decimals. */
-export function bpsToPercent(bps: number): string {
-  return (bps / 100).toFixed(2);
-}
-
 /** Convert basis points to a percent number (0..100). */
 export function bpsToPercentNum(bps: number): number {
   return bps / 100;
 }
 
-/** Format a money string with a currency prefix. */
-export function formatMoney(value: string, currency: string): string {
-  return `${value} ${currency}`;
-}
-
-/** Format an ISO date string as a human-readable timestamp. */
-export function formatAsOf(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  // ISO with a Z; show in UTC for determinism (the demo book uses UTC).
-  const yyyy = d.getUTCFullYear();
-  const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
-  const dd = String(d.getUTCDate()).padStart(2, "0");
-  const hh = String(d.getUTCHours()).padStart(2, "0");
-  const mi = String(d.getUTCMinutes()).padStart(2, "0");
-  return `${yyyy}-${mm}-${dd} ${hh}:${mi} UTC`;
-}
+// Amounts, shares and dates are written with src/lib/format.ts.

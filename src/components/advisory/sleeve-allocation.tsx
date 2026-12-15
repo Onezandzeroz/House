@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import type { SleeveAllocationProps } from "./types";
+import { useFormat } from "@/hooks/use-format";
 import type { RiskCategory, Sleeve } from "@/server/domain/bankroll";
 
 /**
@@ -123,6 +124,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
   const meta = SLEEVE_META[sleeve.category];
   const Icon = meta.icon;
   const currentPct = sleeve.currentWeightBps / 100;
+  const fmt = useFormat();
   const targetPct = sleeve.targetWeightBps / 100;
   const floorPct = sleeve.floorBps ? sleeve.floorBps / 100 : null;
   const capPct = sleeve.capBps ? sleeve.capBps / 100 : null;
@@ -194,11 +196,11 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
               current
             </span>
             <p className="font-serif text-3xl font-bold tracking-tight house-num">
-              {currentPct.toFixed(2)}
+              {fmt.decimal(currentPct, { minDecimals: 2, maxDecimals: 2 })}
               <span className="ml-0.5 text-base text-muted-foreground">%</span>
             </p>
             <span className="text-xs text-muted-foreground">
-              <span className="house-num">{sleeve.currentWeightBps}</span> bps
+              <span className="house-num">{fmt.decimal(sleeve.currentWeightBps, { maxDecimals: 0 })}</span>{"\u00a0"}bps
             </span>
           </div>
           <div className="flex flex-col items-end gap-0.5">
@@ -206,11 +208,11 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
               target
             </span>
             <p className="font-mono text-sm text-muted-foreground house-num">
-              {targetPct.toFixed(2)}
+              {fmt.decimal(targetPct, { minDecimals: 2, maxDecimals: 2 })}
               <span className="ml-0.5 text-xs">%</span>
             </p>
             <span className="text-xs text-muted-foreground">
-              <span className="house-num">{sleeve.targetWeightBps}</span> bps
+              <span className="house-num">{fmt.decimal(sleeve.targetWeightBps, { maxDecimals: 0 })}</span>{"\u00a0"}bps
             </span>
           </div>
         </div>
@@ -251,7 +253,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
                     variant="outline"
                     className="bg-warn/5 text-warn-foreground border-warn/40 text-xs"
                   >
-                    floor {sleeve.floorBps / 100}%
+                    floor {fmt.bps(sleeve.floorBps, { decimals: 0 })}
                   </Badge>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-[14rem]">
@@ -271,7 +273,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
                     variant="outline"
                     className="bg-reject/5 text-reject-foreground border-reject/40 text-xs"
                   >
-                    cap {sleeve.capBps / 100}%
+                    cap {fmt.bps(sleeve.capBps, { decimals: 0 })}
                   </Badge>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-[14rem]">

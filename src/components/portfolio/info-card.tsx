@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 
 import type { AssetDatum } from "./types";
-import { bpsToPercent, formatMoneyFull } from "./types";
+import { useFormat } from "@/hooks/use-format";
 
 /**
  * InfoCard (Task 29) — a small thumbnail badge that sits around the pie
@@ -97,11 +97,16 @@ export function InfoCard({
   isHovered,
   onHoverChange,
 }: InfoCardProps) {
-  const weightPct = bpsToPercent(asset.weightBps);
-  const ofSleevePct =
+  const fmt = useFormat();
+  // Bare, for the big number; the "%" beside it is its own element.
+  const weightPct = fmt.decimal(asset.weightBps / 100, { minDecimals: 2, maxDecimals: 2 });
+  // Written with its sign: "12,3 %".
+  const ofSleevePct = fmt.percent(
     asset.parentWeightBps > 0
-      ? ((asset.weightBps / asset.parentWeightBps) * 100).toFixed(1)
-      : "0.0";
+      ? (asset.weightBps / asset.parentWeightBps) * 100
+      : 0,
+    { decimals: 1 },
+  );
   const topVenues = asset.venues.slice(0, 4);
 
   return (
@@ -168,10 +173,10 @@ export function InfoCard({
             {/* Sub-line — value + of-sleeve weight. */}
             <div className="flex items-baseline justify-between gap-2">
               <span className="font-mono text-xs house-num text-foreground">
-                {formatMoneyFull(asset.value)}
+                {fmt.money(asset.value)}
               </span>
               <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                {ofSleevePct}% of {asset.parentLabel}
+                {ofSleevePct} of {asset.parentLabel}
               </span>
             </div>
 
@@ -201,10 +206,10 @@ export function InfoCard({
                         <span className="truncate">{v.venue}</span>
                       </span>
                       <span className="text-right font-mono text-xs text-foreground house-num">
-                        {formatMoneyFull(v.value)}
+                        {fmt.money(v.value)}
                       </span>
                       <span className="text-right font-mono text-xs text-muted-foreground house-num">
-                        {(v.shareOfAssetBps / 100).toFixed(1)}%
+                        {fmt.bps(v.shareOfAssetBps, { decimals: 1 })}
                       </span>
                     </div>
                   ))}
@@ -243,7 +248,7 @@ export function InfoCard({
               {asset.assetId}
             </span>
             <span className="ml-auto font-mono text-xs house-num text-primary">
-              {weightPct}%
+              {fmt.bps(asset.weightBps)}
             </span>
           </motion.div>
         )}

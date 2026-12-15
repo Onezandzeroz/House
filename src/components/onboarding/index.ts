@@ -63,7 +63,6 @@ export {
   previewPortfolio,
   buildPreviewOpinion,
   isValidTrustName,
-  formatNavShort,
   makeRowId,
   makeEmptyBeneficiary,
   makeEmptyPositionV2,

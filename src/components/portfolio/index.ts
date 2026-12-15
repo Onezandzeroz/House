@@ -52,8 +52,5 @@ export {
   darkenColor,
   DRY_POWDER_STATUS_META,
   TRUST_MODE_META,
-  formatMoneyShort,
-  formatMoneyFull,
-  bpsToPercent,
   regimeStrategyPostureDefault,
 } from "./types";

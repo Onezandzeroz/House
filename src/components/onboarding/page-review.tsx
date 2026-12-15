@@ -16,13 +16,13 @@ import {
 } from "@/components/wallets/wallet-draft";
 import { WalletStructureDiagram } from "@/components/wallets/wallet-structure-diagram";
 import { walletStructure } from "@/server/domain/wallet-structures";
+import { useFormat, type Format } from "@/hooks/use-format";
 
 import {
   SLEEVE_META,
   buildPreviewOpinion,
   filterCompleteBeneficiaries,
   filterCompletePositionsV2,
-  formatNavShort,
   previewPortfolio,
   TRUST_TYPE_OPTIONS,
   type WizardForm,
@@ -85,6 +85,7 @@ export function PageReview({
   onConfirmedChange,
   onBackToAssets,
 }: PageReviewProps) {
+  const fmt = useFormat();
   // Use only complete rows for the preview so the pie doesn't render
   // with partial positions skewing the NAV.
   const completePositions = React.useMemo(
@@ -121,7 +122,6 @@ export function PageReview({
     [completePositions],
   );
 
-  const dryPowderPct = (preview.dryPowderBps / 100).toFixed(1);
   const belowFloor = preview.dryPowderBps < DRY_POWDER_FLOOR_BPS;
 
   // Look up human labels for trust type + book currency.
@@ -268,7 +268,7 @@ export function PageReview({
         value={`${preview.positionsCount} ${
           preview.positionsCount === 1 ? "asset" : "assets"
         }`}
-        subValue={`NAV ~${formatNavShort(preview.nav)}`}
+        subValue={`NAV ~${fmt.money(preview.nav, { cents: false })}`}
       >
         <div className="flex flex-col gap-4">
           {/* Pie preview */}
@@ -301,7 +301,7 @@ export function PageReview({
                 {completePositions.map((p) => {
                   const sleeve = previewSleeve(p.assetId);
                   const sleeveMeta = SLEEVE_META[sleeve];
-                  const value = previewValue(p.assetId, p.quantity);
+                  const value = previewValue(p.assetId, p.quantity, fmt);
                   const isStable = p.assetId !== "" && sleeve === "stable";
                   const entry =
                     isStable || p.entryPrice.trim() === ""
@@ -358,7 +358,7 @@ export function PageReview({
                   </td>
                   <td colSpan={4} />
                   <td className="py-2 pl-3 text-right font-serif text-lg font-bold text-primary house-num">
-                    {formatNavShort(preview.nav)}
+                    {fmt.money(preview.nav, { cents: false })}
                   </td>
                 </tr>
               </tfoot>
@@ -552,13 +552,12 @@ function previewSleeve(assetId: string): RiskCategory {
   return categorizeAsset(assetId);
 }
 
-/** Compute the est. value string for a position row (quantity × reference price). */
-function previewValue(assetId: string, quantity: string): string {
+/** The est. value of a position row (quantity × reference price), rounded. */
+function previewValue(assetId: string, quantity: string, fmt: Format): string {
   const qty = Number.parseFloat(quantity);
-  if (!Number.isFinite(qty) || qty <= 0) return "$0";
+  if (!Number.isFinite(qty) || qty <= 0) return fmt.money(0, { cents: false });
   const price = REFERENCE_PRICES[assetId.toLowerCase()] ?? 1.0;
   const value = qty * price;
-  if (!Number.isFinite(value) || value <= 0) return "$0";
-  const rounded = Math.round(value);
-  return `$${rounded.toLocaleString("en-US").replace(/,/g, " ")}`;
+  if (!Number.isFinite(value) || value <= 0) return fmt.money(0, { cents: false });
+  return fmt.money(value, { cents: false });
 }

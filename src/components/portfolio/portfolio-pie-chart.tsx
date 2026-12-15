@@ -25,9 +25,6 @@ import type {
 } from "./types";
 import {
   toPieData,
-  bpsToPercent,
-  formatMoneyFull,
-  formatMoneyShort,
   assetGradientTo,
   sliceLabelInk,
   sleeveGradients,
@@ -36,6 +33,7 @@ import {
 } from "./types";
 import { useAnimatedCounter } from "./use-animated-counter";
 import { useChartTheme } from "@/hooks/use-chart-theme";
+import { useFormat } from "@/hooks/use-format";
 import {
   CARD_THUMB_HEIGHT,
   CARD_THUMB_WIDTH,
@@ -423,6 +421,7 @@ const LEAD_ANCHOR_R = 2;
  * `opinion` (snapshot wins if both are present).
  */
 export function PortfolioPieChart(props: PortfolioPieChartProps) {
+  const fmt = useFormat();
   const {
     snapshot,
     opinion,
@@ -513,9 +512,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
 
   const navTarget = simulateLive && data.hasPositions ? liveNav : baseNav;
   const animatedNav = useAnimatedCounter(navTarget, 800, 2);
-  const animatedNavDisplay = formatMoneyShort(
-    animatedNav.toFixed(2).toString(),
-  );
+  const animatedNavDisplay = fmt.money(animatedNav, { cents: false });
 
   // Container size tracking — used to compute card positions in pixels.
   // The pie's ResponsiveContainer fills the container; recharts' cx/cy
@@ -1354,6 +1351,7 @@ function PieTooltipContent({
   bookCurrency,
   gradients,
 }: PieTooltipContentProps) {
+  const fmt = useFormat();
   if (!active || !payload || payload.length === 0) return null;
   const entry = payload[0];
   const datum = entry.payload;
@@ -1361,11 +1359,10 @@ function PieTooltipContent({
   // OUTER (venue) tooltip — venue name + kind + value + weight of NAV +
   // weight of parent asset + parent asset + parent sleeve.
   if (isVenuePayload(datum)) {
-    const weightPct = bpsToPercent(datum.weightBps);
-    const ofAssetPct =
-      datum.shareOfAssetBps > 0
-        ? (datum.shareOfAssetBps / 100).toFixed(1)
-        : "0.0";
+    const weightPct = fmt.decimal(datum.weightBps / 100, { minDecimals: 2, maxDecimals: 2 });
+    const ofAssetPct = fmt.bps(Math.max(datum.shareOfAssetBps, 0), {
+      decimals: 1,
+    });
     return (
       <div className="max-w-[16rem] rounded-md border border-border bg-popover p-3 house-shadow-pop">
         <div className="flex items-center gap-2 border-b border-border/40 pb-2">
@@ -1399,10 +1396,10 @@ function PieTooltipContent({
               value
             </span>
             <span className="font-mono text-xs house-num">
-              {formatMoneyFull(datum.value)}
+              {fmt.money(datum.value)}
             </span>
             <span className="text-xs text-muted-foreground">
-              {bookCurrency} · {ofAssetPct}% of {datum.parentAssetId}
+              {bookCurrency} · {ofAssetPct} of {datum.parentAssetId}
             </span>
           </div>
         </div>
@@ -1416,11 +1413,13 @@ function PieTooltipContent({
   // MIDDLE (asset) tooltip — assetId + brand dot + weight of NAV + value
   // + weight of parent sleeve + venue list (top 4).
   if (isAssetPayload(datum)) {
-    const weightPct = bpsToPercent(datum.weightBps);
-    const ofSleevePct =
+    const weightPct = fmt.decimal(datum.weightBps / 100, { minDecimals: 2, maxDecimals: 2 });
+    const ofSleevePct = fmt.percent(
       datum.parentWeightBps > 0
-        ? ((datum.weightBps / datum.parentWeightBps) * 100).toFixed(1)
-        : "0.0";
+        ? (datum.weightBps / datum.parentWeightBps) * 100
+        : 0,
+      { decimals: 1 },
+    );
     const topVenues = datum.venues.slice(0, 4);
     return (
       <div className="max-w-[18rem] rounded-md border border-border bg-popover p-3 house-shadow-pop">
@@ -1452,10 +1451,10 @@ function PieTooltipContent({
               value
             </span>
             <span className="font-mono text-xs house-num">
-              {formatMoneyFull(datum.value)}
+              {fmt.money(datum.value)}
             </span>
             <span className="text-xs text-muted-foreground">
-              {bookCurrency} · {ofSleevePct}% of {datum.parentLabel}
+              {bookCurrency} · {ofSleevePct} of {datum.parentLabel}
             </span>
           </div>
         </div>
@@ -1475,10 +1474,10 @@ function PieTooltipContent({
                   {v.venue}
                 </span>
                 <span className="text-right font-mono text-xs text-foreground house-num">
-                  {formatMoneyFull(v.value)}
+                  {fmt.money(v.value)}
                 </span>
                 <span className="text-right font-mono text-xs text-muted-foreground house-num">
-                  {(v.shareOfAssetBps / 100).toFixed(1)}%
+                  {fmt.bps(v.shareOfAssetBps, { decimals: 1 })}
                 </span>
               </div>
             ))}
@@ -1495,7 +1494,7 @@ function PieTooltipContent({
 
   // INNER (sleeve) tooltip — sleeve name + sleeve colour dot + weight% +
   // NAV contribution + asset list (top 6).
-  const weightPct = bpsToPercent(datum.weightBps);
+  const weightPct = fmt.decimal(datum.weightBps / 100, { minDecimals: 2, maxDecimals: 2 });
   const gradientId = datum.gradientId;
 
   return (
@@ -1548,7 +1547,7 @@ function PieTooltipContent({
             nav contribution
           </span>
           <span className="font-mono text-xs house-num">
-            {formatMoneyFull(datum.navContribution)}
+            {fmt.money(datum.navContribution)}
           </span>
           <span className="text-xs text-muted-foreground">
             {bookCurrency}
@@ -1571,10 +1570,10 @@ function PieTooltipContent({
                 {asset.assetId}
               </span>
               <span className="text-right font-mono text-xs text-foreground house-num">
-                {formatMoneyFull(asset.value)}
+                {fmt.money(asset.value)}
               </span>
               <span className="text-right font-mono text-xs text-muted-foreground house-num">
-                {bpsToPercent(asset.weightBps)}%
+                {fmt.bps(asset.weightBps)}
               </span>
             </div>
           ))}

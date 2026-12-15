@@ -34,6 +34,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import { useFormat } from "@/hooks/use-format";
+import { percent } from "@/lib/format";
 
 import { ONBOARDING_UNIVERSE } from "@/components/onboarding/types";
 import type { Mandate, RiskBudget } from "@/server/domain/mandate";
@@ -155,6 +157,7 @@ type EthicsState =
 // ---------------------------------------------------------------------------
 
 export function MandateEditor() {
+  const fmt = useFormat();
   const [mandateState, setMandateState] = React.useState<MandateState>({
     kind: "loading",
   });
@@ -337,7 +340,7 @@ export function MandateEditor() {
           leverageCap: riskDraft.leverageCap,
         },
         universe: universeDraft,
-        summary: `Risk caps: single ${bpsToPercent(riskDraft.maxSingleAssetWeightBps)}% / venue ${bpsToPercent(riskDraft.maxVenueConcentrationBps)}% / DD ${bpsToPercent(riskDraft.maxPortfolioDrawdownBps)}% / lev ${riskDraft.leverageCap}x. Universe: ${universeDraft.length} assets.`,
+        summary: `Risk caps: single ${percent(riskDraft.maxSingleAssetWeightBps / 100, "en")} / venue ${percent(riskDraft.maxVenueConcentrationBps / 100, "en")} / DD ${percent(riskDraft.maxPortfolioDrawdownBps / 100, "en")} / lev ${riskDraft.leverageCap}x. Universe: ${universeDraft.length} assets.`,
       };
       const res = await fetch("/api/trust/mandate", {
         method: "PUT",
@@ -665,7 +668,7 @@ export function MandateEditor() {
                 min={100}
                 max={300}
                 step={10}
-                display={(v) => `${(v / 100).toFixed(1)}x`}
+                display={(v) => `${fmt.decimal(v / 100, { minDecimals: 1, maxDecimals: 1 })}x`}
                 onChange={(v) =>
                   setRiskDraft({
                     ...riskDraft,
@@ -958,7 +961,7 @@ export function MandateEditor() {
                               className="font-mono text-xs house-num text-muted-foreground"
                               title={v.createdAt}
                             >
-                              {formatRelative(v.createdAt)} ago
+                              {fmt.relativeTime(v.createdAt)} ago
                             </TableCell>
                             <TableCell className="font-mono text-xs text-muted-foreground">
                               {v.createdBy.slice(0, 12)}
@@ -1010,9 +1013,8 @@ function RiskSlider({
   display,
   onChange,
 }: RiskSliderProps) {
-  const displayStr = display
-    ? display(value)
-    : `${bpsToPercent(value)}%`;
+  const fmt = useFormat();
+  const displayStr = display ? display(value) : fmt.bps(value);
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -1146,29 +1148,6 @@ function splitList(input: string): string[] {
     .split(",")
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
-}
-
-/** bps → "12.34" percent string. */
-function bpsToPercent(bps: number): string {
-  return (bps / 100).toFixed(2);
-}
-
-/**
- * Format an ISO timestamp as a short relative "2d / 5h / 12m" string.
- * Falls back to a localized date for > 30 days.
- */
-function formatRelative(iso: string): string {
-  const then = new Date(iso).getTime();
-  if (!Number.isFinite(then)) return "—";
-  const diff = Date.now() - then;
-  if (diff < 60_000) return `${Math.max(1, Math.round(diff / 1000))}s`;
-  const minutes = Math.round(diff / 60_000);
-  if (minutes < 60) return `${minutes}m`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h`;
-  const days = Math.round(hours / 24);
-  if (days < 30) return `${days}d`;
-  return new Date(iso).toLocaleDateString();
 }
 
 // ---------------------------------------------------------------------------

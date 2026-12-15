@@ -15,6 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useFormat } from "@/hooks/use-format";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -596,19 +597,9 @@ function CountdownCell({ houseExpiry }: { houseExpiry: string }) {
  * "exactly when".
  */
 function ExpiryCell({ houseExpiry }: { houseExpiry: string }) {
+  const fmt = useFormat();
   if (!houseExpiry) return null;
-  const d = new Date(houseExpiry);
-  const label = Number.isFinite(d.getTime())
-    ? d.toLocaleString(undefined, {
-        year: "numeric",
-        month: "short",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: "UTC",
-        timeZoneName: "short",
-      })
-    : "—";
+  const label = fmt.utcStamp(houseExpiry);
   return (
     <div className="flex flex-col gap-1 rounded-lg border border-border/40 bg-card p-4">
       <div className="flex items-center justify-between">

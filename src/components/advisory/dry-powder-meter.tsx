@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { Snowflake } from "lucide-react";
 
 import type { DryPowderMeterProps } from "./types";
+import { useFormat } from "@/hooks/use-format";
 import type { AdvisoryOpinion } from "@/server/domain/advisory";
 
 /**
@@ -79,6 +80,7 @@ export function DryPowderMeter({
   principles,
 }: DryPowderMeterProps) {
   const meta = STATUS_META[dryPowderStatus];
+  const fmt = useFormat();
   const dryPct = dryPowderBps / 100; // 0..100
 
   // Markers for the three principle thresholds. We anchor them to the
@@ -129,11 +131,11 @@ export function DryPowderMeter({
               Current dry powder
             </span>
             <p className="font-serif text-6xl font-bold tracking-tight house-num text-primary">
-              {dryPct.toFixed(2)}
+              {fmt.decimal(dryPct, { minDecimals: 2, maxDecimals: 2 })}
               <span className="ml-1 text-2xl text-muted-foreground">%</span>
             </p>
             <p className="text-xs text-muted-foreground">
-              <span className="house-num">{dryPowderBps}</span> bps of NAV in
+              <span className="house-num">{fmt.decimal(dryPowderBps, { maxDecimals: 0 })}</span>{"\u00a0"}bps of NAV in
               the stable sleeve.
             </p>
           </div>
@@ -143,19 +145,19 @@ export function DryPowderMeter({
               <span>
                 critical{" "}
                 <span className="house-num text-reject-foreground">
-                  {principles.dryPowderCriticalBps / 100}%
+                  {fmt.bps(principles.dryPowderCriticalBps, { decimals: 0 })}
                 </span>
               </span>
               <span>
                 floor{" "}
                 <span className="house-num text-warn-foreground">
-                  {principles.dryPowderFloorBps / 100}%
+                  {fmt.bps(principles.dryPowderFloorBps, { decimals: 0 })}
                 </span>
               </span>
               <span>
                 target{" "}
                 <span className="house-num text-allow-foreground">
-                  {principles.dryPowderTargetBps / 100}%
+                  {fmt.bps(principles.dryPowderTargetBps, { decimals: 0 })}
                 </span>
               </span>
             </div>
@@ -176,31 +178,31 @@ export function DryPowderMeter({
             <Marker
               pct={criticalPct}
               tone="reject"
-              label={`critical ${principles.dryPowderCriticalBps / 100}%`}
+              label={`critical ${fmt.bps(principles.dryPowderCriticalBps, { decimals: 0 })}`}
             />
             {/* Marker: floor. */}
             <Marker
               pct={floorPct}
               tone="warn"
-              label={`floor ${principles.dryPowderFloorBps / 100}%`}
+              label={`floor ${fmt.bps(principles.dryPowderFloorBps, { decimals: 0 })}`}
             />
             {/* Marker: target. */}
             <Marker
               pct={targetPct}
               tone="allow"
-              label={`target ${principles.dryPowderTargetBps / 100}%`}
+              label={`target ${fmt.bps(principles.dryPowderTargetBps, { decimals: 0 })}`}
             />
           </div>
           {/* Scale labels under the bar. */}
           <div className="mt-1.5 flex justify-between text-xs uppercase tracking-wider text-muted-foreground">
-            <span>0%</span>
-            <span className="house-num">{barMax}%</span>
+            <span>{fmt.percent(0, { decimals: 0 })}</span>
+            <span className="house-num">{fmt.percent(barMax, { decimals: 0 })}</span>
           </div>
         </div>
 
         <p className="mt-4 text-xs text-muted-foreground">
-          The bar is clamped to {barMax}% so the three principle markers stay
-          legible. Values above {barMax}% collapse to the right edge; the
+          The bar is clamped to {fmt.percent(barMax, { decimals: 0 })} so the three principle markers stay
+          legible. Values above {fmt.percent(barMax, { decimals: 0 })} collapse to the right edge; the
           numeric readout above is the source of truth.
         </p>
       </CardContent>

@@ -673,18 +673,6 @@ export function isValidTrustName(name: string): boolean {
   return trimmed.length >= 1 && trimmed.length <= 120;
 }
 
-/**
- * Format a USDC NAV number as a "$XXX XXX" short string. Whole-number,
- * space-separated thousands, no decimals — matches the dashboard's
- * `formatMoneyShort` convention so the onboarding preview reads the same
- * as the live page.
- */
-export function formatNavShort(nav: number): string {
-  if (!Number.isFinite(nav) || nav <= 0) return "$0";
-  const rounded = Math.round(nav);
-  return `$${rounded.toLocaleString("en-US").replace(/,/g, " ")}`;
-}
-
 // ---------------------------------------------------------------------------
 // Multi-page onboarding helpers (Task 47-49).
 // ---------------------------------------------------------------------------

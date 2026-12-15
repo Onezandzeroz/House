@@ -33,6 +33,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useFormat } from "@/hooks/use-format";
 
 import type {
   Intent,
@@ -429,7 +430,8 @@ function DecisionRowItem({
   const { entry, intent } = row;
   const date = new Date(entry.createdAt);
   const isoTitle = date.toISOString();
-  const relative = formatRelative(entry.createdAt);
+  const fmt = useFormat();
+  const relative = fmt.relativeTime(entry.createdAt);
   // Task 57 — Entry/Exit price label + fill.price (if any). Entry when
   // the intent opens a position (buy / stake), Exit when it closes one
   // (sell / unstake). Filled decisions without a fill blob, or non-
@@ -501,13 +503,13 @@ function DecisionRowItem({
                 {entryExit.label}
               </span>
               <span className="font-mono text-xs house-num text-foreground">
-                ${formatMoney(entryExit.price)}
+                {fmt.money(entryExit.price)}
               </span>
             </div>
           )}
         </TableCell>
         <TableCell className="text-right font-mono text-xs house-num text-foreground">
-          ${formatMoney(intent.notional)}
+          {fmt.money(intent.notional)}
         </TableCell>
         <TableCell className="pr-3 text-xs uppercase tracking-widest text-muted-foreground">
           {STATUS_LABEL[intent.status]}
@@ -602,21 +604,22 @@ function DecisionContext({ entry, intent }: DecisionContextProps) {
 }
 
 function FillDetails({ fill }: { fill: Fill }) {
+  const fmt = useFormat();
   return (
     <div className="flex flex-col gap-1.5 rounded-md border border-allow/40 bg-allow/5 p-3">
       <span className="text-xs font-semibold uppercase tracking-widest text-allow-foreground">
         Fill data
       </span>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <ContextItem label="Price" value={`$${formatMoney(fill.price)}`} mono />
-        <ContextItem label="Fee" value={`$${formatMoney(fill.fee)}`} mono />
+        <ContextItem label="Price" value={fmt.money(fill.price)} mono />
+        <ContextItem label="Fee" value={fmt.money(fill.fee)} mono />
         <ContextItem
           label="Slippage (bps)"
           value={String(fill.slippageBps)}
           mono
         />
-        <ContextItem label="Quantity" value={formatNumber(fill.quantity)} mono />
-        <ContextItem label="Filled at" value={new Date(fill.filledAt).toISOString()} mono />
+        <ContextItem label="Quantity" value={fmt.quantity(fill.quantity)} mono />
+        <ContextItem label="Filled at" value={fmt.utcStamp(fill.filledAt)} mono />
       </div>
     </div>
   );
@@ -679,44 +682,6 @@ function DecisionLogSkeleton() {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-/** Format a money string — strip leading $, two decimals, space sep. */
-function formatMoney(s: string): string {
-  const trimmed = String(s ?? "").trim();
-  const withoutDollar = trimmed.startsWith("$") ? trimmed.slice(1) : trimmed;
-  const n = Number(withoutDollar);
-  if (!Number.isFinite(n)) return withoutDollar || "0.00";
-  return n
-    .toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-    .replace(/,/g, " ");
-}
-
-/** Format a quantity — drop trailing zeros but keep at least 2 decimals. */
-function formatNumber(s: string): string {
-  const n = Number(s);
-  if (!Number.isFinite(n)) return s;
-  return Number(n.toFixed(6)).toString();
-}
-
-/**
- * Format an ISO timestamp as a short relative "2d / 5h / 12m" string.
- */
-function formatRelative(iso: string): string {
-  const then = new Date(iso).getTime();
-  if (!Number.isFinite(then)) return "—";
-  const diff = Date.now() - then;
-  if (diff < 0) return "now";
-  if (diff < 60_000) return `${Math.max(1, Math.round(diff / 1000))}s`;
-  const minutes = Math.round(diff / 60_000);
-  if (minutes < 60) return `${minutes}m`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h`;
-  const days = Math.round(hours / 24);
-  return `${days}d`;
-}
 
 /**
  * Pretty-print the policy-context JSON string as a 2-space-indented

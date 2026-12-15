@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { Sparkles } from "lucide-react";
 
 import type { OpportunitiesListProps } from "./types";
+import { useFormat } from "@/hooks/use-format";
 import type { Opportunity } from "@/server/domain/advisory";
 
 /**
@@ -48,6 +49,7 @@ const WINDOW_META: Record<
 };
 
 export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
+  const fmt = useFormat();
   if (opportunities.length === 0) return null;
 
   return (
@@ -140,7 +142,7 @@ export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
                         expected edge
                       </span>
                       <p className="font-serif text-2xl font-bold tracking-tight house-num text-allow-foreground">
-                        +{opp.expectedEdgeBps}
+                        +{fmt.decimal(opp.expectedEdgeBps, { maxDecimals: 0 })}
                         <span className="ml-1 text-sm text-muted-foreground">
                           bps
                         </span>
@@ -156,7 +158,7 @@ export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
                     <div className="flex items-center justify-between text-xs uppercase tracking-widest text-muted-foreground">
                       <span>confidence</span>
                       <span className="house-num text-foreground">
-                        {confPct}%
+                        {fmt.percent(confPct, { decimals: 0 })}
                       </span>
                     </div>
                     <Progress value={confPct} className="h-1.5" />

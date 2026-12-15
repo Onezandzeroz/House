@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { useChartTheme } from "@/hooks/use-chart-theme";
+import { useFormat } from "@/hooks/use-format";
 import type { ChartTheme } from "@/components/portfolio/types";
 
 /** Line, axis and label colours per theme. Light uses the darker emerald
@@ -123,6 +124,7 @@ export interface NavHistoryChartProps {
 }
 
 export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
+  const fmt = useFormat();
   const [state, setState] = React.useState<LoadState>({
     kind: "loading",
   });
@@ -195,7 +197,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
         data && typeof data === "object" && "snapshot" in data
           ? data.snapshot
           : undefined;
-      const navStr = snap ? formatMoney(snap.nav) : "—";
+      const navStr = snap ? fmt.money(snap.nav) : "—";
       toast.success("Snapshot taken", {
         description: `NAV recorded at ${navStr} — the chart now includes this point.`,
       });
@@ -302,8 +304,8 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
             </h2>
             <p className="text-xs text-muted-foreground">
               {data.length} snapshot{data.length === 1 ? "" : "s"} ·{" "}
-              {first ? new Date(first.snapshotAt).toLocaleDateString() : "—"} →{" "}
-              {latest ? new Date(latest.snapshotAt).toLocaleDateString() : "—"}
+              {first ? fmt.date(first.snapshotAt) : "—"} →{" "}
+              {latest ? fmt.date(latest.snapshotAt) : "—"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -321,7 +323,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
               />
               <span className="house-num">
                 {positive ? "+" : ""}
-                {delta.toFixed(2)}%
+                {fmt.percent(delta)}
               </span>
             </Badge>
             <Badge
@@ -329,7 +331,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
               className="bg-primary/10 text-primary border-primary/40"
             >
               Latest NAV{" "}
-              <span className="ml-1 house-num">${formatMoney(latest?.navRaw ?? "0")}</span>
+              <span className="ml-1 house-num">{fmt.money(latest?.navRaw ?? "0")}</span>
             </Badge>
           </div>
         </header>
@@ -356,13 +358,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
               />
               <XAxis
                 dataKey="snapshotAt"
-                tickFormatter={(iso) => {
-                  const d = new Date(iso as string);
-                  return d.toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  });
-                }}
+                tickFormatter={(iso) => fmt.monthDay(iso as string)}
                 tick={{ fill: colors.tick, fontSize: 12, fontFamily: "monospace" }}
                 axisLine={{ stroke: colors.axis }}
                 tickLine={false}
@@ -373,9 +369,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
               />
               <YAxis
                 domain={[0, yMax]}
-                tickFormatter={(v) =>
-                  `$${Math.round(Number(v)).toLocaleString("en-US")}`
-                }
+                tickFormatter={(v) => fmt.money(Number(v), { cents: false })}
                 tick={{ fill: colors.tick, fontSize: 12, fontFamily: "monospace" }}
                 axisLine={{ stroke: colors.axis }}
                 tickLine={false}
@@ -425,25 +419,20 @@ interface NavChartTooltipProps {
 }
 
 function NavChartTooltip({ active, payload }: NavChartTooltipProps) {
+  const fmt = useFormat();
   if (!active || !payload || payload.length === 0) return null;
   const row = payload[0]?.payload;
   if (!row) return null;
-  const date = new Date(row.snapshotAt);
   return (
     <div className="rounded-md border border-border bg-popover/95 px-3 py-2 backdrop-blur shadow-lg">
       <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-        {date.toLocaleString("en-US", {
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        })}
+        {fmt.dateTime(row.snapshotAt)}
       </p>
       <p className="mt-1 font-mono text-sm font-bold text-primary house-num">
-        ${formatMoney(row.navRaw)}
+        {fmt.money(row.navRaw)}
       </p>
       <p className="mt-0.5 text-xs text-muted-foreground house-num">
-        Drawdown {(row.drawdownBps / 100).toFixed(2)}%
+        Drawdown {fmt.bps(row.drawdownBps)}
       </p>
     </div>
   );
@@ -465,23 +454,6 @@ function NavChartSkeleton() {
       </CardContent>
     </Card>
   );
-}
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function formatMoney(s: string): string {
-  const trimmed = String(s ?? "").trim();
-  const withoutDollar = trimmed.startsWith("$") ? trimmed.slice(1) : trimmed;
-  const n = Number(withoutDollar);
-  if (!Number.isFinite(n)) return withoutDollar || "0.00";
-  return n
-    .toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-    .replace(/,/g, " ");
 }
 
 function cnBadge(...parts: Array<string | false | null | undefined>): string {

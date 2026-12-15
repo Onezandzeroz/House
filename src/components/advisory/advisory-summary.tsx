@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 import type { AdvisorySummaryProps } from "./types";
-import { formatAsOf } from "./types";
+import { useFormat } from "@/hooks/use-format";
 
 /**
  * AdvisorySummary — the closing one-liner of the Advisory Dashboard.
@@ -21,6 +21,7 @@ import { formatAsOf } from "./types";
  */
 
 export function AdvisorySummary({ summary, asOf }: AdvisorySummaryProps) {
+  const fmt = useFormat();
   const asOfString =
     asOf instanceof Date ? asOf.toISOString() : String(asOf);
   return (
@@ -47,7 +48,7 @@ export function AdvisorySummary({ summary, asOf }: AdvisorySummaryProps) {
         >
           as of{" "}
           <span className="house-num text-foreground">
-            {formatAsOf(asOfString)}
+            {fmt.utcStamp(asOfString)}
           </span>
         </Badge>
       </CardContent>

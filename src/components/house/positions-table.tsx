@@ -27,6 +27,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useFormat } from "@/hooks/use-format";
 
 import type {
   PortfolioSnapshot,
@@ -76,6 +77,7 @@ import { AlertTriangle, ShieldCheck, Radio, Activity } from "lucide-react";
  * trust-service.ts). The quantity displayed is the per-venue quantity.
  */
 export function PositionsTable() {
+  const fmt = useFormat();
   const [state, setState] = React.useState<PositionsState>({
     kind: "loading",
   });
@@ -146,11 +148,10 @@ export function PositionsTable() {
   }, [state, sortKey, sortDir]);
 
   const totalValue = React.useMemo(() => {
-    if (state.kind !== "ok") return "0";
+    if (state.kind !== "ok") return 0;
     return state.data.sleeves
       .flatMap((s) => s.assets.flatMap((a) => a.venues))
-      .reduce((sum, v) => sum + Number(v.value || "0"), 0)
-      .toFixed(2);
+      .reduce((sum, v) => sum + Number(v.value || "0"), 0);
   }, [state]);
 
   // Aggregate the unrealized P&L across all venues — surfaced in the
@@ -289,25 +290,25 @@ export function PositionsTable() {
                         {row.venueKind}
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs house-num text-foreground">
-                        {formatNumber(row.quantity)}
+                        {fmt.quantity(row.quantity)}
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs house-num text-muted-foreground">
                         {row.entryPrice === null ? (
                           <span className="text-muted-foreground/60">--</span>
                         ) : (
                           <span className="text-muted-foreground">
-                            ${formatMoney(row.entryPrice)}
+                            {fmt.money(row.entryPrice)}
                           </span>
                         )}
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs house-num text-foreground">
                         <span className="inline-flex items-center gap-1">
                           <PriceSourceIndicator row={row} />
-                          ${formatMoney(row.price)}
+                          {fmt.money(row.price)}
                         </span>
                       </TableCell>
                       <TableCell className="text-right font-mono text-xs house-num text-primary">
-                        ${formatMoney(row.value)}
+                        {fmt.money(row.value)}
                       </TableCell>
                       <TableCell className={cn(
                         "text-right font-mono text-xs house-num",
@@ -322,7 +323,7 @@ export function PositionsTable() {
                         <PnlCell pnl={pnl} />
                       </TableCell>
                       <TableCell className="pr-3 text-right font-mono text-xs house-num text-foreground">
-                        {bpsToPercent(row.weightBps)}%
+                        {fmt.bps(row.weightBps)}
                       </TableCell>
                     </TableRow>
                   );
@@ -337,7 +338,7 @@ export function PositionsTable() {
                     Total
                   </TableCell>
                   <TableCell className="text-right font-mono text-sm font-bold house-num text-primary">
-                    ${formatMoney(totalValue)}
+                    {fmt.money(totalValue)}
                   </TableCell>
                   <TableCell className={cn(
                     "text-right font-mono text-sm font-bold house-num",
@@ -354,7 +355,7 @@ export function PositionsTable() {
                     ) : (
                       <span>
                         {totalPnl > 0 ? "+" : ""}
-                        {formatMoney(totalPnl)}
+                        {fmt.decimal(totalPnl, { minDecimals: 2, maxDecimals: 2 })}
                       </span>
                     )}
                   </TableCell>
@@ -487,11 +488,12 @@ function computePnl(row: FlatRow): PnlValue | null {
  * stays open on hover; click is not required.
  */
 function PnlCell({ pnl }: { pnl: PnlValue | null }) {
+  const fmt = useFormat();
   if (pnl === null) {
     return <span className="text-muted-foreground/60">--</span>;
   }
   const sign = pnl.value > 0 ? "+" : "";
-  const label = `${sign}${formatMoney(pnl.value)}`;
+  const label = `${sign}${fmt.decimal(pnl.value, { minDecimals: 2, maxDecimals: 2 })}`;
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -503,11 +505,11 @@ function PnlCell({ pnl }: { pnl: PnlValue | null }) {
         <div className="flex flex-col gap-1 text-xs">
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-muted-foreground">Cost basis</span>
-            <span className="font-mono house-num">${formatMoney(pnl.costBasis)}</span>
+            <span className="font-mono house-num">{fmt.money(pnl.costBasis)}</span>
           </div>
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-muted-foreground">Current</span>
-            <span className="font-mono house-num">${formatMoney(pnl.currentValue)}</span>
+            <span className="font-mono house-num">{fmt.money(pnl.currentValue)}</span>
           </div>
           <div className="mt-1 border-t border-border/40 pt-1 text-xs text-muted-foreground">
             P&amp;L = current − (entry × qty)
@@ -578,40 +580,6 @@ function SortHeader({
       )}
     </Button>
   );
-}
-
-/**
- * Format a quantity string — drop trailing zeros after the decimal
- * but keep at least 2 decimals. Mirrors `trimNumber` in
- * manage-positions-panel.tsx.
- */
-function formatNumber(s: string): string {
-  const n = Number(s);
-  if (!Number.isFinite(n)) return s;
-  return Number(n.toFixed(6)).toString();
-}
-
-/**
- * Format a money string — keep two decimals, comma-thousands separator
- * replaced with thin-space. Mirrors `trimMoney` in
- * manage-positions-panel.tsx (strips any leading $).
- */
-function formatMoney(s: string | number): string {
-  const trimmed = String(s).trim();
-  const withoutDollar = trimmed.startsWith("$") ? trimmed.slice(1) : trimmed;
-  const n = Number(withoutDollar);
-  if (!Number.isFinite(n)) return withoutDollar || "0.00";
-  return n
-    .toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-    .replace(/,/g, " ");
-}
-
-/** bps → "12.34" percent string. */
-function bpsToPercent(bps: number): string {
-  return (bps / 100).toFixed(2);
 }
 
 // ---------------------------------------------------------------------------

@@ -31,9 +31,4 @@ export type {
   ArchitectureOverviewProps,
 } from "./types";
 
-export {
-  bpsToPercent,
-  bpsToPercentNum,
-  formatMoney,
-  formatAsOf,
-} from "./types";
+export { bpsToPercentNum } from "./types";

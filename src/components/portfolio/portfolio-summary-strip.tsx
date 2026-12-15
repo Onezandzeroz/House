@@ -22,10 +22,9 @@ import type { NormalizedPortfolio, TrustMode } from "./types";
 import {
   DRY_POWDER_STATUS_META,
   TRUST_MODE_META,
-  bpsToPercent,
-  formatMoneyShort,
 } from "./types";
 import { useAnimatedCounter } from "./use-animated-counter";
+import { useFormat } from "@/hooks/use-format";
 
 /**
  * PortfolioSummaryStrip (Task 20 modernization) — the horizontal KPI
@@ -67,6 +66,14 @@ export interface PortfolioSummaryStripProps {
 /**
  * Render the four KPI cells. The dry powder cell carries a status chip
  * whose colour matches the five-zone classification (allow/warn/reject).
+ *
+ * Two columns on a phone, four from 1024 px. A phone's cell is about
+ * 143 px wide — too narrow for the NAV and for the AI role's sentence —
+ * so those two span both columns there (`col-span-2 sm:col-span-1` on
+ * their cards), with the NAV moved to the top (`order-first`). On a
+ * phone the strip reads: NAV, then dry powder beside the positions
+ * count, then the AI role. From 640 px the order and widths are the
+ * DOM's.
  */
 export function PortfolioSummaryStrip({ data }: PortfolioSummaryStripProps) {
   return (
@@ -125,8 +132,8 @@ function DryPowderCell({
   dryPowderStatus: NormalizedPortfolio["dryPowderStatus"];
 }) {
   const meta = DRY_POWDER_STATUS_META[dryPowderStatus];
-  const pct = bpsToPercent(dryPowderBps);
-  const targetPct = Number.parseFloat(pct);
+  const fmt = useFormat();
+  const targetPct = dryPowderBps / 100;
   const animatedPct = useAnimatedCounter(targetPct, 800, 2);
   const toneClass =
     meta.tone === "allow"
@@ -154,9 +161,9 @@ function DryPowderCell({
         </div>
         <p
           className="font-serif text-3xl font-bold tracking-tight house-num house-text-gradient-gold"
-          aria-label={`Dry powder ${pct} percent, ${meta.label}`}
+          aria-label={`Dry powder ${fmt.bps(dryPowderBps)}, ${meta.label}`}
         >
-          {animatedPct.toFixed(2)}
+          {fmt.decimal(animatedPct, { minDecimals: 2, maxDecimals: 2 })}
           <span className="ml-0.5 text-sm text-muted-foreground">%</span>
         </p>
         <div className="flex items-center gap-2">
@@ -164,7 +171,7 @@ function DryPowderCell({
             {meta.label}
           </Badge>
           <span className="text-xs text-muted-foreground">
-            {dryPowderBps} bps
+            {fmt.decimal(dryPowderBps, { maxDecimals: 0 })}{"\u00a0"}bps
           </span>
         </div>
         <p className="text-xs text-muted-foreground">{meta.note}</p>
@@ -178,18 +185,17 @@ function DryPowderCell({
  * the strip reads as a coherent summary, not a duplicate hero.
  */
 function NavCell({ nav, currency }: { nav: string; currency: string }) {
+  const fmt = useFormat();
   // The NAV comes in as a string ("264500.00"); the animated counter
-  // works in numbers. We tween the underlying number, then format the
-  // displayed value with the same `formatMoneyShort` formatter so the
-  // numeral style stays consistent with the centre label + the empty
-  // state.
+  // works in numbers. We tween the underlying number, then write it
+  // the way the pie's centre label does: rounded, without cents.
   const navNumber = Number.parseFloat(nav) || 0;
   const animatedNav = useAnimatedCounter(navNumber, 800, 2);
-  const display = formatMoneyShort(animatedNav.toFixed(2));
+  const display = fmt.money(animatedNav, { cents: false });
   return (
     <Card
       aria-labelledby="strip-nav-label"
-      className="relative overflow-hidden border border-border/60 bg-card/60 rounded-xl border-l-2 border-l-primary/60"
+      className="relative overflow-hidden border border-border/60 bg-card/60 rounded-xl border-l-2 border-l-primary/60 col-span-2 order-first sm:order-none sm:col-span-1"
     >
       <CardContent className="flex flex-col gap-1 p-4">
         <div className="flex items-center justify-between">
@@ -278,7 +284,7 @@ function AiRoleCell({
     return (
       <Card
         aria-labelledby="strip-ai-role-label"
-        className="relative overflow-hidden border border-border/60 bg-card/60 rounded-xl border-l-2 border-l-reject/80 bg-reject/5 house-pulse-operator"
+        className="relative overflow-hidden border border-border/60 bg-card/60 rounded-xl border-l-2 border-l-reject/80 bg-reject/5 house-pulse-operator col-span-2 sm:col-span-1"
       >
         <CardContent className="flex flex-col gap-1 p-4">
           <div className="flex items-center justify-between">
@@ -324,7 +330,7 @@ function AiRoleCell({
   return (
     <Card
       aria-labelledby="strip-ai-role-label"
-      className={`relative overflow-hidden border border-border/60 bg-card/60 rounded-xl border-l-2 ${
+      className={`relative overflow-hidden border border-border/60 bg-card/60 rounded-xl border-l-2 col-span-2 sm:col-span-1 ${
         isOperating
           ? "border-l-primary/80 house-pulse-operator"
           : "border-l-allow/60"

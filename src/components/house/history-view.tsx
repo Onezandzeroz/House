@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 
 import { NavHistoryChart } from "./nav-history-chart";
 import { DecisionLog } from "./decision-log";
+import { useFormat } from "@/hooks/use-format";
 
 /**
  * HistoryView (Task 38) — the fourth tab on the new 5-tab `/` route.
@@ -29,6 +30,7 @@ import { DecisionLog } from "./decision-log";
  * three). This view stays a thin layout wrapper.
  */
 export function HistoryView() {
+  const fmt = useFormat();
   const [refreshKey, setRefreshKey] = React.useState(0);
   const [taking, setTaking] = React.useState(false);
 
@@ -54,7 +56,7 @@ export function HistoryView() {
         data && typeof data === "object" && "snapshot" in data
           ? data.snapshot?.nav
           : undefined;
-      const navStr = nav ? formatMoney(nav) : "—";
+      const navStr = nav ? fmt.money(nav) : "—";
       toast.success("Snapshot taken", {
         description: `NAV recorded at ${navStr}.`,
       });
@@ -100,19 +102,3 @@ export function HistoryView() {
   );
 }
 
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function formatMoney(s: string): string {
-  const trimmed = String(s ?? "").trim();
-  const withoutDollar = trimmed.startsWith("$") ? trimmed.slice(1) : trimmed;
-  const n = Number(withoutDollar);
-  if (!Number.isFinite(n)) return withoutDollar || "0.00";
-  return n
-    .toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-    .replace(/,/g, " ");
-}

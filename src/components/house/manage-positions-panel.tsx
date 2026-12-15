@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useFormat } from "@/hooks/use-format";
 
 import {
   AssetSelect,
@@ -642,6 +643,7 @@ interface PositionRowProps {
 }
 
 function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
+  const fmt = useFormat();
   const sleeveMeta = SLEEVE_META[position.category];
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border/40 px-1 py-3 last:border-b-0">
@@ -660,7 +662,7 @@ function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
           {sleeveMeta.label}
         </Badge>
         <span className="font-mono text-xs text-muted-foreground house-num">
-          {trimNumber(position.quantity)}
+          {fmt.quantity(position.quantity)}
         </span>
         <span className="text-xs uppercase tracking-widest text-muted-foreground">
           on
@@ -675,7 +677,7 @@ function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
           </span>
         ) : (
           <span className="font-mono text-xs text-foreground house-num">
-            ${trimMoney(position.estValue)}
+            {fmt.money(position.estValue)}
           </span>
         )}
       </div>
@@ -725,6 +727,7 @@ function PositionsListSkeleton() {
 // ---------------------------------------------------------------------------
 
 function PositionsCount({ state }: { state: PositionsState }) {
+  const fmt = useFormat();
   if (state.kind === "loading") {
     return <Skeleton className="h-4 w-24" />;
   }
@@ -739,7 +742,7 @@ function PositionsCount({ state }: { state: PositionsState }) {
       </span>{" "}
       positions · NAV{" "}
       <span className="font-mono text-foreground house-num">
-        ${trimMoney(state.data.nav)}
+        {fmt.money(state.data.nav)}
       </span>
       {unpricedCount > 0 && (
         <span className="text-warn-foreground/80">
@@ -814,20 +817,3 @@ function venuePlaceholderFor(kind: VenueKind): string {
   }
 }
 
-/** Trim a money string to a short display form. Strips the leading "$" the
- * server adds (we add our own) so the markup stays semantic. */
-function trimMoney(s: string): string {
-  if (typeof s !== "string") return "0.00";
-  const trimmed = s.trim();
-  if (trimmed.startsWith("$")) return trimmed.slice(1);
-  return trimmed;
-}
-
-/** Trim a numeric string: drop trailing zeros after the decimal but keep
- * at least 2 decimals. Mirrors the server's formatNumber for display. */
-function trimNumber(s: string): string {
-  if (typeof s !== "string") return "0";
-  const n = Number(s);
-  if (!Number.isFinite(n)) return s;
-  return Number(n.toFixed(6)).toString();
-}

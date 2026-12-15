@@ -28,10 +28,10 @@ import {
   VenueKindSelect,
 } from "./asset-selects";
 import { XlsxUpload } from "./xlsx-upload";
+import { useFormat } from "@/hooks/use-format";
 import {
   DEFI_POSITION_TYPE_OPTIONS,
   SLEEVE_META,
-  formatNavShort,
   isPositionV2Complete,
   makeEmptyPositionV2,
   previewPortfolio,
@@ -97,6 +97,7 @@ export interface PageAssetsProps {
  * Render Side 5 — the assets & DeFi positions list.
  */
 export function PageAssets({ form, onFormChange }: PageAssetsProps) {
+  const fmt = useFormat();
   const positions = form.positions;
 
   // The preview uses the legacy WizardPosition shape — WizardPositionV2
@@ -201,7 +202,7 @@ export function PageAssets({ form, onFormChange }: PageAssetsProps) {
             estimated NAV
           </span>
           <span className="font-serif text-2xl font-bold text-primary house-num">
-            {formatNavShort(preview.nav)}
+            {fmt.money(preview.nav, { cents: false })}
           </span>
         </div>
       </div>
@@ -281,6 +282,7 @@ function PositionRow({
   onRemove,
   canRemove,
 }: PositionRowProps) {
+  const fmt = useFormat();
   const sleeve = previewSleeveForAsset(position.assetId);
   const sleeveMeta = SLEEVE_META[sleeve];
   const isComplete = isPositionV2Complete(position);
@@ -402,9 +404,7 @@ function PositionRow({
                   {/* The amount stays in one piece: in a narrow column the
                       line breaks after "Cost:", never inside the number. */}
                   Cost:{" "}
-                  <span className="whitespace-nowrap">
-                    ${formatPreviewCost(entryPricePreview)}
-                  </span>
+                  <span className="whitespace-nowrap">{fmt.money(entryPricePreview)}</span>
                 </span>
               ) : (
                 <span className="text-xs text-muted-foreground">
@@ -419,7 +419,7 @@ function PositionRow({
             >
               {position.assetId.trim() === ""
                 ? "Pick an asset first"
-                : "Stables are $1.00"}
+                : `Stables are ${fmt.money(1)}`}
             </div>
           )}
         </div>
@@ -710,18 +710,3 @@ function venuePlaceholderFor(kind: VenueKind): string {
   }
 }
 
-/**
- * Format a USDC cost preview as a short, space-thousands string. Two
- * decimals, no leading $ (the caller prefixes it). Mirrors the money
- * formatting used elsewhere so the cost preview reads the same as the
- * dashboard.
- */
-function formatPreviewCost(cost: number): string {
-  if (!Number.isFinite(cost) || cost <= 0) return "0.00";
-  return cost
-    .toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-    .replace(/,/g, " ");
-}

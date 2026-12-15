@@ -12,6 +12,7 @@ import {
 import { ArrowUp, ArrowDown, Minus, ChevronDown } from "lucide-react";
 
 import type { RegimeBannerProps } from "./types";
+import { useFormat } from "@/hooks/use-format";
 import type { MarketRegime, RegimeSignal } from "@/server/domain/regime";
 
 /**
@@ -107,7 +108,9 @@ function DirectionChip({ direction }: { direction: RegimeSignal["direction"] }) 
 export function RegimeBanner({ regime }: RegimeBannerProps) {
   const chip = REGIME_CHIP[regime.regime];
   const posture = POSTURE_BY_REGIME[regime.regime];
-  const confidencePct = (regime.confidence * 100).toFixed(0);
+  const fmt = useFormat();
+  // Written with its sign: "63 %".
+  const confidencePct = fmt.percent(regime.confidence * 100, { decimals: 0 });
   const observedAt =
     regime.observedAt instanceof Date
       ? regime.observedAt.toISOString()
@@ -131,7 +134,7 @@ export function RegimeBanner({ regime }: RegimeBannerProps) {
           </Badge>
           <Badge variant="outline" className="text-muted-foreground">
             <code className="font-mono text-xs">
-              {observedAt.slice(0, 19).replace("T", " ")} UTC
+              {fmt.utcStamp(observedAt)}
             </code>
           </Badge>
         </div>
@@ -163,7 +166,7 @@ export function RegimeBanner({ regime }: RegimeBannerProps) {
             >
               confidence{" "}
               <span className="house-num text-foreground">
-                {confidencePct}%
+                {confidencePct}
               </span>
             </Badge>
           </div>
@@ -215,7 +218,7 @@ export function RegimeBanner({ regime }: RegimeBannerProps) {
                           weight
                         </span>
                         <span className="house-num text-sm text-foreground">
-                          {signal.weight.toFixed(2)}
+                          {fmt.decimal(signal.weight, { minDecimals: 2, maxDecimals: 2 })}
                         </span>
                       </div>
                     </li>

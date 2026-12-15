@@ -849,7 +849,6 @@ export interface NormalizedPortfolio {
   /** Total sleeve weight (sum of currentWeightBps). If 0 → empty state. */
   totalWeightBps: number;
   nav: string;
-  navDisplay: string; // "$264 500" formatted with spaces
   bookCurrency: string;
   dryPowderBps: number;
   dryPowderStatus: DryPowderStatus;
@@ -905,37 +904,6 @@ export interface PortfolioPieChartProps {
    * e.g. the onboarding preview).
    */
   unpricedAssets?: string[];
-}
-
-// ---------------------------------------------------------------------------
-// Money / bps formatting helpers — pure, no React, no I/O. Used by the
-// chart, legend, tooltip, and summary strip so the numerals stay
-// consistent across the family.
-// ---------------------------------------------------------------------------
-
-/** Format a money string as a short "$264 500" (whole-number, space sep.). */
-export function formatMoneyShort(value: string): string {
-  const n = Number.parseFloat(value);
-  if (!Number.isFinite(n)) return value;
-  const rounded = Math.round(n);
-  return `$${rounded.toLocaleString("en-US").replace(/,/g, " ")}`;
-}
-
-/** Format a money string with two decimals and space-separated thousands. */
-export function formatMoneyFull(value: string): string {
-  const n = Number.parseFloat(value);
-  if (!Number.isFinite(n)) return value;
-  return `$${n
-    .toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })
-    .replace(/,/g, " ")}`;
-}
-
-/** Convert bps to a percent string with two decimals (e.g. 2836 → "28.36"). */
-export function bpsToPercent(bps: number): string {
-  return (bps / 100).toFixed(2);
 }
 
 /**
@@ -1080,7 +1048,6 @@ export function toPieData(
       venueData,
       totalWeightBps,
       nav: snapshot.nav,
-      navDisplay: formatMoneyShort(snapshot.nav),
       bookCurrency: snapshot.bookCurrency,
       dryPowderBps: snapshot.dryPowderBps,
       dryPowderStatus: snapshot.dryPowderStatus,
@@ -1180,7 +1147,6 @@ export function toPieData(
       venueData: [],
       totalWeightBps,
       nav: opinion.nav,
-      navDisplay: formatMoneyShort(opinion.nav),
       bookCurrency,
       dryPowderBps: opinion.dryPowderBps,
       dryPowderStatus: opinion.dryPowderStatus,
@@ -1201,7 +1167,6 @@ export function toPieData(
     venueData: [],
     totalWeightBps: 0,
     nav: "0.00",
-    navDisplay: "$0",
     bookCurrency,
     dryPowderBps: 0,
     dryPowderStatus: "above-floor",

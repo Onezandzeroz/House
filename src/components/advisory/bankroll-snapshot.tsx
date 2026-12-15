@@ -11,6 +11,7 @@ import {
 import { Info, ShieldCheck, ShieldAlert } from "lucide-react";
 
 import type { BankrollSnapshotProps } from "./types";
+import { useFormat } from "@/hooks/use-format";
 
 /**
  * BankrollSnapshot — three small cards in a row at the top of the
@@ -57,6 +58,7 @@ export function BankrollSnapshot({
 }: BankrollSnapshotProps) {
   // Edge vs the "stable profit" target. Above-target = healthy
   // (emerald); at-target ± 10 bps = healthy; below = warn (amber).
+  const fmt = useFormat();
   const targetEdge = principles.targetHouseEdgeBps;
   const edgeDelta = houseEdgeBps - targetEdge;
   const edgeHealthy =
@@ -94,7 +96,7 @@ export function BankrollSnapshot({
             </Badge>
           </div>
           <p className="font-serif text-4xl font-semibold tracking-tight house-num text-primary">
-            {nav}
+            {fmt.money(nav)}
           </p>
           <p className="text-xs text-muted-foreground">
             Book currency. Sum of position quantity × reference mark.
@@ -137,7 +139,7 @@ export function BankrollSnapshot({
             </TooltipProvider>
           </div>
           <p className="font-serif text-4xl font-semibold tracking-tight house-num text-primary">
-            {houseEdgeBps.toFixed(2)}
+            {fmt.decimal(houseEdgeBps, { minDecimals: 2, maxDecimals: 2 })}
             <span className="ml-1 text-base text-muted-foreground">bps</span>
           </p>
           <p className="text-xs text-muted-foreground">

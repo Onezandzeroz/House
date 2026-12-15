@@ -13,6 +13,7 @@ import {
 
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useFormat, type Format } from "@/hooks/use-format";
 
 import type { AllocationAdvice } from "@/server/domain/advisory";
 import type { RiskCategory } from "@/server/domain/bankroll";
@@ -51,23 +52,6 @@ import type { RiskCategory } from "@/server/domain/bankroll";
  *   │  connected.                                          │
  *   └──────────────────────────────────────────────────────┘
  */
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
-
-function bpsToPercent(bps: number): string {
-  return (bps / 100).toFixed(2);
-}
-
-function formatMoney(s: string | number): string {
-  const n = typeof s === "string" ? Number.parseFloat(s) : s;
-  if (!Number.isFinite(n)) return "0.00";
-  return n.toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
 
 // ---------------------------------------------------------------------------
 // Action metadata (refined — subtle, muted tones)
@@ -149,6 +133,15 @@ function assetName(assetId: string): string {
 // Trustee AI advisory note generator
 // ---------------------------------------------------------------------------
 
+/** An advice's notional with its sign in front and no currency sign —
+ * the text next to it names the currency: "+15.337,87". */
+function signedNotional(raw: string, fmt: Format): string {
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return raw;
+  const sign = raw.trim().startsWith("+") ? "+" : n < 0 ? "-" : "";
+  return sign + fmt.decimal(Math.abs(n), { minDecimals: 2, maxDecimals: 2 });
+}
+
 /**
  * Generate a Trustee AI advisory note — reads like a private banker's
  * memo, not a trading signal. Covers:
@@ -163,22 +156,24 @@ function assetName(assetId: string): string {
 function generateTrusteeAiNote(
   advice: AllocationAdvice,
   bookCurrency: string,
+  fmt: Format,
 ): string {
   const name = assetName(advice.assetId);
   const reason = advice.reason;
-  const current = bpsToPercent(advice.currentWeightBps);
-  const target = bpsToPercent(advice.targetWeightBps);
-  const delta = bpsToPercent(Math.abs(advice.deltaBps));
-  const notional = advice.notionalChange;
+  // Each is written with its sign: "28,36 %".
+  const current = fmt.bps(advice.currentWeightBps);
+  const target = fmt.bps(advice.targetWeightBps);
+  const delta = fmt.bps(Math.abs(advice.deltaBps));
+  const notional = signedNotional(advice.notionalChange, fmt);
   const category = advice.riskCategory;
 
   switch (advice.action) {
     case "add":
       return (
-        `${name} currently represents ${current}% of the portfolio, below ` +
-        `the target allocation of ${target}% for the ${category} sleeve. ` +
+        `${name} currently represents ${current} of the portfolio, below ` +
+        `the target allocation of ${target} for the ${category} sleeve. ` +
         `${reason} ` +
-        `The recommendation is to increase the position by ${delta}% ` +
+        `The recommendation is to increase the position by ${delta} ` +
         `(${notional} ${bookCurrency}), bringing the allocation into ` +
         `alignment with the mandate's target band. This adjustment ` +
         `strengthens the core position without exceeding the single-asset ` +
@@ -189,9 +184,9 @@ function generateTrusteeAiNote(
 
     case "reduce":
       return (
-        `${name} has drifted to ${current}% of the portfolio, above the ` +
-        `target of ${target}%. ${reason} ` +
-        `The recommendation is to reduce the position by ${delta}% ` +
+        `${name} has drifted to ${current} of the portfolio, above the ` +
+        `target of ${target}. ${reason} ` +
+        `The recommendation is to reduce the position by ${delta} ` +
         `(${notional} ${bookCurrency}), rebalancing back into the ` +
         `${category} sleeve's target band. The proceeds move to the ` +
         `stablecoin sleeve, restoring dry powder toward the 30% floor. ` +
@@ -202,7 +197,7 @@ function generateTrusteeAiNote(
 
     case "hold":
       return (
-        `${name} is at ${current}%, within the target band for the ` +
+        `${name} is at ${current}, within the target band for the ` +
         `${category} sleeve. ${reason} ` +
         `No adjustment is recommended at this time. The position is ` +
         `contributing to the portfolio's current posture without ` +
@@ -242,9 +237,10 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
   const meta = ACTION_META[advice.action];
   const ActionIcon = meta.icon;
   const name = assetName(advice.assetId);
+  const fmt = useFormat();
   const aiNote = React.useMemo(
-    () => generateTrusteeAiNote(advice, bookCurrency),
-    [advice, bookCurrency],
+    () => generateTrusteeAiNote(advice, bookCurrency, fmt),
+    [advice, bookCurrency, fmt],
   );
 
   const deltaSign = advice.deltaBps > 0 ? "+" : "";
@@ -312,11 +308,11 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
           <p className="text-base leading-relaxed text-foreground/90">
             {meta.verb} {name} by{" "}
             <span className="font-mono font-semibold house-num">
-              {bpsToPercent(Math.abs(advice.deltaBps))}%
+              {fmt.bps(Math.abs(advice.deltaBps))}
             </span>
             <span className="text-muted-foreground">
               {" "}
-              ({advice.notionalChange} {bookCurrency})
+              ({signedNotional(advice.notionalChange, fmt)} {bookCurrency})
             </span>
           </p>
         </div>
@@ -328,7 +324,7 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
               Current Allocation
             </span>
             <span className="font-serif text-xl font-semibold text-foreground house-num">
-              {bpsToPercent(advice.currentWeightBps)}%
+              {fmt.bps(advice.currentWeightBps)}
             </span>
           </div>
           <div className="flex flex-col gap-0.5">
@@ -336,7 +332,7 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
               Target Allocation
             </span>
             <span className="font-serif text-xl font-semibold text-muted-foreground house-num">
-              {bpsToPercent(advice.targetWeightBps)}%
+              {fmt.bps(advice.targetWeightBps)}
             </span>
           </div>
         </div>
@@ -357,7 +353,7 @@ export function AdviceCard({ advice, bookCurrency }: AdviceCardProps) {
             )}
           >
             {deltaSign}
-            {bpsToPercent(advice.deltaBps)}%
+            {fmt.bps(advice.deltaBps)}
           </span>
         </div>
 
