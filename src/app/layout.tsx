@@ -45,8 +45,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // No theme class here on purpose: next-themes (see Providers) adds
+  // `dark` to <html> before the first paint, from the stored choice or
+  // the system setting. `suppressHydrationWarning` covers that change.
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} antialiased bg-background text-foreground`}
       >

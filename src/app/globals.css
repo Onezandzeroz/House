@@ -4,45 +4,64 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   House — Modern dark-mode design system (Task 19)
+   House — design tokens (UI plan, phase 0a)
    ------------------------------------------------------------
-   Owner direction: "I want the colour theme more modern."
+   Two themes, one set of names. `:root` holds the LIGHT values
+   and `.dark` the DARK ones. `next-themes` puts `class="dark"` on
+   <html> when the chosen theme (or the system setting) is dark.
 
-   Modernization goals:
-   1. Glassmorphism — cards are "frosted glass" with backdrop-blur
-      and a subtle white tint (Linear / Vercel / Robinhood style).
-   2. Two-accent system — emerald is the new action color (buttons,
-      active states, KPI growth, AI "advisor" role); champagne-gold
-      is KEPT for hero numerals (NAV, dry powder %, house edge bps)
-      and the House wordmark — gold now reads as "valuation".
-   3. AI operator state — magenta/rose glow + pulse animation when
-      the AI is operating (House mode).
-   4. Subtle radial background gradient — emerald at the top, faint
-      gold to the right, for depth instead of flat near-black.
-   5. Gradient borders/glows on hover.
-   6. Vibrant status colors — emerald (allow), amber (warn), rose
-      (reject). Modern, not Vegas.
+   Three layers:
+     1. Primitives  — raw values, no meaning (--gold-500, --neutral-50).
+     2. Semantic    — what a colour is FOR (--primary, --muted-foreground).
+     3. Effects     — surfaces, glows and shadows that differ per theme.
 
-   Backward compatibility:
-   - Every existing token NAME is preserved (bg-card, text-primary,
-     bg-allow/10, text-allow-foreground, border-border, etc.) — only
-     the VALUES change. This means existing components (advisory,
-     architecture, portfolio, house) automatically inherit the
-     modern expression without code changes.
-   - `--primary` STAYS champagne-gold (#c9a227) so hero numerals
-     that use `text-primary` (NAV, dry powder %, house edge bps,
-     regime name, House wordmark) remain gold.
-   - Emerald is introduced as `--accent` (action) and `--success`
-     (positive KPIs / healthy) — NEW tokens, additive only.
-   - Rose `--operator` is a NEW token for the AI-operator-active
-     state; the existing `text-primary` Operator role in
-     ai-operator-panel.tsx + trust-header-strip.tsx is flagged for
-     Task 20/21 to migrate to `text-operator` + `.house-pulse-operator`.
-
-   No indigo. No blue. The accents are gold (valuation) + emerald
-   (action) + rose (operator-live / reject). The House always has
-   the edge — modern, not vulgar.
+   Rules:
+   - Components use semantic names only (bg-card, text-muted-foreground,
+     text-gold …). No hex in components.
+   - What is gold is value (NAV, hero numerals, the wordmark). What is
+     emerald is action and positive. Champagne gold (#c9a227) is 2.4:1 on
+     white, so in light mode text and fills use the darker --gold-700
+     (4.9:1) and the champagne appears only as a data colour in charts.
+   - tests/theme-contrast.test.ts reads this file and fails when a
+     text pair drops below 4.5:1 or a control edge below 3:1.
    ============================================================ */
+
+/* ------------------------------------------------------------
+   1. Primitives
+   ------------------------------------------------------------ */
+:root {
+  /* Warm neutrals: light surfaces and text */
+  --neutral-0: #ffffff;
+  --neutral-50: #fafaf9;
+  --neutral-100: #f5f5f4;
+  --neutral-200: #e7e5e4;
+  --neutral-600: #57534e;
+  --neutral-900: #1c1917;
+
+  /* Gold — valuation */
+  --gold-300: #f5d491; /* pale gold: the ring stroke in dark mode */
+  --gold-500: #c9a227; /* champagne: House gold in dark mode */
+  --gold-700: #8a6d1a; /* the same hue, dark enough for text on white */
+
+  /* Emerald — action and positive */
+  --emerald-400: #34d399;
+  --emerald-500: #10b981;
+  --emerald-700: #047857;
+  --emerald-950: #053326; /* focus ring on light: still 3:1 at half alpha */
+
+  /* Amber — attention */
+  --amber-400: #fbbf24;
+  --amber-500: #f59e0b;
+  --amber-800: #92400e;
+
+  /* Rose / red — risk and rejection */
+  --rose-400: #fb7185;
+  --rose-500: #f43f5e;
+  --rose-700: #be123c;
+  --red-700: #b91c1c;
+
+  --radius: 0.75rem;
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -81,8 +100,7 @@
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
 
-  /* Advisory status palette — used by Opportunity / Warning / Regime chips.
-     Modernized to vibrant emerald / amber / rose. */
+  /* Advisory status palette — used by Opportunity / Warning / Regime chips. */
   --color-allow: var(--allow);
   --color-allow-foreground: var(--allow-foreground);
   --color-warn: var(--warn);
@@ -90,15 +108,16 @@
   --color-reject: var(--reject);
   --color-reject-foreground: var(--reject-foreground);
 
-  /* NEW — gold alias (kept for hero numerals / House wordmark) */
+  /* Gold — hero numerals and the House wordmark. Same value as
+     --primary; the separate name says "this is a valuation". */
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
 
-  /* NEW — emerald success / action-alias for positive KPI states */
+  /* Emerald success — positive KPI states, healthy. */
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
 
-  /* NEW — magenta/rose AI-operator-active state */
+  /* Rose — the AI-operator-active state (House mode). */
   --color-operator: var(--operator);
   --color-operator-foreground: var(--operator-foreground);
 
@@ -108,110 +127,197 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Unified palette — applied to both :root and .dark so the experience
-   is consistent before AND after the .dark class lands on <html>.
-   shadcn dark: variants resolve through .dark; bare utilities resolve
-   through :root. Both point at the same modern values. */
-:root,
-.dark {
-  --radius: 0.75rem; /* slightly larger, more modern than 0.5rem */
+/* ------------------------------------------------------------
+   2 + 3. Semantic colours and effects — LIGHT
+   ------------------------------------------------------------ */
+:root {
+  /* Surfaces: off-white page, white cards, separated by a thin
+     border and a soft shadow (see --shadow-card). */
+  --background: var(--neutral-50);
+  --foreground: var(--neutral-900);
+  --card: var(--neutral-0);
+  --card-foreground: var(--neutral-900);
+  --popover: var(--neutral-0);
+  --popover-foreground: var(--neutral-900);
 
-  /* Background — deep near-black with a subtle blue-violet tint
-     for depth (not flat, not warm). Modern fintech dark surface. */
+  /* Primary and gold: dark enough to read as text on white; white
+     text on top of it as a fill is 4.9:1 too. */
+  --primary: var(--gold-700);
+  --primary-foreground: var(--neutral-0);
+  --gold: var(--gold-700);
+  --gold-foreground: var(--neutral-0);
+
+  --secondary: var(--neutral-100);
+  --secondary-foreground: var(--neutral-900);
+  --muted: var(--neutral-100);
+  --muted-foreground: var(--neutral-600);
+
+  --accent: var(--emerald-700);
+  --accent-foreground: var(--neutral-0);
+  --success: var(--emerald-700);
+  --success-foreground: var(--neutral-0);
+
+  --destructive: var(--red-700);
+  --destructive-foreground: var(--neutral-0);
+  --operator: var(--rose-700);
+  --operator-foreground: var(--neutral-0);
+
+  /* Borders are decorative; the edge of a control (--input) and the
+     focus ring (--ring) are information and need 3:1. */
+  --border: var(--neutral-200);
+  --input: #8f8984;
+  --ring: var(--emerald-950);
+
+  /* Status chips: a pale tint with the saturated colour as text. */
+  --allow: #e3f2eb;
+  --allow-foreground: var(--emerald-700);
+  --warn: #fbefd9;
+  --warn-foreground: var(--amber-800);
+  --reject: #fbe4e8;
+  --reject-foreground: var(--rose-700);
+
+  /* Chart series: the saturated colours hold 3:1 on white only in their
+     darker steps (amber-500 is 2.1:1 here). */
+  --chart-1: var(--emerald-700);
+  --chart-2: var(--gold-700);
+  --chart-3: #0f766e;
+  --chart-4: #b45309;
+  --chart-5: var(--rose-700);
+
+  --sidebar: var(--neutral-50);
+  --sidebar-foreground: var(--neutral-900);
+  --sidebar-primary: var(--emerald-700);
+  --sidebar-primary-foreground: var(--neutral-0);
+  --sidebar-accent: var(--neutral-100);
+  --sidebar-accent-foreground: var(--neutral-900);
+  --sidebar-border: var(--neutral-200);
+  --sidebar-ring: var(--emerald-700);
+
+  /* Effects */
+  --glow-page:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(201, 162, 39, 0.05), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 20%, rgba(16, 185, 129, 0.04), transparent 60%);
+  --glow-section:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(201, 162, 39, 0.06), transparent 70%);
+  --glow-emerald: 4, 120, 87; /* rgb, for rgba(var(--glow-emerald) / a) */
+  --glow-gold: 201, 162, 39;
+  --hairline-color: rgba(28, 25, 23, 0.16);
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(28, 25, 23, 0.12);
+  --glass-strong-bg: rgba(255, 255, 255, 0.88);
+  --glass-strong-border: rgba(28, 25, 23, 0.14);
+  --shadow-card: 0 1px 2px rgba(28, 25, 23, 0.05), 0 4px 16px rgba(28, 25, 23, 0.06);
+  --shadow-pop: 0 10px 30px rgba(28, 25, 23, 0.16);
+  --hero-text-shadow: none;
+  --gold-text-gradient: linear-gradient(135deg, #a8841c 0%, #8a6d1a 50%, #6e5615 100%);
+  --pulse-color: var(--glow-emerald);
+  --operator-color: 190, 18, 60;
+  --shimmer-gradient: linear-gradient(90deg, rgba(28, 25, 23, 0.03) 0%, rgba(28, 25, 23, 0.07) 50%, rgba(28, 25, 23, 0.03) 100%);
+  --scrollbar-thumb: rgba(28, 25, 23, 0.22);
+  --scrollbar-thumb-hover: rgba(28, 25, 23, 0.4);
+  --selection-bg: rgba(4, 120, 87, 0.2);
+  --selection-fg: var(--neutral-900);
+  --focus-outline: var(--ring);
+  /* Glows are faint in light mode: a glow on a pale page is a stain. */
+  --glow-gold-soft: radial-gradient(circle at 50% 50%, rgba(var(--glow-gold) / 0.08), transparent 70%);
+  --glow-check: drop-shadow(0 0 12px rgba(201, 162, 39, 0.35));
+  --shadow-step: 0 0 0 4px rgba(var(--glow-gold) / 0.18);
+  /* Outline of the empty ring shown while the pie loads. */
+  --ring-tint: rgba(28, 25, 23, 0.04);
+  --ring-tint-edge: rgba(28, 25, 23, 0.12);
+}
+
+/* ------------------------------------------------------------
+   2 + 3. Semantic colours and effects — DARK
+   Values are the ones House shipped with (unchanged look).
+   ------------------------------------------------------------ */
+.dark {
   --background: #060708;
   --foreground: #fafafa;
-
-  /* Card — GLASS: subtle white tint, not flat dark. The actual
-     backdrop-blur is applied via the [data-slot="card"] rule in
-     @layer base (so all shadcn Cards inherit glassmorphism by
-     default) and via the .house-glass utility for custom surfaces. */
   --card: rgba(255, 255, 255, 0.025);
   --card-foreground: #fafafa;
-
-  /* Popover — slightly more opaque so dropdowns stay legible. */
   --popover: rgba(10, 11, 13, 0.92);
   --popover-foreground: #fafafa;
 
-  /* Primary — champagne gold KEPT (per owner direction + Task 10
-     learning: oklch(0.86 0.11 80) clips to white in sRGB; hex keeps
-     the metallic gold). Used for hero numerals (NAV, dry powder %,
-     house edge bps), the House wordmark, and "the House's edge"
-     metaphor. */
-  --primary: #c9a227;
+  --primary: var(--gold-500);
   --primary-foreground: #14110d;
-
-  /* Gold alias — explicit name so Task 20/21 can swap text-primary
-     → text-gold on hero numerals without ambiguity. Same value. */
-  --gold: #c9a227;
+  --gold: var(--gold-500);
   --gold-foreground: #14110d;
 
-  /* Secondary — glass-tinted surface for nested panels. */
   --secondary: rgba(255, 255, 255, 0.04);
   --secondary-foreground: #fafafa;
-
-  /* Muted — slightly elevated text contrast for modern dark UIs. */
   --muted: rgba(255, 255, 255, 0.03);
   --muted-foreground: #a1a1aa;
 
-  /* Accent — EMERALD. The new action color (buttons, active states,
-     KPI growth, AI "advisor" role). Replaces gold-as-action so gold
-     can be reserved for valuation. */
-  --accent: #10b981;
+  --accent: var(--emerald-500);
   --accent-foreground: #022c22;
-
-  /* Success — alias for emerald. Same value as accent; exists so
-     semantic "positive" states (healthy / above-target) can be
-     tokenized distinctly from "action" states. */
-  --success: #10b981;
+  --success: var(--emerald-500);
   --success-foreground: #022c22;
 
-  /* Destructive — vibrant rose (modern, not muted). */
-  --destructive: #f43f5e;
+  --destructive: var(--rose-500);
   --destructive-foreground: #fafafa;
-
-  /* Operator — magenta/rose glow for the "AI is operating" live
-     state (House mode). Visually distinct from destructive because
-     it is paired with .house-pulse-operator + a softer rose-tinted
-     border, never the destructive rose fill. */
-  --operator: #f43f5e;
+  --operator: var(--rose-500);
   --operator-foreground: #fafafa;
 
-  /* Borders — subtle white-tinted (modern glass edge). Per-component
-     hover borders switch to emerald (see .house-glow-hover). */
   --border: rgba(255, 255, 255, 0.08);
   --input: rgba(255, 255, 255, 0.12);
-  --ring: #10b981;
+  /* Brighter than the action colour on purpose: at half alpha (the
+     focus ring) it is still 3:1 against the page. */
+  --ring: var(--emerald-400);
 
-  /* Advisory status palette — modernized to vibrant emerald / amber
-     / rose. Foreground values are the saturated hex; surface values
-     are 12% alpha so chips read as "tinted glass" instead of opaque
-     painted blocks. */
   --allow: rgba(16, 185, 129, 0.12);
-  --allow-foreground: #10b981;
+  --allow-foreground: var(--emerald-500);
   --warn: rgba(245, 158, 11, 0.12);
-  --warn-foreground: #f59e0b;
+  --warn-foreground: var(--amber-500);
   --reject: rgba(244, 63, 94, 0.12);
-  --reject-foreground: #f43f5e;
+  --reject-foreground: var(--rose-500);
 
-  /* Chart palette — emerald + gold + complementary muted tones.
-     Emerald is primary (chart-1) so KPI growth reads as action;
-     gold is secondary (chart-2) so valuation reads as the
-     House's edge. */
-  --chart-1: #10b981; /* emerald — primary */
-  --chart-2: #c9a227; /* gold — secondary */
-  --chart-3: #14b8a6; /* teal — tertiary */
-  --chart-4: #f59e0b; /* amber */
-  --chart-5: #f43f5e; /* rose */
+  --chart-1: var(--emerald-500);
+  --chart-2: var(--gold-500);
+  --chart-3: #14b8a6;
+  --chart-4: var(--amber-500);
+  --chart-5: var(--rose-500);
 
-  /* Sidebar mirrors card — glass-tinted, emerald primary. */
   --sidebar: rgba(255, 255, 255, 0.02);
   --sidebar-foreground: #fafafa;
-  --sidebar-primary: #10b981;
+  --sidebar-primary: var(--emerald-500);
   --sidebar-primary-foreground: #022c22;
   --sidebar-accent: rgba(255, 255, 255, 0.04);
   --sidebar-accent-foreground: #fafafa;
   --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: #10b981;
+  --sidebar-ring: var(--emerald-500);
+
+  /* Effects */
+  --glow-page:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(16, 185, 129, 0.06), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 20%, rgba(201, 162, 39, 0.04), transparent 60%);
+  --glow-section: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(16, 185, 129, 0.07), transparent 70%);
+  --glow-emerald: 16, 185, 129;
+  --glow-gold: 201, 162, 39;
+  --hairline-color: rgba(16, 185, 129, 0.2);
+  --glass-bg: rgba(255, 255, 255, 0.025);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-strong-bg: rgba(255, 255, 255, 0.04);
+  --glass-strong-border: rgba(255, 255, 255, 0.1);
+  --shadow-card: none;
+  --shadow-pop: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --hero-text-shadow:
+    0 0 1px rgba(201, 162, 39, 0.4),
+    0 1px 2px rgba(201, 162, 39, 0.18);
+  --gold-text-gradient: linear-gradient(135deg, #d4af37 0%, #c9a227 50%, #b8860b 100%);
+  --pulse-color: var(--glow-emerald);
+  --operator-color: 244, 63, 94;
+  --shimmer-gradient: linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.03) 100%);
+  --scrollbar-thumb: rgba(16, 185, 129, 0.18);
+  --scrollbar-thumb-hover: rgba(16, 185, 129, 0.32);
+  --selection-bg: rgba(16, 185, 129, 0.3);
+  --selection-fg: #fafafa;
+  --focus-outline: rgba(16, 185, 129, 0.7);
+  --glow-gold-soft: radial-gradient(circle at 50% 50%, rgba(201, 162, 39, 0.22), transparent 70%);
+  --glow-check: drop-shadow(0 0 12px rgba(201, 162, 39, 0.6));
+  --shadow-step: 0 0 12px rgba(201, 162, 39, 0.5);
+  --ring-tint: rgba(255, 255, 255, 0.04);
+  --ring-tint-edge: rgba(255, 255, 255, 0.08);
 }
 
 @layer base {
@@ -225,36 +331,29 @@
     /* Tabular numerals so book values align in tables. */
     font-variant-numeric: tabular-nums;
 
-    /* Subtle background radial glow — emerald at the top + faint
-       gold to the upper-right. Gives the page depth instead of a
-       flat near-black. background-attachment: fixed so the glow
-       stays anchored to the viewport as the user scrolls. */
+    /* Page glow behind everything. `background-attachment: fixed` so
+       the glow stays anchored to the viewport while the user scrolls. */
     background:
-      radial-gradient(
-        ellipse 80% 50% at 50% 0%,
-        rgba(16, 185, 129, 0.06),
-        transparent 60%
-      ),
-      radial-gradient(
-        ellipse 60% 40% at 80% 20%,
-        rgba(201, 162, 39, 0.04),
-        transparent 60%
-      ),
+      var(--glow-page),
       var(--background);
     background-attachment: fixed;
+    color-scheme: light;
   }
 
-  /* Glassmorphism by default for shadcn Cards — the [data-slot="card"]
-     attribute is set by every shadcn Card root. Applying
-     backdrop-filter here means every Card automatically becomes
-     "frosted glass" without needing the .house-glass utility.
-     The subtle white tint comes from --card (rgba(255,255,255,0.025)). */
+  .dark body {
+    color-scheme: dark;
+  }
+
+  /* Cards: a surface with a border. In light mode the soft shadow
+     separates it from the page; in dark mode the backdrop blur gives
+     the frosted-glass look (the tint comes from --card). */
   [data-slot="card"] {
+    box-shadow: var(--shadow-card);
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
   }
 
-  /* Headings use the serif by default — exclusive look preserved. */
+  /* Headings use the serif by default — the House look. */
   h1,
   h2,
   h3,
@@ -265,8 +364,6 @@
     letter-spacing: -0.01em;
   }
 
-  /* Modern scrollbar — emerald-tint instead of gold (modernized).
-     Same hairline width / radius as before. */
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
@@ -275,200 +372,136 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(16, 185, 129, 0.18);
+    background: var(--scrollbar-thumb);
     border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(16, 185, 129, 0.32);
+    background: var(--scrollbar-thumb-hover);
     background-clip: padding-box;
   }
 
-  /* Selection — emerald (modern action color). */
   ::selection {
-    background: rgba(16, 185, 129, 0.3);
-    color: #fafafa;
+    background: var(--selection-bg);
+    color: var(--selection-fg);
   }
 
-  /* Focus ring — emerald (modern action color). */
   :focus-visible {
-    outline-color: rgba(16, 185, 129, 0.7);
+    outline-color: var(--focus-outline);
   }
 }
 
 @layer utilities {
-  /* --------------------------------------------------------------------
-     Existing utilities — preserved for backward compatibility.
-     Every existing component (advisory, architecture, portfolio, house)
-     uses these. Modernized from oklch → hex per Task 10 learning.
-     -------------------------------------------------------------------- */
+  /* ---- Surfaces ------------------------------------------------------ */
 
-  /* A hairline emerald-tinted rule for separating sections. Thinner
-     than border-t, more modern than the gold-tinted original. */
-  .house-hairline {
-    background: linear-gradient(
-      to right,
-      transparent,
-      rgba(16, 185, 129, 0.2),
-      transparent
-    );
-    height: 1px;
-  }
-
-  /* A subtle radial emerald glow at the top of the page header —
-     modernized from gold to emerald so the header reads as the
-     "action surface". Kept under the same name so page.tsx's
-     `header className="house-glow"` keeps working. */
-  .house-glow {
-    background: radial-gradient(
-      ellipse 60% 40% at 50% 0%,
-      rgba(16, 185, 129, 0.07),
-      transparent 70%
-    );
-  }
-
-  /* Tabular numbers utility — for NAV / weights / bps columns. */
-  .house-num {
-    font-variant-numeric: tabular-nums;
-    font-family: var(--font-geist-mono), ui-monospace, monospace;
-  }
-
-  /* Metallic gold glow for hero numerals (NAV, dry powder %, house
-     edge, regime name). `--primary` stays gold, so the glow stays
-     gold. The selectors target `.text-primary.house-num` and
-     `h1/h2/h3.text-primary` so the glow applies ONLY to gold
-     hero numerals — never to emerald action text. */
-  .house-num-accent,
-  .text-primary.house-num,
-  h1.text-primary,
-  h2.text-primary,
-  h3.text-primary {
-    text-shadow:
-      0 0 1px rgba(201, 162, 39, 0.4),
-      0 1px 2px rgba(201, 162, 39, 0.18);
-  }
-
-  /* --------------------------------------------------------------------
-     NEW — Glassmorphism utilities.
-     -------------------------------------------------------------------- */
-
-  /* Glassmorphism card — frosted glass with subtle border + emerald
-     hover glow. Use on custom surfaces that are NOT shadcn Cards
-     (shadcn Cards get backdrop-blur automatically via the
-     [data-slot="card"] base rule). */
+  /* Frosted panel for custom surfaces that are not shadcn Cards. */
   .house-glass {
-    background: rgba(255, 255, 255, 0.025);
+    background: var(--glass-bg);
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-card);
     transition:
       border-color 200ms ease,
       background 200ms ease,
       transform 200ms ease;
   }
   .house-glass:hover {
-    border-color: rgba(16, 185, 129, 0.25);
-    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(var(--glow-emerald) / 0.35);
   }
 
-  /* Stronger glass for prominent cards (hero, pie chart container).
-     Higher opacity + heavier blur so the surface reads as a
-     "weightier" panel. */
+  /* Heavier glass for prominent panels (hero, wizard, sign-in). */
   .house-glass-strong {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--glass-strong-bg);
     backdrop-filter: blur(24px) saturate(160%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--glass-strong-border);
+    box-shadow: var(--shadow-pop);
   }
 
-  /* --------------------------------------------------------------------
-     NEW — Gradient utilities.
-     -------------------------------------------------------------------- */
+  /* ---- Lines and numbers --------------------------------------------- */
 
-  /* Emerald gradient — for action buttons, active states, KPI
-     growth bars. */
-  .house-gradient-emerald {
-    background: linear-gradient(135deg, #10b981 0%, #14b8a6 100%);
+  /* The lifted shadow for things that float over the page: tooltips,
+     info-cards, menus that are not shadcn popovers. */
+  .house-shadow-pop {
+    box-shadow: var(--shadow-pop);
   }
 
-  /* Gold gradient — for hero numeral surfaces if needed (rare; the
-     default is solid gold with metallic glow via .house-num-accent). */
-  .house-gradient-gold {
-    background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%);
+  /* A hairline rule for separating sections. */
+  .house-hairline {
+    background: linear-gradient(to right, transparent, var(--hairline-color), transparent);
+    height: 1px;
   }
 
-  /* Page-level background radial glow — emerald at the top + faint
-     gold to the right. Use on a wrapper div when you want the glow
-     scoped to a section (the body already has its own glow via
-     @layer base). */
+  /* Tabular numbers — NAV, weights, bps columns. */
+  .house-num {
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+  }
+
+  /* ---- Glows --------------------------------------------------------- */
+
+  /* Glow at the top of a section (the sticky header uses this). */
+  .house-glow {
+    background: var(--glow-section);
+  }
   .house-bg-glow {
-    background:
-      radial-gradient(
-        ellipse 80% 50% at 50% 0%,
-        rgba(16, 185, 129, 0.06),
-        transparent 60%
-      ),
-      radial-gradient(
-        ellipse 60% 40% at 80% 20%,
-        rgba(201, 162, 39, 0.04),
-        transparent 60%
-      );
+    background: var(--glow-page);
   }
 
-  /* Gradient text — for hero numerals when you want a metallic gold
-     gradient fill instead of the solid gold + text-shadow. Use
-     sparingly; the default hero treatment is .house-num.text-primary
-     + .house-num-accent. */
+  /* Gold glow for hero numerals. Only the gold ones — targets
+     `.text-gold.house-num`, `.text-primary.house-num` and gold headings. */
+  .house-num-accent,
+  .text-primary.house-num,
+  .text-gold.house-num,
+  h1.text-primary,
+  h1.text-gold,
+  h2.text-primary,
+  h2.text-gold,
+  h3.text-primary,
+  h3.text-gold {
+    text-shadow: var(--hero-text-shadow);
+  }
+
+  /* Metallic gold text for the hero numeral, when wanted. */
   .house-text-gradient-gold {
-    background: linear-gradient(135deg, #d4af37 0%, #c9a227 50%, #b8860b 100%);
+    background: var(--gold-text-gradient);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
     color: transparent;
   }
 
-  /* --------------------------------------------------------------------
-     NEW — Glow + pulse utilities.
-     -------------------------------------------------------------------- */
+  /* ---- Pulses -------------------------------------------------------- */
 
-  /* Pulsing rose glow for the AI-operator-active "live" state
-     (House mode ON). Apply to the operator-role label / chip /
-     panel border. The animation is a soft expanding ring — modern
-     "live" indicator, never Vegas. */
   @keyframes house-pulse-operator {
     0%,
     100% {
-      box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4);
+      box-shadow: 0 0 0 0 rgba(var(--operator-color) / 0.4);
     }
     50% {
-      box-shadow: 0 0 0 8px rgba(244, 63, 94, 0);
+      box-shadow: 0 0 0 8px rgba(var(--operator-color) / 0);
     }
   }
   .house-pulse-operator {
     animation: house-pulse-operator 2s ease-in-out infinite;
   }
 
-  /* Pulsing emerald glow for positive / healthy states (above-target
-     dry powder, allow verdicts, "healthy" KPIs). Slower than the
-     operator pulse — reads as "alive and well" rather than "live
-     and at risk". */
   @keyframes house-pulse-emerald {
     0%,
     100% {
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.3);
+      box-shadow: 0 0 0 0 rgba(var(--pulse-color) / 0.3);
     }
     50% {
-      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+      box-shadow: 0 0 0 6px rgba(var(--pulse-color) / 0);
     }
   }
   .house-pulse-emerald {
     animation: house-pulse-emerald 3s ease-in-out infinite;
   }
 
-  /* Subtle border-glow on hover for interactive cards. Adds an
-     emerald-tinted 1px outer ring + a soft emerald drop shadow so
-     hoverable cards "lift" slightly. */
+  /* Lift on hover for interactive cards. */
   .house-glow-hover {
     transition:
       box-shadow 250ms ease,
@@ -476,18 +509,13 @@
   }
   .house-glow-hover:hover {
     box-shadow:
-      0 0 0 1px rgba(16, 185, 129, 0.2),
-      0 8px 32px rgba(16, 185, 129, 0.08);
-    border-color: rgba(16, 185, 129, 0.25);
+      0 0 0 1px rgba(var(--glow-emerald) / 0.25),
+      0 8px 32px rgba(var(--glow-emerald) / 0.1);
+    border-color: rgba(var(--glow-emerald) / 0.3);
   }
 
-  /* --------------------------------------------------------------------
-     NEW — Shimmer for loading states.
-     -------------------------------------------------------------------- */
+  /* ---- Loading ------------------------------------------------------- */
 
-  /* Animated shimmer — a soft white-tinted sweep across a skeleton
-     surface. Use on placeholder surfaces while data loads. The
-     sweep is slow (1.8s) so it does not feel busy. */
   @keyframes house-shimmer {
     0% {
       background-position: -200% 0;
@@ -497,30 +525,27 @@
     }
   }
   .house-shimmer {
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.03) 0%,
-      rgba(255, 255, 255, 0.08) 50%,
-      rgba(255, 255, 255, 0.03) 100%
-    );
+    background: var(--shimmer-gradient);
     background-size: 200% 100%;
     animation: house-shimmer 1.8s ease-in-out infinite;
   }
 
-  /* ------------------------------------------------------------------
-     Pie-chart container — viewport-relative height so the pie is
-     VERTICALLY CENTERED on screen when the user lands on the Portfolio
-     tab (per eier direction: "it should appear center screen because
-     this shows all assets of the trust"). The container fills the
-     available viewport height after subtracting the sticky header +
-     tabs + heading. KPI strip + positions table sit below the fold
-     (accessible by scrolling). min-height prevents the pie from
-     collapsing on very short screens; max-height prevents absurd
-     sizes on ultra-tall monitors.
-     ------------------------------------------------------------------ */
+  /* ---- Pie chart ----------------------------------------------------- */
+
+  /* Viewport-relative height so the pie is vertically centred on the
+     Portfolio tab when the user lands on it. */
   .house-pie-container {
     height: calc(100vh - 240px);
     min-height: 360px;
     max-height: 760px;
+  }
+}
+
+/* No animation for people who ask the system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .house-pulse-operator,
+  .house-pulse-emerald,
+  .house-shimmer {
+    animation: none;
   }
 }

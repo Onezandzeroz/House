@@ -36,6 +36,7 @@ import {
 import { AdvisoryDashboard } from "@/components/advisory";
 import { MultiPageWizard } from "@/components/onboarding";
 import { AuthModal } from "@/components/auth/auth-modal";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   LivePriceBadge,
   PortfolioView,
@@ -238,6 +239,7 @@ function Dashboard({ email }: { email?: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <FoundationBadge foundation={foundation} />
             <UserBadge email={email} />
+            <ThemeToggle className="text-muted-foreground hover:text-foreground" />
             {trustState.kind === "ok" && (
               <Button
                 type="button"

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { SessionProvider } from "next-auth/react";
+import { ThemeProvider } from "next-themes";
 
 /**
  * NextAuth SessionProvider wrapper (Task 42-45).
@@ -15,6 +16,11 @@ import { SessionProvider } from "next-auth/react";
  *
  * Children pass through unchanged — the layout still owns the page tree,
  * this just adds the React Context that `useSession()` reads from.
+ *
+ * ThemeProvider (next-themes) sits next to it: it keeps the chosen theme
+ * in the browser, follows the system setting until a choice is made, and
+ * puts `class="dark"` on <html> when dark is active. Every colour in
+ * `globals.css` switches on that class.
  */
 
 export interface ProvidersProps {
@@ -22,5 +28,16 @@ export interface ProvidersProps {
 }
 
 export function Providers({ children }: ProvidersProps) {
-  return <SessionProvider>{children}</SessionProvider>;
+  return (
+    <SessionProvider>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        disableTransitionOnChange
+      >
+        {children}
+      </ThemeProvider>
+    </SessionProvider>
+  );
 }

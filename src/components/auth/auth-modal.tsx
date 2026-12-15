@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 /**
  * AuthModal — login/signup surface for unauthenticated visitors
@@ -263,8 +264,12 @@ export function AuthModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      className="flex min-h-screen items-center justify-center bg-background px-4 py-10"
+      className="relative flex min-h-screen items-center justify-center bg-background px-4 py-10"
     >
+      {/* Theme switch — top-right of the screen, outside the card. */}
+      <div className="absolute right-3 top-3">
+        <ThemeToggle className="text-muted-foreground hover:text-foreground" />
+      </div>
       <div
         className="house-glass-strong w-full max-w-md rounded-2xl border border-border/60 p-6 shadow-2xl sm:p-8"
         onKeyDown={handleKeyDown}

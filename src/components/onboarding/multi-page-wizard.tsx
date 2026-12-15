@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 
+import { ThemeToggle } from "@/components/theme-toggle";
+
 import { OnboardingInputSchema } from "@/server/domain/trust";
 
 import {
@@ -353,7 +355,11 @@ export function MultiPageWizard({
                 Family Reserve
               </span>
             </div>
-            <div className="flex items-center gap-3">
+            {/* Wraps on narrow phones: with the theme toggle beside it the
+                group is wider than a 390 px screen, and "Page x of 6" was
+                pushed off the edge. */}
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              <ThemeToggle className="text-muted-foreground hover:text-foreground" />
               <Button
                 type="button"
                 variant="outline"
