@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Geist, Geist_Mono, Cormorant_Garamond } from "next/font/google";
+import da from "../../messages/da.json";
+import en from "../../messages/en.json";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { Providers } from "@/components/providers/providers";
+import { LOCALE_COOKIE, localeFromCookie, type Locale } from "@/i18n/config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,20 +44,30 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({
+/** Every language's texts. Danish is the pattern the others follow. */
+const messages: Record<Locale, typeof da> = { da, en };
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // The language comes from the cookie so the texts and `lang` are right
+  // on the first paint. Reading it makes every page render on request
+  // instead of ahead of time — House is one page behind a login, so
+  // nothing is lost by that.
+  const store = await cookies();
+  const locale = localeFromCookie(store.get(LOCALE_COOKIE)?.value);
+
   // No theme class here on purpose: next-themes (see Providers) adds
   // `dark` to <html> before the first paint, from the stored choice or
   // the system setting. `suppressHydrationWarning` covers that change.
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} antialiased bg-background text-foreground`}
       >
-        <Providers>
+        <Providers locale={locale} messages={messages[locale]}>
           {children}
           <Toaster />
         </Providers>

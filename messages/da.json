@@ -1,0 +1,13 @@
+{
+  "theme": {
+    "label": "Tema",
+    "light": "Lys",
+    "dark": "Mørk",
+    "system": "System"
+  },
+  "language": {
+    "label": "Sprog",
+    "da": "Dansk",
+    "en": "English"
+  }
+}

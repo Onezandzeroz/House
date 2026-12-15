@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTheme } from "next-themes";
+import { useTranslations } from "next-intl";
 import { Monitor, Moon, Sun } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -22,21 +23,25 @@ import {
  * component is placed in the header, the onboarding wizard and the
  * sign-in card.
  *
+ * The names of the three choices are texts like any other (the "theme"
+ * group in messages/); `label` is the key to look them up by.
+ *
  * Until the component has mounted, `theme` is undefined (the server
  * does not know the stored choice). The System icon is shown then, so
  * the server and the browser render the same markup.
  */
 
 const OPTIONS = [
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
-  { value: "system", label: "System", Icon: Monitor },
+  { value: "light", label: "light", Icon: Sun },
+  { value: "dark", label: "dark", Icon: Moon },
+  { value: "system", label: "system", Icon: Monitor },
 ] as const;
 
 type ThemeValue = (typeof OPTIONS)[number]["value"];
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { theme, setTheme } = useTheme();
+  const t = useTranslations("theme");
 
   const current = OPTIONS.find((option) => option.value === theme);
   const CurrentIcon = current?.Icon ?? Monitor;
@@ -49,8 +54,8 @@ export function ThemeToggle({ className }: { className?: string }) {
           variant="ghost"
           size="icon"
           className={className}
-          aria-label="Theme"
-          title="Theme"
+          aria-label={t("label")}
+          title={t("label")}
         >
           <CurrentIcon className="size-4" aria-hidden />
         </Button>
@@ -63,7 +68,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           {OPTIONS.map(({ value, label, Icon }) => (
             <DropdownMenuRadioItem key={value} value={value}>
               <Icon className="size-4" aria-hidden />
-              {label}
+              {t(label)}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageToggle } from "@/components/language-toggle";
 
 /**
  * AuthModal — login/signup surface for unauthenticated visitors
@@ -266,8 +267,9 @@ export function AuthModal() {
       aria-labelledby="auth-modal-title"
       className="relative flex min-h-screen items-center justify-center bg-background px-4 py-10"
     >
-      {/* Theme switch — top-right of the screen, outside the card. */}
-      <div className="absolute right-3 top-3">
+      {/* Language and theme — top-right of the screen, outside the card. */}
+      <div className="absolute right-3 top-3 flex items-center gap-1">
+        <LanguageToggle className="text-muted-foreground hover:text-foreground" />
         <ThemeToggle className="text-muted-foreground hover:text-foreground" />
       </div>
       <div

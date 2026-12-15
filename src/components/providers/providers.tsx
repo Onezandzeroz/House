@@ -2,7 +2,10 @@
 
 import * as React from "react";
 import { SessionProvider } from "next-auth/react";
+import { NextIntlClientProvider, type Messages } from "next-intl";
 import { ThemeProvider } from "next-themes";
+
+import type { Locale } from "@/i18n/config";
 
 /**
  * NextAuth SessionProvider wrapper (Task 42-45).
@@ -21,13 +24,21 @@ import { ThemeProvider } from "next-themes";
  * in the browser, follows the system setting until a choice is made, and
  * puts `class="dark"` on <html> when dark is active. Every colour in
  * `globals.css` switches on that class.
+ *
+ * NextIntlClientProvider hands the language and its texts to
+ * `useTranslations()` everywhere below. Both come from the root layout,
+ * which reads the language from the cookie (see src/i18n/config.ts).
  */
 
 export interface ProvidersProps {
   children: React.ReactNode;
+  /** The language the layout chose for this visitor. */
+  locale: Locale;
+  /** That language's texts. */
+  messages: Messages;
 }
 
-export function Providers({ children }: ProvidersProps) {
+export function Providers({ children, locale, messages }: ProvidersProps) {
   return (
     <SessionProvider>
       <ThemeProvider
@@ -36,7 +47,9 @@ export function Providers({ children }: ProvidersProps) {
         enableSystem
         disableTransitionOnChange
       >
-        {children}
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          {children}
+        </NextIntlClientProvider>
       </ThemeProvider>
     </SessionProvider>
   );
