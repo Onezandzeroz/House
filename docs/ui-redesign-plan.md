@@ -26,6 +26,7 @@ Godkendt af dig 15. december 2026 med syv beslutninger (afsnit 11). Skrevet med 
 - Hvert aktiv har sin egen farve, så piehartet giver overblik.
 - Piehartet skal stå midt på skærmen, når man lander på siden, "for det viser alle trustens aktiver".
 - Guld er værdi (NAV), smaragd er handling, og der er ikke indigo eller blå i House' egne farver.
+- Alt, der hører sammen, står i linje. Knapper, tekstbokse og tekst i samme række eller kolonne flugter, og intet falder uden for sin plads (dit krav 16. december 2026, se afsnit 8).
 
 ---
 
@@ -64,7 +65,7 @@ Jeg har set appen (skærmbilleder ved 1440×900 og 390×844) og læst koden samm
 - **Teksten er for lille.** Omkring 270 steder er teksten under 12 px, helt ned til 8 px.
 - **Farve uden betydning.** Glas, glow og gradienter overalt gør det svært at se, hvad der er vigtigt.
 - **"Reset trust" står ved siden af "Add funds".** En farlig handling ved siden af en hverdagshåndling.
-- **Død kode.** Fire komponenter på næsten 1.900 linjer vises aldrig: PositionsTable, PortfolioLegend, AllocationAdviceTable og ArchitectureOverview.
+- **Død kode.** Fire komponenter på næsten 1.900 linjer vises aldrig: PositionsTable, PortfolioLegend, AllocationAdviceTable og ArchitectureOverview. (PortfolioLegend er slettet under fase 0b.)
 
 ---
 
@@ -91,6 +92,7 @@ House beholder sin identitet: champagneguld og smaragd, "House"-ordmærket og se
 | 9 | **Ro i bevægelse** | 150–250 ms overgange. Ingen uendelige pulser undtagen en lille "Live"-prik. Respekterer systemets "reducér bevægelse". |
 | 10 | **Ærlig tekst** | Kun det, koden kan. Ingen udviklerbeskeder. |
 | 11 | **To sprog, ét indhold** | Dansk som standard og engelsk som valg. Samme betydning på begge, bare oversat. Layoutet er tjekket på dansk, fordi danske ord er længere. |
+| 12 | **Alt i linje** | Knapper, felter, etiketter og tal, der hører til samme række eller kolonne, flugter. Det tjekkes ved at måle kanterne, ikke med øjet. Intet klippes og intet hænger uden for sit kort. |
 
 **Aftale om teksten om AI, kill switch og policy engine (din beslutning 5):** Det nye UI viser kun det, koden kan i dag. Funktioner, der ikke er bygget, får teksten "Ikke bygget endnu" (på engelsk "Not built yet") i stedet for at ligne noget, der virker. Det gælder "AI-operatør"-panelet, "Safety protocol"-kortet med de otte kontroller, rådenes påstand om at "policy engine har verificeret handleren" og tilsvarende.
 
@@ -263,6 +265,20 @@ I dag er der tre faner, og opsætningen er gemt i en smal dialog bag et tandhjul
 
 **Afstande:** 4, 8, 12, 16, 24, 32, 48 og 64 px. **Hjørner:** 12 px på kort, 8 px på knapper og felter, og runde chips.
 
+### Alt i linje (dit krav 16. december 2026)
+
+Elementer, der hører til samme række eller kolonne, skal stå perfekt i linje. Der må ikke være forskudte knapper og tekstbokser, og intet må falde mærkeligt uden for sin plads. Reglen gælder i alle faser.
+
+**Sådan tjekkes det:** I browseren måles kanten (overkant, underkant, venstre og højre) på elementer, der hører sammen, ved 390, 768 og 1440 px i begge temaer og begge sprog. Øjemål er ikke nok. En række felter af forskellig højde deler én underkant, og en hjælpelinje under ét felt må ikke skubbe det felt ud af linjen.
+
+**Hvad der gøres, når noget ikke står i linje:** En lille, lokal ting rettes i den fase, hvor den mødes. Noget, der hører til en skærm, som alligevel bygges om, kommer på listen her og rettes i den fase.
+
+**Listen (16. december 2026).** Alle skærme gennemgås for linje i fase 0c; der kommer mere på listen, når de måles.
+
+- Guidens aktivrækker: feltet for indgangsprisen står over de andre felter, fordi dens omkostningstip hænger under den. Rettes i fase 5, hvor guiden bygges om.
+- Nøgletallet "Tør krudt" på mobil: statuschip og bps-tal flugter ikke lodret. Rettes i fase 1, hvor nøgletallene bygges om.
+- Piehartets info-kort overlapper hinanden i toppen (XLM, SOL og FLR). Rettes i fase 1.
+
 ---
 
 ## 9. Faser
@@ -272,7 +288,7 @@ Jeg stopper efter hver fase og venter på "fortsæt".
 | Fase | Hvad | Resultat |
 |---|---|---|
 | **0a. Fundament og tema** — *bygget 15. december 2026* | Tokens i tre lag med lys og mørk værdi til alle. Temaskift (Light, Dark, System) i headeren, i guiden og på login. Diagramfarver til begge temaer. `.house-*`-hjælperne til begge temaer. Kontrast-tjek som automatisk test | Hele appen virker i light og dark. Samme layout som i dag. Mørk tilstand ser ud som før, bortset fra at teksten i piehartets skiver nu er læsbar. |
-| **0b. Læsbarhed og sprog-grundlag** | Typeskalaen. Al tekst under 12 px erstattes. Fælles format for tal og datoer pr. sprog. Sprogskift med dansk som standard, og appens skal (navigation, header, footer, login) på begge sprog | Tekst og tal er læsbare og ens. Sproget kan skiftes. |
+| **0b. Læsbarhed og sprog-grundlag** — *bygget 15.–16. december 2026* | Typeskalaen. Al tekst under 12 px erstattes. Fælles format for tal og datoer pr. sprog. Sprogskift med dansk som standard, og appens skal (navigation, header, footer, login) på begge sprog. Tilføjet undervejs: sprogkontakten i headeren, i guiden og på login, og en automatisk test, der tjekker teksterne | Tekst og tal er læsbare og ens overalt. Sproget kan skiftes, og valget huskes i browseren. |
 | **0c. Hele appen på dansk** — *tilføjet 15. december 2026* | Alle resterende tekster på dansk og engelsk i to tekstfiler. En automatisk test, at ingen tekst står hårdkodet i en skærm | Skiftet mellem dansk og engelsk virker overalt. |
 | **1. Overblik med piehartet** | Ny forside: piehartet centreret, NAV i midten, info-kort uden overlap, detaljepanel, tastatur, liste-version og mobil. Teksterne omskrives på begge sprog | Piehartet er appens centrum. |
 | **2. Navigation og Trust** | Ny navigation og skal. Indstillings-dialogen bliver til Trust-visningen i fuld bredde. "Reset trust" flyttes. Tekst om AI og policy engine bliver sand, på begge sprog | Alle fem visninger er lette at komme til. |
@@ -293,6 +309,7 @@ Jeg stopper efter hver fase og venter på "fortsæt".
 
 - `bun run typecheck`, `bun run lint`, `bun test` og `bun run build`, som ved MCP-arbejdet.
 - Skærmbilleder af alle ændrede skærme i **både** light og dark ved **390, 768 og 1440 px**.
+- Måling af, at elementer i samme række og kolonne står i linje (afsnit 8).
 - Kontrastmåling af tokens i begge temaer (automatisk test fra fase 0a).
 - Gennemgang med kun tastaturet og med "reducér bevægelse" slået til.
 - Commit pr. logisk ændring, scanning for hemmeligheder, push og derefter House Local.
@@ -301,7 +318,7 @@ Jeg stopper efter hver fase og venter på "fortsæt".
 
 | Risiko | Håndtering |
 |---|---|
-| Adfærden ændres ved et uheld | API'er og serverkode røres ikke. Alle test skal bestå (265 efter fase 0a). Hver fase ses igennem i appen med demokontoen. |
+| Adfærden ændres ved et uheld | API'er og serverkode røres ikke. Alle test skal bestå (302 efter fase 0b). Hver fase ses igennem i appen med demokontoen. |
 | Dansk tekst er længere end engelsk | Hver skærm ses på dansk ved 390, 768 og 1440 px, før den lægges ud. Etiketter må bryde linjen i stedet for at blive klippet. |
 | Død kode slettes | Sker først i fase 6. Det kan altid hentes tilbage fra Gits historik. |
 | Browserpakken vokser | Trin 2b tilføjede 63 kB til den pakke, browseren henter. Størrelsen måles før og efter hver fase. |
@@ -378,4 +395,4 @@ Arbejdet står klar til at blive taget op igen:
 | 5 | `auth-modal.tsx`, `onboarding/*` |
 | 6 | Bevægelse, fokus, død kode, README med skærmbilleder |
 
-Død kode, der kan fjernes i fase 6: `portfolio-legend.tsx`, `allocation-advice-table.tsx`, `architecture-overview.tsx` og `positions-table.tsx`, hvis den ikke genbruges.
+Død kode, der kan fjernes i fase 6: `allocation-advice-table.tsx`, `architecture-overview.tsx` og `positions-table.tsx`, hvis den ikke genbruges. (`portfolio-legend.tsx` blev slettet i fase 0b, fordi den aldrig blev vist.)
