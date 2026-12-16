@@ -975,5 +975,108 @@
       "label": "Bottom line",
       "asOf": "as of"
     }
+  },
+  "history": {
+    "title": "History",
+    "lead": "Snapshots of the net asset value over time, and the log of decisions.",
+    "takeSnapshot": "Take snapshot",
+    "trustGone": "The trust no longer exists.",
+    "chart": {
+      "malformed": "Malformed snapshots response.",
+      "takeFailed": "Could not take snapshot",
+      "taken": "Snapshot taken",
+      "takenBody": "Net asset value recorded at {nav}. The chart now includes this point.",
+      "loadFailed": "Could not load NAV history",
+      "loadFailedBody": "The route <code>/api/trust/snapshots</code> returned an error.",
+      "emptyTitle": "No history yet",
+      "emptyKicker": "First NAV snapshot",
+      "emptyBody": "A snapshot records the net asset value at a moment in time. The chart draws once there is at least one snapshot. Taking a snapshot computes the net asset value from the live prices (or the reference prices when the live sources do not answer) and records the drawdown from the peak.",
+      "takeFirst": "Take first snapshot",
+      "chartTitle": "NAV history",
+      "range": "{count, plural, one {# snapshot} other {# snapshots}} · {from} → {to}",
+      "latest": "Latest NAV",
+      "chartAria": "NAV history line chart",
+      "drawdown": "Drawdown {value}"
+    },
+    "log": {
+      "title": "Decision log",
+      "lead": "The trust's decisions, newest first. Click a row to see its stored context and fill data.",
+      "reloadAria": "Reload decision log",
+      "reload": "Reload",
+      "export": "Export CSV",
+      "loadFailed": "Could not load the decision log",
+      "loadFailedBody": "The route <code>/api/trust/decisions</code> returned an error.",
+      "malformed": "Malformed decisions response.",
+      "none": "No decisions logged yet. House does not trade and has no policy engine, so nothing writes decisions to this log yet.",
+      "nothingTitle": "Nothing to export",
+      "nothingBody": "The decision log is empty.",
+      "exported": "CSV exported",
+      "exportedBody": "{count} decisions written to the file.",
+      "verdict": {
+        "policy-accept": "Policy accept",
+        "policy-reject": "Policy reject",
+        "user-approve": "User approved",
+        "user-reject": "User rejected",
+        "signer-error": "Signer error",
+        "filled": "Filled",
+        "expired": "Expired",
+        "kill-switched": "Kill-switched"
+      },
+      "side": {
+        "buy": "Buy",
+        "sell": "Sell",
+        "stake": "Stake",
+        "unstake": "Unstake",
+        "transfer-to-stables": "→ Stables"
+      },
+      "reason": {
+        "drift-rebalance": "Drift rebalance",
+        "drawdown-de-risk": "Drawdown de-risk",
+        "scheduled-rebalance": "Scheduled rebalance",
+        "ai-proposal": "AI proposal",
+        "user-approve": "User approve"
+      },
+      "status": {
+        "pending": "Pending",
+        "policy-rejected": "Policy rejected",
+        "user-rejected": "User rejected",
+        "signed": "Signed",
+        "filled": "Filled",
+        "expired": "Expired",
+        "kill-switched": "Kill-switched"
+      },
+      "column": {
+        "date": "Date",
+        "intent": "Intent",
+        "verdict": "Verdict",
+        "reason": "Reason",
+        "venue": "Venue",
+        "entryExit": "Entry/Exit",
+        "notional": "Notional",
+        "status": "Status"
+      },
+      "entryExitInfo": "Per-unit fill price. Entry is logged when the intent opens a position (buy / stake). Exit is logged when it closes one (sell / unstake). Other verdicts show “--”.",
+      "ago": "{relative} ago",
+      "entry": "Entry",
+      "exit": "Exit",
+      "field": {
+        "intentId": "Intent id",
+        "clientId": "Client id",
+        "bookId": "Book id",
+        "maxSlippage": "Max slippage (bps)",
+        "origin": "Origin",
+        "expiresAt": "Expires at",
+        "signatureId": "Signature id",
+        "createdAt": "Created at",
+        "decisionId": "Decision id",
+        "policyContext": "Policy context snapshot",
+        "fillData": "Fill data",
+        "price": "Price",
+        "fee": "Fee",
+        "slippage": "Slippage (bps)",
+        "quantity": "Quantity",
+        "filledAt": "Filled at"
+      }
+    }
   }
 }

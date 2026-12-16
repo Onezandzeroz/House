@@ -24,6 +24,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { useChartTheme } from "@/hooks/use-chart-theme";
 import { useFormat } from "@/hooks/use-format";
+import { useTranslations } from "next-intl";
 import type { ChartTheme } from "@/components/portfolio/types";
 
 /** Line, axis and label colours per theme. Light uses the darker emerald
@@ -125,6 +126,7 @@ export interface NavHistoryChartProps {
 
 export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
   const fmt = useFormat();
+  const t = useTranslations("history");
   const [state, setState] = React.useState<LoadState>({
     kind: "loading",
   });
@@ -147,7 +149,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
           "error" in data &&
           data.error === "no-trust"
         ) {
-          setState({ kind: "error", message: "The trust no longer exists." });
+          setState({ kind: "error", message: t("trustGone") });
           return;
         }
         const msg =
@@ -158,7 +160,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
         return;
       }
       if (!data || typeof data !== "object" || !("snapshots" in data)) {
-        setState({ kind: "error", message: "Malformed snapshots response." });
+        setState({ kind: "error", message: t("chart.malformed") });
         return;
       }
       const payload = data as SnapshotsResponse;
@@ -169,7 +171,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
         message: err instanceof Error ? err.message : String(err),
       });
     }
-  }, []);
+  }, [t]);
 
   React.useEffect(() => {
     void refetch();
@@ -190,7 +192,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
           data && "message" in data && typeof data.message === "string"
             ? data.message
             : `HTTP ${res.status} ${res.statusText}`;
-        toast.error("Could not take snapshot", { description: msg });
+        toast.error(t("chart.takeFailed"), { description: msg });
         return;
       }
       const snap =
@@ -198,17 +200,17 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
           ? data.snapshot
           : undefined;
       const navStr = snap ? fmt.money(snap.nav) : "—";
-      toast.success("Snapshot taken", {
-        description: `NAV recorded at ${navStr} — the chart now includes this point.`,
+      toast.success(t("chart.taken"), {
+        description: t("chart.takenBody", { nav: navStr }),
       });
       await refetch();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      toast.error("Could not take snapshot", { description: msg });
+      toast.error(t("chart.takeFailed"), { description: msg });
     } finally {
       setTaking(false);
     }
-  }, [refetch]);
+  }, [refetch, fmt, t]);
 
   if (state.kind === "loading") {
     return <NavChartSkeleton />;
@@ -218,10 +220,12 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
     return (
       <Alert variant="destructive">
         <AlertCircle className="size-4" aria-hidden />
-        <AlertTitle>Could not load NAV history</AlertTitle>
+        <AlertTitle>{t("chart.loadFailed")}</AlertTitle>
         <AlertDescription>
           <p>
-            The BFF route <code>/api/trust/snapshots</code> returned an error.
+            {t.rich("chart.loadFailedBody", {
+              code: (chunks) => <code>{chunks}</code>,
+            })}
           </p>
           <p className="mt-1 font-mono text-xs">{state.message}</p>
         </AlertDescription>
@@ -238,22 +242,19 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
             className="size-20 rounded-full"
             style={{
               background:
-                "radial-gradient(circle at 50% 50%, ${colors.halo}, transparent 70%)",
+                `radial-gradient(circle at 50% 50%, ${colors.halo}, transparent 70%)`,
             }}
           />
           <div className="flex flex-col gap-1">
             <h2 className="font-serif text-2xl font-bold tracking-tight text-primary">
-              No history yet
+              {t("chart.emptyTitle")}
             </h2>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              First NAV snapshot
+              {t("chart.emptyKicker")}
             </p>
           </div>
           <p className="max-w-lg text-sm leading-relaxed text-muted-foreground">
-            Snapshots record the book&apos;s NAV at a moment in time. The
-            chart draws once there is at least one snapshot. Taking a
-            snapshot computes the NAV from live CoinGecko prices (or the
-            fallback reference prices) + records the drawdown from peak.
+            {t("chart.emptyBody")}
           </p>
           <Button
             size="lg"
@@ -265,7 +266,7 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
             ) : (
               <Camera className="size-4" aria-hidden />
             )}
-            Take first snapshot
+            {t("chart.takeFirst")}
           </Button>
         </CardContent>
       </Card>
@@ -300,12 +301,14 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
         <header className="flex flex-wrap items-end justify-between gap-2">
           <div className="flex flex-col gap-1">
             <h2 className="font-serif text-xl font-bold tracking-tight text-foreground">
-              NAV history
+              {t("chart.chartTitle")}
             </h2>
             <p className="text-xs text-muted-foreground">
-              {data.length} snapshot{data.length === 1 ? "" : "s"} ·{" "}
-              {first ? fmt.date(first.snapshotAt) : "—"} →{" "}
-              {latest ? fmt.date(latest.snapshotAt) : "—"}
+              {t("chart.range", {
+                count: data.length,
+                from: first ? fmt.date(first.snapshotAt) : "—",
+                to: latest ? fmt.date(latest.snapshotAt) : "—",
+              })}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -330,12 +333,12 @@ export function NavHistoryChart({ refreshKey = 0 }: NavHistoryChartProps) {
               variant="outline"
               className="bg-primary/10 text-primary border-primary/40"
             >
-              Latest NAV{" "}
+              {t("chart.latest")}{" "}
               <span className="ml-1 house-num">{fmt.money(latest?.navRaw ?? "0")}</span>
             </Badge>
           </div>
         </header>
-        <div className="h-[300px] w-full" aria-label="NAV history line chart">
+        <div className="h-[300px] w-full" aria-label={t("chart.chartAria")}>
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={data}
@@ -420,6 +423,7 @@ interface NavChartTooltipProps {
 
 function NavChartTooltip({ active, payload }: NavChartTooltipProps) {
   const fmt = useFormat();
+  const t = useTranslations("history");
   if (!active || !payload || payload.length === 0) return null;
   const row = payload[0]?.payload;
   if (!row) return null;
@@ -432,7 +436,7 @@ function NavChartTooltip({ active, payload }: NavChartTooltipProps) {
         {fmt.money(row.navRaw)}
       </p>
       <p className="mt-0.5 text-xs text-muted-foreground house-num">
-        Drawdown {fmt.bps(row.drawdownBps)}
+        {t("chart.drawdown", { value: fmt.bps(row.drawdownBps) })}
       </p>
     </div>
   );

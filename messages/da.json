@@ -975,5 +975,108 @@
       "label": "Konklusion",
       "asOf": "pr."
     }
+  },
+  "history": {
+    "title": "Historik",
+    "lead": "Øjebliksbilleder af porteføljeværdien over tid og loggen over beslutninger.",
+    "takeSnapshot": "Tag øjebliksbillede",
+    "trustGone": "Trusten findes ikke længere.",
+    "chart": {
+      "malformed": "Svaret fra serveren var ikke som forventet.",
+      "takeFailed": "Kunne ikke tage øjebliksbilledet",
+      "taken": "Øjebliksbillede taget",
+      "takenBody": "Porteføljeværdien er gemt som {nav}. Kurven omfatter nu punktet.",
+      "loadFailed": "Kunne ikke hente historikken",
+      "loadFailedBody": "Ruten <code>/api/trust/snapshots</code> gav en fejl.",
+      "emptyTitle": "Ingen historik endnu",
+      "emptyKicker": "Første øjebliksbillede",
+      "emptyBody": "Et øjebliksbillede gemmer porteføljeværdien på et tidspunkt. Kurven tegnes, når der er mindst ét billede. Når du tager et billede, beregnes porteføljeværdien fra de aktuelle priser (eller referencepriserne, hvis de live-kilder ikke svarer), og faldet fra toppen gemmes.",
+      "takeFirst": "Tag det første øjebliksbillede",
+      "chartTitle": "Porteføljeværdiens historik",
+      "range": "{count, plural, one {# øjebliksbillede} other {# øjebliksbilleder}} · {from} → {to}",
+      "latest": "Seneste porteføljeværdi",
+      "chartAria": "Kurve over porteføljeværdien",
+      "drawdown": "Fald fra toppen {value}"
+    },
+    "log": {
+      "title": "Beslutningslog",
+      "lead": "Trustens beslutninger, nyeste først. Klik på en række for at se den gemte kontekst og udfyldelsesdata.",
+      "reloadAria": "Indlæs beslutningsloggen igen",
+      "reload": "Genindlæs",
+      "export": "Eksportér CSV",
+      "loadFailed": "Kunne ikke hente beslutningsloggen",
+      "loadFailedBody": "Ruten <code>/api/trust/decisions</code> gav en fejl.",
+      "malformed": "Svaret fra serveren var ikke som forventet.",
+      "none": "Ingen beslutninger er logget endnu. House handler ikke og har ingen policymotor, så intet skriver beslutninger til loggen endnu.",
+      "nothingTitle": "Intet at eksportere",
+      "nothingBody": "Beslutningsloggen er tom.",
+      "exported": "CSV eksporteret",
+      "exportedBody": "{count} beslutninger skrevet til filen.",
+      "verdict": {
+        "policy-accept": "Reglerne godkendte",
+        "policy-reject": "Reglerne afviste",
+        "user-approve": "Ejer godkendte",
+        "user-reject": "Ejer afviste",
+        "signer-error": "Fejl ved signering",
+        "filled": "Udført",
+        "expired": "Udløbet",
+        "kill-switched": "Stoppet af kill switch"
+      },
+      "side": {
+        "buy": "Køb",
+        "sell": "Salg",
+        "stake": "Staking",
+        "unstake": "Staking stoppet",
+        "transfer-to-stables": "→ stablecoins"
+      },
+      "reason": {
+        "drift-rebalance": "Genbalancering ved afvigelse",
+        "drawdown-de-risk": "Mindre risiko ved fald",
+        "scheduled-rebalance": "Planlagt genbalancering",
+        "ai-proposal": "AI-forslag",
+        "user-approve": "Ejer godkendte"
+      },
+      "status": {
+        "pending": "Afventer",
+        "policy-rejected": "Afvist af reglerne",
+        "user-rejected": "Afvist af ejer",
+        "signed": "Signeret",
+        "filled": "Udført",
+        "expired": "Udløbet",
+        "kill-switched": "Stoppet af kill switch"
+      },
+      "column": {
+        "date": "Dato",
+        "intent": "Handling",
+        "verdict": "Afgørelse",
+        "reason": "Begrundelse",
+        "venue": "Sted",
+        "entryExit": "Indgang/udgang",
+        "notional": "Beløb",
+        "status": "Status"
+      },
+      "entryExitInfo": "Pris pr. enhed ved udfyldelsen. Indgang noteres, når en handling åbner en position (køb / staking). Udgang noteres, når en handling lukker en (salg / staking stoppet). Andre afgørelser viser “--”.",
+      "ago": "{relative} siden",
+      "entry": "Indgang",
+      "exit": "Udgang",
+      "field": {
+        "intentId": "Handlings-id",
+        "clientId": "Klient-id",
+        "bookId": "Bog-id",
+        "maxSlippage": "Maks. afvigelse (bps)",
+        "origin": "Oprindelse",
+        "expiresAt": "Udløber",
+        "signatureId": "Signatur-id",
+        "createdAt": "Oprettet",
+        "decisionId": "Afgørelses-id",
+        "policyContext": "Konteksten på afgørelsestidspunktet",
+        "fillData": "Udfyldelsesdata",
+        "price": "Pris",
+        "fee": "Gebyr",
+        "slippage": "Afvigelse (bps)",
+        "quantity": "Mængde",
+        "filledAt": "Udfyldt"
+      }
+    }
   }
 }

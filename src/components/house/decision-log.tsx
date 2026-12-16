@@ -34,12 +34,11 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useFormat } from "@/hooks/use-format";
+import { useTranslations } from "next-intl";
 
 import type {
   Intent,
-  IntentReasonCode,
   IntentSide,
-  IntentStatus,
 } from "@/server/domain/intent";
 import type { DecisionLogKind } from "@/server/domain/decision-log";
 
@@ -118,72 +117,42 @@ type LoadState =
 // Verdict chip metadata — color + short label per DecisionLogKind.
 // ---------------------------------------------------------------------------
 
-const VERDICT_META: Record<DecisionLogKind, { label: string; chip: string }> = {
+const VERDICT_META: Record<DecisionLogKind, { chip: string }> = {
   "policy-accept": {
-    label: "Policy accept",
     chip: "bg-allow/15 text-allow-foreground border-allow/40",
   },
   "policy-reject": {
-    label: "Policy reject",
     chip: "bg-reject/15 text-reject-foreground border-reject/40",
   },
   "user-approve": {
-    label: "User approved",
     chip: "bg-allow/15 text-allow-foreground border-allow/40",
   },
   "user-reject": {
-    label: "User rejected",
     chip: "bg-warn/15 text-warn-foreground border-warn/40",
   },
   "signer-error": {
-    label: "Signer error",
     chip: "bg-reject/15 text-reject-foreground border-reject/40",
   },
   filled: {
-    label: "Filled",
     chip: "bg-allow/15 text-allow-foreground border-allow/40",
   },
   expired: {
-    label: "Expired",
     chip: "bg-muted text-muted-foreground border-border/60",
   },
   "kill-switched": {
-    label: "Kill-switched",
     chip: "bg-reject/15 text-reject-foreground border-reject/40",
   },
 };
 
-const SIDE_LABEL: Record<IntentSide, string> = {
-  buy: "Buy",
-  sell: "Sell",
-  stake: "Stake",
-  unstake: "Unstake",
-  "transfer-to-stables": "→ Stables",
-};
-
-const REASON_LABEL: Record<IntentReasonCode, string> = {
-  "drift-rebalance": "Drift rebalance",
-  "drawdown-de-risk": "Drawdown de-risk",
-  "scheduled-rebalance": "Scheduled rebalance",
-  "ai-proposal": "AI proposal",
-  "user-approve": "User approve",
-};
-
-const STATUS_LABEL: Record<IntentStatus, string> = {
-  pending: "Pending",
-  "policy-rejected": "Policy rejected",
-  "user-rejected": "User rejected",
-  signed: "Signed",
-  filled: "Filled",
-  expired: "Expired",
-  "kill-switched": "Kill-switched",
-};
+// The name of a verdict, a side, a reason and a status is a text:
+// "history.log.<verdict|side|reason|status>.<id>".
 
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
 export function DecisionLog() {
+  const t = useTranslations("history");
   const [state, setState] = React.useState<LoadState>({ kind: "loading" });
   const [expandedId, setExpandedId] = React.useState<string | null>(null);
   const [sortDir, setSortDir] = React.useState<"asc" | "desc">("desc");
@@ -207,7 +176,7 @@ export function DecisionLog() {
         ) {
           setState({
             kind: "error",
-            message: "The trust no longer exists.",
+            message: t("trustGone"),
           });
           return;
         }
@@ -219,7 +188,7 @@ export function DecisionLog() {
         return;
       }
       if (!data || typeof data !== "object" || !("decisions" in data)) {
-        setState({ kind: "error", message: "Malformed decisions response." });
+        setState({ kind: "error", message: t("log.malformed") });
         return;
       }
       const payload = data as DecisionsResponse;
@@ -230,7 +199,7 @@ export function DecisionLog() {
         message: err instanceof Error ? err.message : String(err),
       });
     }
-  }, []);
+  }, [t]);
 
   React.useEffect(() => {
     void refetch();
@@ -253,17 +222,17 @@ export function DecisionLog() {
 
   const handleExport = React.useCallback(() => {
     if (state.kind !== "ok" || state.rows.length === 0) {
-      toast.info("Nothing to export", {
-        description: "The decision log is empty.",
+      toast.info(t("log.nothingTitle"), {
+        description: t("log.nothingBody"),
       });
       return;
     }
     const csv = buildCsv(state.rows);
     downloadCsv(csv, `decisions-${new Date().toISOString().slice(0, 10)}.csv`);
-    toast.success("CSV exported", {
-      description: `${state.rows.length} decisions written to the file.`,
+    toast.success(t("log.exported"), {
+      description: t("log.exportedBody", { count: state.rows.length }),
     });
-  }, [state]);
+  }, [state, t]);
 
   return (
     <Card className="relative overflow-hidden">
@@ -271,22 +240,19 @@ export function DecisionLog() {
         <header className="flex flex-wrap items-end justify-between gap-2">
           <div className="flex flex-col gap-1">
             <h2 className="font-serif text-xl font-bold tracking-tight text-foreground">
-              Decision log
+              {t("log.title")}
             </h2>
-            <p className="text-xs text-muted-foreground">
-              Audit trail of every accepted or rejected intent. Click a row
-              to expand the policy-context snapshot.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("log.lead")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
               variant="ghost"
               onClick={() => void refetch()}
-              aria-label="Reload decision log"
+              aria-label={t("log.reloadAria")}
             >
               <RefreshCw className="size-4" aria-hidden />
-              Reload
+              {t("log.reload")}
             </Button>
             <Button
               size="sm"
@@ -295,7 +261,7 @@ export function DecisionLog() {
               disabled={state.kind !== "ok" || state.rows.length === 0}
             >
               <FileDown className="size-4" aria-hidden />
-              Export CSV
+              {t("log.export")}
             </Button>
           </div>
         </header>
@@ -305,11 +271,12 @@ export function DecisionLog() {
         {state.kind === "error" && (
           <Alert variant="destructive">
             <AlertCircle className="size-4" aria-hidden />
-            <AlertTitle>Could not load the decision log</AlertTitle>
+            <AlertTitle>{t("log.loadFailed")}</AlertTitle>
             <AlertDescription>
               <p>
-                The BFF route <code>/api/trust/decisions</code> returned an
-                error.
+                {t.rich("log.loadFailedBody", {
+                  code: (chunks) => <code>{chunks}</code>,
+                })}
               </p>
               <p className="mt-1 font-mono text-xs">{state.message}</p>
             </AlertDescription>
@@ -318,8 +285,7 @@ export function DecisionLog() {
 
         {state.kind === "ok" && sortedRows.length === 0 && (
           <p className="rounded-md border border-dashed border-border/60 px-3 py-6 text-center text-sm text-muted-foreground">
-            No decisions logged yet. Decisions are written when the policy
-            engine or the owner accepts / rejects an intent.
+            {t("log.none")}
           </p>
         )}
 
@@ -337,44 +303,41 @@ export function DecisionLog() {
                       onClick={toggleSort}
                       className="h-auto p-0 text-xs uppercase tracking-widest text-muted-foreground hover:bg-transparent hover:text-foreground"
                     >
-                      Date
+                      {t("log.column.date")}
                       {sortDir === "asc" ? " ↑" : " ↓"}
                     </Button>
                   </TableHead>
                   <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
-                    Intent
+                    {t("log.column.intent")}
                   </TableHead>
                   <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
-                    Verdict
+                    {t("log.column.verdict")}
                   </TableHead>
                   <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
-                    Reason
+                    {t("log.column.reason")}
                   </TableHead>
                   <TableHead className="text-xs uppercase tracking-widest text-muted-foreground">
-                    Venue
+                    {t("log.column.venue")}
                   </TableHead>
                   <TableHead className="text-right text-xs uppercase tracking-widest text-muted-foreground">
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <span className="cursor-default underline-offset-2 hover:underline">
-                          Entry/Exit
+                          {t("log.column.entryExit")}
                         </span>
                       </TooltipTrigger>
                       <TooltipContent side="top" className="max-w-[20rem]">
                         <p className="text-xs leading-relaxed">
-                          Per-unit fill price. Entry is logged when the
-                          intent opens a position (buy / stake). Exit is
-                          logged when the intent closes one (sell /
-                          unstake). Other verdicts show &quot;--&quot;.
+                          {t("log.entryExitInfo")}
                         </p>
                       </TooltipContent>
                     </Tooltip>
                   </TableHead>
                   <TableHead className="text-right text-xs uppercase tracking-widest text-muted-foreground">
-                    Notional
+                    {t("log.column.notional")}
                   </TableHead>
                   <TableHead className="pr-3 text-xs uppercase tracking-widest text-muted-foreground">
-                    Status
+                    {t("log.column.status")}
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -392,7 +355,7 @@ export function DecisionLog() {
                           prev === row.entry.id ? null : row.entry.id,
                         )
                       }
-                      verdictLabel={verdict.label}
+                      verdictLabel={t(`log.verdict.${row.entry.kind}`)}
                       verdictChip={verdict.chip}
                     />
                   );
@@ -431,6 +394,7 @@ function DecisionRowItem({
   const date = new Date(entry.createdAt);
   const isoTitle = date.toISOString();
   const fmt = useFormat();
+  const t = useTranslations("history");
   const relative = fmt.relativeTime(entry.createdAt);
   // Task 57 — Entry/Exit price label + fill.price (if any). Entry when
   // the intent opens a position (buy / stake), Exit when it closes one
@@ -459,7 +423,7 @@ function DecisionRowItem({
           <Tooltip>
             <TooltipTrigger asChild>
               <span className="underline-offset-2 hover:underline">
-                {relative} ago
+                {t("log.ago", { relative })}
               </span>
             </TooltipTrigger>
             <TooltipContent
@@ -476,7 +440,7 @@ function DecisionRowItem({
               {intent.assetId}
             </span>
             <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              {SIDE_LABEL[intent.side]}
+              {t(`log.side.${intent.side}`)}
             </span>
           </div>
         </TableCell>
@@ -489,7 +453,7 @@ function DecisionRowItem({
           </Badge>
         </TableCell>
         <TableCell className="text-xs text-muted-foreground">
-          {REASON_LABEL[intent.reasonCode]}
+          {t(`log.reason.${intent.reasonCode}`)}
         </TableCell>
         <TableCell className="font-mono text-xs text-muted-foreground">
           {intent.venue}
@@ -500,7 +464,7 @@ function DecisionRowItem({
           ) : (
             <div className="flex flex-col items-end gap-0.5">
               <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                {entryExit.label}
+                {t(`log.${entryExit.kind}`)}
               </span>
               <span className="font-mono text-xs house-num text-foreground">
                 {fmt.money(entryExit.price)}
@@ -512,7 +476,7 @@ function DecisionRowItem({
           {fmt.money(intent.notional)}
         </TableCell>
         <TableCell className="pr-3 text-xs uppercase tracking-widest text-muted-foreground">
-          {STATUS_LABEL[intent.status]}
+          {t(`log.status.${intent.status}`)}
         </TableCell>
       </TableRow>
       {isExpanded && (
@@ -539,50 +503,51 @@ interface DecisionContextProps {
 }
 
 function DecisionContext({ entry, intent }: DecisionContextProps) {
+  const t = useTranslations("history");
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
         <ContextItem
-          label="Intent id"
+          label={t("log.field.intentId")}
           value={intent.id}
           mono
         />
         <ContextItem
-          label="Client id"
+          label={t("log.field.clientId")}
           value={intent.clientId}
           mono
         />
         <ContextItem
-          label="Book id"
+          label={t("log.field.bookId")}
           value={intent.bookId}
           mono
         />
         <ContextItem
-          label="Max slippage (bps)"
+          label={t("log.field.maxSlippage")}
           value={String(intent.maxSlippageBps)}
           mono
         />
         <ContextItem
-          label="Origin"
+          label={t("log.field.origin")}
           value={intent.origin}
         />
         <ContextItem
-          label="Expires at"
+          label={t("log.field.expiresAt")}
           value={new Date(intent.expiresAt).toISOString()}
           mono
         />
         <ContextItem
-          label="Signature id"
+          label={t("log.field.signatureId")}
           value={entry.signatureId ?? "—"}
           mono
         />
         <ContextItem
-          label="Created at"
+          label={t("log.field.createdAt")}
           value={new Date(intent.createdAt).toISOString()}
           mono
         />
         <ContextItem
-          label="Decision id"
+          label={t("log.field.decisionId")}
           value={entry.id}
           mono
         />
@@ -593,7 +558,7 @@ function DecisionContext({ entry, intent }: DecisionContextProps) {
       })()}
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Policy context snapshot
+          {t("log.field.policyContext")}
         </span>
         <pre className="max-h-72 overflow-auto rounded-md border border-border/40 bg-muted/30 p-3 text-xs leading-snug text-muted-foreground">
           {formatJson(entry.context)}
@@ -605,21 +570,22 @@ function DecisionContext({ entry, intent }: DecisionContextProps) {
 
 function FillDetails({ fill }: { fill: Fill }) {
   const fmt = useFormat();
+  const t = useTranslations("history");
   return (
     <div className="flex flex-col gap-1.5 rounded-md border border-allow/40 bg-allow/5 p-3">
       <span className="text-xs font-semibold uppercase tracking-widest text-allow-foreground">
-        Fill data
+        {t("log.field.fillData")}
       </span>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <ContextItem label="Price" value={fmt.money(fill.price)} mono />
-        <ContextItem label="Fee" value={fmt.money(fill.fee)} mono />
+        <ContextItem label={t("log.field.price")} value={fmt.money(fill.price)} mono />
+        <ContextItem label={t("log.field.fee")} value={fmt.money(fill.fee)} mono />
         <ContextItem
-          label="Slippage (bps)"
+          label={t("log.field.slippage")}
           value={String(fill.slippageBps)}
           mono
         />
-        <ContextItem label="Quantity" value={fmt.quantity(fill.quantity)} mono />
-        <ContextItem label="Filled at" value={fmt.utcStamp(fill.filledAt)} mono />
+        <ContextItem label={t("log.field.quantity")} value={fmt.quantity(fill.quantity)} mono />
+        <ContextItem label={t("log.field.filledAt")} value={fmt.utcStamp(fill.filledAt)} mono />
       </div>
     </div>
   );
@@ -745,14 +711,14 @@ function resolveEntryExit(
   side: IntentSide,
   kind: DecisionLogKind,
   fill: Fill | null,
-): { label: "Entry" | "Exit"; price: string } | null {
+): { kind: "entry" | "exit"; price: string } | null {
   if (kind !== "filled") return null;
   if (fill === null) return null;
   if (side === "buy" || side === "stake") {
-    return { label: "Entry", price: fill.price };
+    return { kind: "entry", price: fill.price };
   }
   if (side === "sell" || side === "unstake") {
-    return { label: "Exit", price: fill.price };
+    return { kind: "exit", price: fill.price };
   }
   // transfer-to-stables — surface the fill data in the expanded view
   // only; the row shows "--" to keep the column focused.

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Camera, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 
@@ -31,6 +32,7 @@ import { useFormat } from "@/hooks/use-format";
  */
 export function HistoryView() {
   const fmt = useFormat();
+  const t = useTranslations("history");
   const [refreshKey, setRefreshKey] = React.useState(0);
   const [taking, setTaking] = React.useState(false);
 
@@ -49,7 +51,7 @@ export function HistoryView() {
           data && typeof data === "object" && typeof data.message === "string"
             ? data.message
             : `HTTP ${res.status} ${res.statusText}`;
-        toast.error("Could not take snapshot", { description: msg });
+        toast.error(t("chart.takeFailed"), { description: msg });
         return;
       }
       const nav =
@@ -57,30 +59,27 @@ export function HistoryView() {
           ? data.snapshot?.nav
           : undefined;
       const navStr = nav ? fmt.money(nav) : "—";
-      toast.success("Snapshot taken", {
-        description: `NAV recorded at ${navStr}.`,
+      toast.success(t("chart.taken"), {
+        description: t("chart.takenBody", { nav: navStr }),
       });
       // Bump the chart's refreshKey so it refetches.
       setRefreshKey((k) => k + 1);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      toast.error("Could not take snapshot", { description: msg });
+      toast.error(t("chart.takeFailed"), { description: msg });
     } finally {
       setTaking(false);
     }
-  }, []);
+  }, [fmt, t]);
 
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-2">
         <div className="flex flex-col gap-1">
           <h1 className="font-serif text-2xl font-bold tracking-tight text-primary house-num-accent">
-            History
+            {t("title")}
           </h1>
-          <p className="text-xs text-muted-foreground">
-            NAV snapshots over time + the audit trail of every accepted or
-            rejected intent.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("lead")}</p>
         </div>
         <Button
           size="sm"
@@ -93,7 +92,7 @@ export function HistoryView() {
           ) : (
             <Camera className="size-4" aria-hidden />
           )}
-          Take snapshot
+          {t("takeSnapshot")}
         </Button>
       </header>
       <NavHistoryChart refreshKey={refreshKey} />
