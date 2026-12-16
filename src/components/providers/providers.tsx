@@ -47,7 +47,16 @@ export function Providers({ children, locale, messages }: ProvidersProps) {
         enableSystem
         disableTransitionOnChange
       >
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        {/* `timeZone` is for next-intl's own date formatting, which the
+            texts do not use (dates are written by src/lib/format.ts).
+            Without one it warns on the server in development, because
+            its formatting could differ between server and browser. UTC
+            is the zone the book keeps its times in. */}
+        <NextIntlClientProvider
+          locale={locale}
+          messages={messages}
+          timeZone="UTC"
+        >
           {children}
         </NextIntlClientProvider>
       </ThemeProvider>
