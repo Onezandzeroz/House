@@ -536,7 +536,7 @@ function SleeveChip({ category }: { category: RiskCategory }) {
       )}
     >
       <span aria-hidden className={cn("size-1.5 rounded-full", meta.dot)} />
-      {meta.label}
+      {category}
     </Badge>
   );
 }

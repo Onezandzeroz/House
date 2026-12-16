@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import { z } from "zod";
 import {
   AlertCircle,
@@ -162,6 +163,7 @@ export function ManagePositionsPanel({
   onOpenReset,
   onPositionsChanged,
 }: ManagePositionsPanelProps) {
+  const tTerms = useTranslations("terms");
   const [positions, setPositions] = React.useState<PositionsState>({
     kind: "loading",
   });
@@ -572,7 +574,7 @@ export function ManagePositionsPanel({
                           aria-hidden
                           className={`size-1.5 rounded-full ${sleeveMeta.dot}`}
                         />
-                        {sleeveMeta.label}
+                        {sleevePreview && tTerms(`category.${sleevePreview}`)}
                       </Badge>
                     ) : (
                       <span className="text-xs text-muted-foreground">
@@ -644,6 +646,7 @@ interface PositionRowProps {
 
 function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
   const fmt = useFormat();
+  const tTerms = useTranslations("terms");
   const sleeveMeta = SLEEVE_META[position.category];
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border/40 px-1 py-3 last:border-b-0">
@@ -659,7 +662,7 @@ function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
             aria-hidden
             className={`size-1.5 rounded-full ${sleeveMeta.dot}`}
           />
-          {sleeveMeta.label}
+          {tTerms(`category.${position.category}`)}
         </Badge>
         <span className="font-mono text-xs text-muted-foreground house-num">
           {fmt.quantity(position.quantity)}

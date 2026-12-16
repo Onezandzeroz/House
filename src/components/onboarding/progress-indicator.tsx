@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -60,9 +61,10 @@ export function ProgressIndicator({
   onJump,
   furthestReached = current,
 }: ProgressIndicatorProps) {
+  const t = useTranslations("wizard");
   return (
     <nav
-      aria-label="Onboarding pages"
+      aria-label={t("pagesLabel")}
       className="w-full"
     >
       <ol className="flex items-start justify-between gap-1 sm:gap-2">
@@ -88,9 +90,15 @@ export function ProgressIndicator({
                 onClick={() => canJump && onJump?.(entry.step)}
                 aria-current={isActive ? "step" : undefined}
                 aria-disabled={!canJump}
-                aria-label={`Page ${entry.step}: ${entry.label}${
-                  isActive ? " (current)" : isComplete ? " (done)" : ""
-                }`}
+                aria-label={t("pageAria", {
+                  page: entry.step,
+                  label: t(`steps.${entry.step}.label`),
+                  state: isActive
+                    ? t("pageState.current")
+                    : isComplete
+                      ? t("pageState.done")
+                      : "",
+                })}
                 className={cn(
                   "group flex flex-1 flex-col items-center gap-1.5 rounded-md py-1 transition-colors",
                   canJump && "cursor-pointer hover:bg-muted/40",
@@ -167,7 +175,7 @@ export function ProgressIndicator({
                         : "text-muted-foreground",
                   )}
                 >
-                  {entry.shortLabel}
+                  {t(`steps.${entry.step}.shortLabel`)}
                 </span>
               </button>
             </li>

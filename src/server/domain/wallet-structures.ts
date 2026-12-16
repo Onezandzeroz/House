@@ -1,6 +1,12 @@
 import { z } from "zod";
 
-import { AddressChain, addressProblemMessage, chainName, checkAddress } from "./address";
+import {
+  AddressChain,
+  addressProblemMessage,
+  chainName,
+  checkAddress,
+  type AddressProblem,
+} from "./address";
 
 /**
  * Wallet structures — which wallets a trust has, who holds their keys,
@@ -94,21 +100,23 @@ export interface WalletSlot {
   count: WalletSlotCount;
   /** The chains this wallet may be on. */
   chains: readonly AddressChain[];
-  /** Short name, e.g. "Treasury wallet". */
+  /**
+   * Short name, e.g. "Treasury wallet", used in the English messages
+   * below. The words a screen shows are the texts "wallets.slots.*".
+   */
   title: string;
-  /** What it holds, in plain words. */
-  holds: string;
   use: WalletUse;
 }
 
 /** A complete structure: the wallets a trust needs and what each is for. */
 export interface WalletStructure {
   id: WalletStructureId;
+  /**
+   * Used in the English messages below. What a screen shows — the name,
+   * the line on what sets the structure apart, and who it suits — is the
+   * texts "wallets.structures.<id>.*".
+   */
   name: string;
-  /** One line on what sets it apart. */
-  tagline: string;
-  /** Who it suits, in plain words. */
-  fitsWhen: readonly string[];
   slots: readonly WalletSlot[];
 }
 
@@ -119,7 +127,6 @@ const BENEFICIARY_SLOT: WalletSlot = {
   count: WalletSlotCount.OnePerBeneficiary,
   chains: [AddressChain.Flare],
   title: "Approval wallet",
-  holds: "It can stay empty. Its signature is what lets the trust run in automatic mode.",
   use: WalletUse.ReadOnly,
 };
 
@@ -127,12 +134,6 @@ export const WALLET_STRUCTURES: readonly WalletStructure[] = [
   {
     id: WalletStructureId.Single,
     name: "One wallet",
-    tagline: "One wallet holds everything and earns the rewards. The fewest wallets to create.",
-    fitsWhen: [
-      "There are 0 or 1 beneficiaries",
-      "Everything the trust holds on Flare is in this one wallet",
-      "You accept that an automatic mode could reach everything in it",
-    ],
     slots: [
       {
         role: WalletRole.TrusteeWallet,
@@ -140,7 +141,6 @@ export const WALLET_STRUCTURES: readonly WalletStructure[] = [
         count: WalletSlotCount.ExactlyOne,
         chains: [AddressChain.Flare],
         title: "Trust wallet",
-        holds: "The trust's assets on Flare, wrapped and delegated to earn rewards.",
         use: WalletUse.RewardsAfterApproval,
       },
       BENEFICIARY_SLOT,
@@ -149,13 +149,6 @@ export const WALLET_STRUCTURES: readonly WalletStructure[] = [
   {
     id: WalletStructureId.Split,
     name: "Treasury + actions",
-    tagline:
-      "What the trust keeps is held apart from a small wallet that earns the rewards.",
-    fitsWhen: [
-      "There are 2 or more beneficiaries",
-      "The trust keeps value outside Flare, or may use an automatic mode later",
-      "You want an automatic mode to reach only what the rewards need",
-    ],
     slots: [
       {
         role: WalletRole.Treasury,
@@ -163,7 +156,6 @@ export const WALLET_STRUCTURES: readonly WalletStructure[] = [
         count: WalletSlotCount.OneOrMore,
         chains: [AddressChain.Flare, AddressChain.Xrpl],
         title: "Treasury wallet",
-        holds: "The trust's value. House reads it and does nothing else.",
         use: WalletUse.ReadOnly,
       },
       {
@@ -172,7 +164,6 @@ export const WALLET_STRUCTURES: readonly WalletStructure[] = [
         count: WalletSlotCount.ExactlyOne,
         chains: [AddressChain.Flare],
         title: "Actions wallet",
-        holds: "Only what the Flare rewards need. The one wallet an automatic mode may use.",
         use: WalletUse.RewardsAfterApproval,
       },
       BENEFICIARY_SLOT,
@@ -288,67 +279,61 @@ export interface WalletCriteria {
   trustType: string;
 }
 
+/** Why a structure is recommended. A screen words it: "wallets.recommend.*". */
+export const WalletRecommendationReason = {
+  /** Two or more beneficiaries. */
+  Beneficiaries: "beneficiaries",
+  /** An investment club. */
+  Club: "club",
+  /** Everything on Flare and at most one beneficiary. */
+  Single: "single",
+} as const;
+export type WalletRecommendationReason =
+  (typeof WalletRecommendationReason)[keyof typeof WalletRecommendationReason];
+
 /**
  * The structure to point at first, and why, given what was answered
  * before. A recommendation only: both structures can always be chosen,
  * and nothing is chosen until the person creating the trust chooses.
+ *
+ * `reasonCode` is why, as a word a screen can look up; `reason` says it
+ * in English.
  */
 export function recommendWalletStructure(criteria: WalletCriteria): {
   id: WalletStructureId;
+  reasonCode: WalletRecommendationReason;
+  /** How many beneficiaries the advice rests on. */
+  beneficiaryCount: number;
   reason: string;
 } {
   if (criteria.beneficiaryCount >= 2) {
     return {
       id: WalletStructureId.Split,
+      reasonCode: WalletRecommendationReason.Beneficiaries,
+      beneficiaryCount: criteria.beneficiaryCount,
       reason: `${criteria.beneficiaryCount} beneficiaries depend on this trust. Keep the wallet that acts apart from what it holds.`,
     };
   }
   if (criteria.trustType === "investment-club") {
     return {
       id: WalletStructureId.Split,
+      reasonCode: WalletRecommendationReason.Club,
+      beneficiaryCount: criteria.beneficiaryCount,
       reason: "Several members' money. Keep the wallet that acts apart from what it holds.",
     };
   }
   return {
     id: WalletStructureId.Single,
+    reasonCode: WalletRecommendationReason.Single,
+    beneficiaryCount: criteria.beneficiaryCount,
     reason:
       "Everything on Flare and at most one beneficiary: one wallet is enough to start with.",
   };
 }
 
-/**
- * The wallets that have to exist before any address can be typed in, as
- * one line each. Who creates what, on which chain.
- */
-export function walletsToCreate(
-  structure: WalletStructureId,
-  beneficiaries: readonly WalletBeneficiary[],
-): string[] {
-  const definition = walletStructure(structure);
-  if (!definition) return [];
-
-  const lines: string[] = [];
-  for (const slot of definition.slots) {
-    const chains = slot.chains.map(chainName).join(" or ");
-    if (slot.count === WalletSlotCount.OnePerBeneficiary) {
-      for (const beneficiary of beneficiaries) {
-        lines.push(`${beneficiary.name}: an ${slot.title.toLowerCase()} on ${chains}.`);
-      }
-      continue;
-    }
-    const howMany =
-      slot.count === WalletSlotCount.OneOrMore
-        ? `one or more ${plural(slot.title.toLowerCase())}`
-        : `one ${slot.title.toLowerCase()}`;
-    lines.push(`Trustee: ${howMany} on ${chains}.`);
-  }
-  return lines;
-}
-
-/** The plural of the few nouns the checklist uses. */
-function plural(noun: string): string {
-  return noun.endsWith("y") ? `${noun.slice(0, -1)}ies` : `${noun}s`;
-}
+// The list of wallets to create first is drawn by the screen from the
+// structure's slots (`walletsNeeded` in src/components/wallets/), so that
+// it can be said in the reader's language.
 
 // ---------------------------------------------------------------------------
 // Validation
@@ -381,7 +366,46 @@ export interface WalletIssue {
   /** Where it is: `structure`, `wallets`, `wallets[2].address`. */
   path: string;
   kind: WalletIssueKind;
+  /** What is wrong, in English words. */
   message: string;
+  /** What it is about, so a screen can say it in any language. */
+  params: WalletIssueParams;
+}
+
+/**
+ * What an issue is about. Together with `kind` it says everything the
+ * English message says, as values instead of words. The screens word
+ * them in messages/da.json and en.json ("wallets.issues.*").
+ */
+export interface WalletIssueParams {
+  /** An id that is not a structure, or a role the structure does not have. */
+  id?: string;
+  /** The structure the wallet belongs to. */
+  structure?: WalletStructureId;
+  /** The wallet it is about, by its role in the structure. */
+  role?: WalletRole;
+  /** The chain a wallet was put on, and the ones its role allows. */
+  chain?: AddressChain;
+  allowedChains?: readonly AddressChain[];
+  /** What is wrong with a beneficiary link: it was not said whose wallet
+   * it is, the beneficiary is not on the trust, or a trustee's wallet was
+   * linked to one. */
+  beneficiary?: "unnamed" | "unknown" | "trustee";
+  /** The beneficiary it is about. */
+  beneficiaryId?: string;
+  /** How many there are, where the structure allows fewer. */
+  count?: number;
+  /** The longest a name may be. */
+  max?: number;
+  /** Why an address was refused. */
+  reason?: AddressProblem;
+  /** The other wallet that has the same address. */
+  other?: {
+    index: number;
+    role?: WalletRole;
+    beneficiaryId?: string;
+    label?: string;
+  };
 }
 
 /**
@@ -410,6 +434,7 @@ export function validateWalletSetup(
         path: "structure",
         kind: WalletIssueKind.Structure,
         message: `"${setup.structure}" is not a wallet structure.`,
+        params: { id: setup.structure },
       },
     ];
   }
@@ -433,12 +458,19 @@ export function validateWalletSetup(
         path: `${at(index)}.role`,
         kind: WalletIssueKind.Role,
         message: `"${structure.name}" has no wallet called "${entry.role}".`,
+        params: { structure: structure.id, id: entry.role },
       });
     } else if (!slot.chains.includes(entry.chain)) {
       issues.push({
         path: `${at(index)}.chain`,
         kind: WalletIssueKind.Chain,
         message: `The ${lower(slot.title)} must be on ${slot.chains.map(chainName).join(" or ")}, not ${chainName(entry.chain)}.`,
+        params: {
+          structure: structure.id,
+          role: slot.role,
+          chain: entry.chain,
+          allowedChains: slot.chains,
+        },
       });
     }
 
@@ -448,6 +480,7 @@ export function validateWalletSetup(
         path: `${at(index)}.address`,
         kind: WalletIssueKind.Address,
         message: addressProblemMessage(check.reason, entry.chain),
+        params: { reason: check.reason, chain: entry.chain },
       });
     }
 
@@ -456,6 +489,7 @@ export function validateWalletSetup(
         path: `${at(index)}.label`,
         kind: WalletIssueKind.Label,
         message: "Keep the name under 40 characters.",
+        params: { max: 40 },
       });
     }
 
@@ -465,12 +499,14 @@ export function validateWalletSetup(
           path: `${at(index)}.beneficiaryId`,
           kind: WalletIssueKind.Beneficiary,
           message: `Say which beneficiary the ${lower(slot.title)} belongs to.`,
+          params: { role: slot.role, beneficiary: "unnamed" },
         });
       } else if (!beneficiaries.some((b) => b.id === entry.beneficiaryId)) {
         issues.push({
           path: `${at(index)}.beneficiaryId`,
           kind: WalletIssueKind.Beneficiary,
           message: "That beneficiary is not on the trust.",
+          params: { role: slot.role, beneficiary: "unknown", beneficiaryId: entry.beneficiaryId },
         });
       }
     } else if (entry.beneficiaryId) {
@@ -478,6 +514,7 @@ export function validateWalletSetup(
         path: `${at(index)}.beneficiaryId`,
         kind: WalletIssueKind.Beneficiary,
         message: "The trustee's wallets cannot belong to a beneficiary.",
+        params: { role: slot?.role, beneficiary: "trustee", beneficiaryId: entry.beneficiaryId },
       });
     }
 
@@ -498,12 +535,14 @@ export function validateWalletSetup(
             path: "wallets",
             kind: WalletIssueKind.Missing,
             message: `Add an ${lower(slot.title)} for ${beneficiary.name}.`,
+            params: { structure: structure.id, role: slot.role, beneficiaryId: beneficiary.id },
           });
         } else if (own.length > 1) {
           issues.push({
             path: at(own[1].index),
             kind: WalletIssueKind.Count,
             message: `${beneficiary.name} has one ${lower(slot.title)}, not ${own.length}.`,
+            params: { role: slot.role, beneficiaryId: beneficiary.id, count: own.length },
           });
         }
       }
@@ -515,12 +554,14 @@ export function validateWalletSetup(
         path: "wallets",
         kind: WalletIssueKind.Missing,
         message: `Add ${slot.count === WalletSlotCount.OneOrMore ? "at least one" : "the"} ${lower(slot.title)}.`,
+        params: { structure: structure.id, role: slot.role },
       });
     } else if (slot.count === WalletSlotCount.ExactlyOne && found.length > 1) {
       issues.push({
         path: at(found[1].index),
         kind: WalletIssueKind.Count,
         message: `"${structure.name}" has one ${lower(slot.title)}, not ${found.length}.`,
+        params: { structure: structure.id, role: slot.role, count: found.length },
       });
     }
   }
@@ -545,6 +586,15 @@ export function validateWalletSetup(
         path: `${at(wallet.index)}.address`,
         kind: WalletIssueKind.Duplicate,
         message: `This address is also ${walletName(other, beneficiaries)}.`,
+        params: {
+          role: wallet.slot?.role,
+          other: {
+            index: other.index,
+            role: other.slot?.role,
+            beneficiaryId: other.entry.beneficiaryId,
+            label: other.entry.label,
+          },
+        },
       });
     }
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   TrendingUp,
   TrendingDown,
@@ -253,6 +254,7 @@ const SLEEVE_ACCENT: Record<RiskCategory, string> = {
 
 export function PositionCard({ row }: { row: PositionCardData }) {
   const fmt = useFormat();
+  const tTerms = useTranslations("terms");
   const sleeveMeta = SLEEVE_META[row.sleeve];
   const pnl = computePnl(row);
   const isStable = categorizeAsset(row.assetId) === "stable";
@@ -284,7 +286,7 @@ export function PositionCard({ row }: { row: PositionCardData }) {
           </div>
           <div className="flex flex-col items-end gap-1">
             <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/70">
-              {sleeveMeta.label}
+              {tTerms(`category.${row.sleeve}`)}
             </span>
             <span
               aria-hidden

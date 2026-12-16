@@ -82,15 +82,57 @@ type ColumnKey = keyof typeof COLUMN_ALIASES;
 // ---------------------------------------------------------------------------
 
 /** One row-level issue surfaced to the user after parsing. */
+/** What an import issue is about, as a word a screen can look up. */
+export type ImportIssueCode =
+  | "asset-empty"
+  | "asset-unknown"
+  | "quantity-missing"
+  | "quantity-not-positive"
+  | "entry-price-stable"
+  | "venue-kind-empty"
+  | "venue-kind-invalid"
+  | "venue-empty"
+  | "position-type-invalid"
+  | "lock-end-invalid";
+
+/** The column an issue is about, by the template's columns. */
+export type ImportColumn =
+  | "asset"
+  | "quantity"
+  | "entryPrice"
+  | "venueKind"
+  | "venue"
+  | "positionType"
+  | "lockEnd";
+
 export interface ImportIssue {
   /** 1-based row number in the source sheet (header = row 1). */
   rowNumber: number;
-  /** The column the issue is about (display name). */
+  /** The column the issue is about, by name. */
   field: string;
-  /** Human-readable message — shown in the preview table. */
+  /** What it is about, so a screen can say it in any language. */
+  code: ImportIssueCode;
+  column: ImportColumn;
+  /** The values its message is built from. */
+  params: Record<string, string | number>;
+  /** The message, in English words. */
   message: string;
   /** "warning" = row still imported (best-effort); "error" = row skipped. */
   severity: "warning" | "error";
+}
+
+/** A file that cannot be read as a template at all. */
+export class ImportError extends Error {
+  constructor(
+    /** Why, as a word a screen can look up. */
+    readonly code: "no-sheets" | "sheet-unreadable" | "no-columns",
+    /** The values the message is built from. */
+    readonly params: Record<string, string>,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ImportError";
+  }
 }
 
 /** The full result of parsing one workbook. */
@@ -247,11 +289,15 @@ export async function parseAssetWorkbook(file: File): Promise<ImportResult> {
     wb.SheetNames[0];
 
   if (!dataSheetName) {
-    throw new Error("The workbook has no sheets.");
+    throw new ImportError("no-sheets", {}, "The workbook has no sheets.");
   }
   const ws = wb.Sheets[dataSheetName];
   if (!ws) {
-    throw new Error(`Sheet "${dataSheetName}" could not be read.`);
+    throw new ImportError(
+      "sheet-unreadable",
+      { sheet: dataSheetName },
+      `Sheet "${dataSheetName}" could not be read.`,
+    );
   }
 
   // sheet_to_json with header:1 → array-of-arrays. defval:"" keeps empty
@@ -271,7 +317,9 @@ export async function parseAssetWorkbook(file: File): Promise<ImportResult> {
   const cols = resolveColumns(headerRow);
 
   if (cols.asset < 0 && cols.quantity < 0) {
-    throw new Error(
+    throw new ImportError(
+      "no-columns",
+      { sheet: dataSheetName },
       `No "Asset" or "Quantity" column found in sheet "${dataSheetName}". ` +
         "Check the header row matches the template.",
     );
@@ -295,35 +343,42 @@ export async function parseAssetWorkbook(file: File): Promise<ImportResult> {
       continue;
     }
 
-    const issue = (field: string, message: string, severity: "warning" | "error") =>
-      issues.push({ rowNumber, field, message, severity });
+    const issue = (
+      column: ImportColumn,
+      code: ImportIssueCode,
+      message: string,
+      severity: "warning" | "error",
+      params: Record<string, string | number> = {},
+    ) => issues.push({ rowNumber, field: column, code, column, params, message, severity });
 
     // --- Asset (required) ---
     const assetRaw = cellToString(cells[cols.asset]);
     const assetId = assetRaw.trim();
     if (!assetId) {
-      issue("Asset", "Asset is empty — row skipped.", "error");
+      issue("asset", "asset-empty", "Asset is empty — row skipped.", "error");
       skipped++;
       continue;
     }
     const isCustomAsset = !KNOWN_ASSET_IDS.has(assetId.toLowerCase());
     if (isCustomAsset) {
       issue(
-        "Asset",
+        "asset",
+        "asset-unknown",
         `"${assetId}" is not in the known universe — imported as a custom asset (defaults to the Aggressive sleeve).`,
         "warning",
+        { asset: assetId },
       );
     }
 
     // --- Quantity (required, must be > 0) ---
     const qtyNum = cellToNumber(cells[cols.quantity]);
     if (qtyNum === null) {
-      issue("Quantity", "Quantity is missing or not a number — row skipped.", "error");
+      issue("quantity", "quantity-missing", "Quantity is missing or not a number — row skipped.", "error");
       skipped++;
       continue;
     }
     if (qtyNum <= 0) {
-      issue("Quantity", "Quantity must be greater than zero — row skipped.", "error");
+      issue("quantity", "quantity-not-positive", "Quantity must be greater than zero — row skipped.", "error");
       skipped++;
       continue;
     }
@@ -338,7 +393,8 @@ export async function parseAssetWorkbook(file: File): Promise<ImportResult> {
         // Stables are $1.00 by definition — drop the value but warn so the
         // trustee knows it was discarded rather than lost.
         issue(
-          "Entry price",
+          "entryPrice",
+          "entry-price-stable",
           "Stablecoins are US$1.00 by definition — entry price discarded.",
           "warning",
         );
@@ -355,7 +411,8 @@ export async function parseAssetWorkbook(file: File): Promise<ImportResult> {
     let venueKind: VenueKind = "cex";
     if (!venueKindRaw) {
       issue(
-        "Venue kind",
+        "venueKind",
+        "venue-kind-empty",
         "Venue kind is empty — defaulted to 'cex'. Fix in the form.",
         "warning",
       );
@@ -363,9 +420,11 @@ export async function parseAssetWorkbook(file: File): Promise<ImportResult> {
       venueKind = venueKindRaw as VenueKind;
     } else {
       issue(
-        "Venue kind",
+        "venueKind",
+        "venue-kind-invalid",
         `"${venueKindRaw}" is not a valid venue kind — defaulted to 'cex'. Valid: cex, evm-wallet, solana-wallet, stake-defi, xrp-wallet, dex.`,
         "warning",
+        { value: venueKindRaw },
       );
     }
 
@@ -373,7 +432,8 @@ export async function parseAssetWorkbook(file: File): Promise<ImportResult> {
     const venue = cellToString(cells[cols.venue]);
     if (!venue) {
       issue(
-        "Venue",
+        "venue",
+        "venue-empty",
         "Venue is empty — defaulted to the venue kind. Fix in the form.",
         "warning",
       );
@@ -394,9 +454,11 @@ export async function parseAssetWorkbook(file: File): Promise<ImportResult> {
         positionType = ptRaw as DeFiPositionType;
       } else if (ptRaw) {
         issue(
-          "Position type",
+          "positionType",
+          "position-type-invalid",
           `"${ptRaw}" is not a valid position type — cleared. Valid: staking, lending, lp, vault.`,
           "warning",
+          { value: ptRaw },
         );
       }
       const apyNum = cellToNumber(cells[cols.apy]);
@@ -407,9 +469,11 @@ export async function parseAssetWorkbook(file: File): Promise<ImportResult> {
       // Light date sanity: accept YYYY-MM-DD or an ISO prefix.
       if (lockEnd && !/^\d{4}-\d{2}-\d{2}/.test(lockEnd)) {
         issue(
-          "Lock end",
+          "lockEnd",
+          "lock-end-invalid",
           `"${lockEnd}" doesn't look like YYYY-MM-DD — kept as-is, fix if needed.`,
           "warning",
+          { value: lockEnd },
         );
       }
       contractAddress = cellToString(cells[cols.contractAddress]);

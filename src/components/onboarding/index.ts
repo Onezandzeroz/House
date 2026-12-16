@@ -52,7 +52,7 @@ export type { VenueKindSelectProps } from "./asset-selects";
 // wizard (Task 47-49 pre-fills trusteeName from session.user.name).
 export {
   ONBOARDING_UNIVERSE,
-  VENUE_KIND_META,
+  VENUE_KINDS,
   SLEEVE_META,
   MULTI_PAGE_STEPS,
   TRUST_TYPE_OPTIONS,

@@ -215,58 +215,116 @@ export function isWalletDraftValid(
   return draft.structure !== null && draftIssues(draft, beneficiaries).length === 0;
 }
 
+/** Which wallet something is about, so a screen can name it in its reader's language. */
+export interface WalletRef {
+  /** Its place among the wallets the rules check: the trustee's first, then the beneficiaries'. */
+  index: number;
+  /** A trustee's wallet, by its role. Not set for a beneficiary's. */
+  role?: WalletRole;
+  /** Its number among the trustee's wallets with the same role, from 1, when there are several. */
+  number?: number;
+  /** A beneficiary's wallet: whose it is. */
+  beneficiaryId?: string;
+}
+
+/** A wallet that has to exist before its address can be typed in. */
+export interface WalletNeeded {
+  /** "trustee", or the id of the beneficiary whose wallet it is. */
+  owner: "trustee" | string;
+  role: WalletRole;
+  /** The chains it may be on. */
+  chains: readonly AddressChain[];
+  /** How many of it the structure needs. */
+  count: WalletSlotCount;
+}
+
+/** What the structure asks for, in the order a checklist shows it. Empty until a structure is chosen. */
+export function walletsNeeded(
+  structure: WalletStructureId | null,
+  beneficiaries: readonly WalletBeneficiary[],
+): WalletNeeded[] {
+  const definition = structure === null ? undefined : walletStructure(structure);
+  if (!definition) return [];
+  const needed: WalletNeeded[] = [];
+  for (const slot of definition.slots) {
+    if (slot.count === WalletSlotCount.OnePerBeneficiary) {
+      for (const beneficiary of beneficiaries) {
+        needed.push({
+          owner: beneficiary.id,
+          role: slot.role,
+          chains: slot.chains,
+          count: slot.count,
+        });
+      }
+      continue;
+    }
+    needed.push({ owner: "trustee", role: slot.role, chains: slot.chains, count: slot.count });
+  }
+  return needed;
+}
+
+/** The wallet at a place in the list the rules check: the trustee's wallets first, then the beneficiaries'. */
+export function walletRef(
+  draft: WalletDraft,
+  beneficiaries: readonly WalletBeneficiary[],
+  index: number,
+): WalletRef | null {
+  const row = draft.trustee[index];
+  if (row) {
+    const ofRole = draft.trustee.filter((candidate) => candidate.role === row.role);
+    return {
+      index,
+      role: row.role,
+      number: ofRole.length > 1 ? ofRole.indexOf(row) + 1 : undefined,
+    };
+  }
+  const beneficiary = beneficiaries[index - draft.trustee.length];
+  return beneficiary ? { index, beneficiaryId: beneficiary.id } : null;
+}
+
+/** A line of what is still needed: a wallet the structure lacks, or an address not typed in. */
+export type StillNeeded =
+  | { kind: "missing"; issue: WalletIssue }
+  | { kind: "address"; wallet: WalletRef };
+
 /**
- * What is still needed before the draft can be saved, one line each:
- * every wallet the structure lacks, and every address not typed in.
- * Empty when nothing is missing. Other problems — a mistyped address, a
- * wrong chain — are shown at their own field and are not repeated here.
+ * What is still needed before the draft can be saved: every wallet the
+ * structure lacks, and every address not typed in. Empty when nothing is
+ * missing. Other problems — a mistyped address, a wrong chain — are shown
+ * at their own field and are not repeated here.
+ *
+ * Each line says what is missing, not how to say it; the screen words it.
  */
 export function stillNeeded(
   draft: WalletDraft,
   beneficiaries: readonly WalletBeneficiary[],
   issues: readonly WalletIssue[],
-): string[] {
-  const lines: string[] = [];
+): StillNeeded[] {
+  const lines: StillNeeded[] = [];
   const addresses = [
     ...draft.trustee.map((row) => row.address),
     ...beneficiaries.map(
       (beneficiary) => draft.beneficiaries[beneficiary.id]?.address ?? "",
     ),
   ];
+  const told = new Set<number>();
   for (const issue of issues) {
     if (issue.path === "wallets") {
-      lines.push(issue.message);
+      lines.push({ kind: "missing", issue });
       continue;
     }
     // An empty address reads as "not an address" in the issues. Say
-    // plainly that it is missing.
+    // plainly that it is missing, and say it once per wallet.
     const match = /^wallets\[(\d+)\]\.address$/.exec(issue.path);
     if (!match) continue;
     const index = Number(match[1]);
-    if (addresses[index]?.trim() === "") {
-      lines.push(`The address of ${walletAt(draft, beneficiaries, index)}.`);
-    }
+    if (addresses[index]?.trim() !== "" || told.has(index)) continue;
+    const wallet = walletRef(draft, beneficiaries, index);
+    if (!wallet) continue;
+    told.add(index);
+    lines.push({ kind: "address", wallet });
   }
-  return [...new Set(lines)];
-}
-
-/** "the actions wallet", "treasury wallet 2", "James Smith's approval wallet". */
-function walletAt(
-  draft: WalletDraft,
-  beneficiaries: readonly WalletBeneficiary[],
-  index: number,
-): string {
-  const row = draft.trustee[index];
-  if (row) {
-    const title =
-      walletSlot(draft.structure ?? "", row.role)?.title.toLowerCase() ?? "wallet";
-    const ofRole = draft.trustee.filter((candidate) => candidate.role === row.role);
-    return ofRole.length > 1
-      ? `${title} ${ofRole.indexOf(row) + 1}`
-      : `the ${title}`;
-  }
-  const beneficiary = beneficiaries[index - draft.trustee.length];
-  return beneficiary ? `${beneficiary.name}'s approval wallet` : "a wallet";
+  return lines;
 }
 
 /**

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Plus, Trash2, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/select";
 
 import {
+  MULTI_PAGE_STEPS,
   REPORTING_LEVEL_OPTIONS,
   isBeneficiaryEmpty,
   type Beneficiary,
@@ -75,6 +77,7 @@ export function PageBeneficiaries({
   form,
   onFormChange,
 }: PageBeneficiariesProps) {
+  const t = useTranslations("wizard");
   const beneficiaries = form.beneficiaries;
 
   // ---- Mutations ---------------------------------------------------------
@@ -119,23 +122,19 @@ export function PageBeneficiaries({
     >
       <header className="flex flex-col gap-2">
         <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-          Onboarding · page 03 of 06
+          {t("kicker", { page: 3, total: MULTI_PAGE_STEPS.length })}
         </span>
         <h2
           id="page-beneficiaries-title"
           className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
         >
-          Beneficiaries
+          {t("beneficiaries.title")}
         </h2>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Named parties the trust is for. Each one has a wallet of their
-          own on Flare, whose address the next page asks for.
-          Beneficiaries do not sign in to House, and no reports are sent
-          yet — their details are kept with the trust for when they are.
+          {t("beneficiaries.lead")}
         </p>
         <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
-          Beneficiaries cannot be added or removed once the trust is
-          created, so name them all here.
+          {t("beneficiaries.leadNote")}
         </p>
       </header>
 
@@ -152,11 +151,10 @@ export function PageBeneficiaries({
           </div>
           <div className="flex flex-col gap-1">
             <p className="font-serif text-lg font-semibold text-foreground">
-              No beneficiaries
+              {t("beneficiaries.emptyTitle")}
             </p>
             <p className="max-w-md text-xs text-muted-foreground">
-              The trust can start without beneficiaries. They cannot be
-              added after the trust is created.
+              {t("beneficiaries.emptyText")}
             </p>
           </div>
           <Button
@@ -166,7 +164,7 @@ export function PageBeneficiaries({
             onClick={addRow}
           >
             <Plus className="size-4" aria-hidden />
-            Add a beneficiary
+            {t("beneficiaries.addOne")}
           </Button>
         </div>
       ) : (
@@ -188,7 +186,7 @@ export function PageBeneficiaries({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Button type="button" variant="outline" size="sm" onClick={addRow}>
           <Plus className="size-4" aria-hidden />
-          Add another beneficiary
+          {t("beneficiaries.addAnother")}
         </Button>
         {beneficiaries.length > 0 && (
           <button
@@ -196,7 +194,7 @@ export function PageBeneficiaries({
             onClick={skipAll}
             className="self-start text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline sm:self-auto"
           >
-            Start without beneficiaries
+            {t("beneficiaries.startWithout")}
           </button>
         )}
       </div>
@@ -223,13 +221,15 @@ function BeneficiaryRow({
   onRemove,
   canRemove,
 }: BeneficiaryRowProps) {
+  const t = useTranslations("wizard");
   const isEmpty = isBeneficiaryEmpty(beneficiary);
+  const number = String(index + 1).padStart(2, "0");
 
   return (
     <li className="relative rounded-lg border border-border/60 bg-muted/20 p-4">
       <div className="flex items-start justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Beneficiary · {String(index + 1).padStart(2, "0")}
+          {t("beneficiaries.rowLabel", { number })}
         </span>
         <Button
           type="button"
@@ -237,7 +237,7 @@ function BeneficiaryRow({
           size="icon"
           onClick={onRemove}
           disabled={!canRemove}
-          aria-label={`Remove beneficiary ${index + 1}`}
+          aria-label={t("beneficiaries.remove", { number })}
           className="text-muted-foreground hover:text-destructive"
         >
           <Trash2 className="size-4" aria-hidden />
@@ -251,16 +251,16 @@ function BeneficiaryRow({
             htmlFor={`bene-${beneficiary.id}-name`}
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Name <span className="text-destructive">*</span>
+            {t("beneficiaries.name")} <span className="text-destructive">*</span>
           </Label>
           <Input
             id={`bene-${beneficiary.id}-name`}
             type="text"
             value={beneficiary.name}
             onChange={(e) => onChange({ name: e.target.value })}
-            placeholder="John Smith Jr."
+            placeholder={t("beneficiaries.namePlaceholder")}
             autoComplete="off"
-            aria-label={`Beneficiary ${index + 1} name`}
+            aria-label={t("beneficiaries.nameAria", { number })}
           />
         </div>
 
@@ -270,16 +270,16 @@ function BeneficiaryRow({
             htmlFor={`bene-${beneficiary.id}-email`}
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Email <span className="text-destructive">*</span>
+            {t("beneficiaries.email")} <span className="text-destructive">*</span>
           </Label>
           <Input
             id={`bene-${beneficiary.id}-email`}
             type="email"
             value={beneficiary.email}
             onChange={(e) => onChange({ email: e.target.value })}
-            placeholder="john.jr@example.com"
+            placeholder={t("beneficiaries.emailPlaceholder")}
             autoComplete="off"
-            aria-label={`Beneficiary ${index + 1} email`}
+            aria-label={t("beneficiaries.emailAria", { number })}
           />
         </div>
 
@@ -289,16 +289,17 @@ function BeneficiaryRow({
             htmlFor={`bene-${beneficiary.id}-relationship`}
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Relationship <span className="text-muted-foreground/60">(optional)</span>
+            {t("beneficiaries.relationship")}{" "}
+            <span className="text-muted-foreground/60">{t("optional")}</span>
           </Label>
           <Input
             id={`bene-${beneficiary.id}-relationship`}
             type="text"
             value={beneficiary.relationship}
             onChange={(e) => onChange({ relationship: e.target.value })}
-            placeholder="Son · Spouse · ..."
+            placeholder={t("beneficiaries.relationshipPlaceholder")}
             autoComplete="off"
-            aria-label={`Beneficiary ${index + 1} relationship`}
+            aria-label={t("beneficiaries.relationshipAria", { number })}
           />
         </div>
 
@@ -308,7 +309,7 @@ function BeneficiaryRow({
             htmlFor={`bene-${beneficiary.id}-reporting`}
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Reporting level
+            {t("beneficiaries.reportingLevel")}
           </Label>
           <Select
             value={beneficiary.reportingLevel}
@@ -318,7 +319,7 @@ function BeneficiaryRow({
           >
             <SelectTrigger
               id={`bene-${beneficiary.id}-reporting`}
-              aria-label={`Beneficiary ${index + 1} reporting level`}
+              aria-label={t("beneficiaries.reportingLevelAria", { number })}
               className="w-full"
             >
               <SelectValue />
@@ -327,9 +328,9 @@ function BeneficiaryRow({
               {REPORTING_LEVEL_OPTIONS.map((opt) => (
                 <SelectItem key={opt.value} value={opt.value}>
                   <span className="flex flex-col items-start">
-                    <span>{opt.label}</span>
+                    <span>{t(`reportingLevel.${opt.value}.label`)}</span>
                     <span className="text-xs text-muted-foreground">
-                      {opt.hint}
+                      {t(`reportingLevel.${opt.value}.hint`)}
                     </span>
                   </span>
                 </SelectItem>
@@ -341,7 +342,7 @@ function BeneficiaryRow({
 
       {isEmpty && (
         <p className="mt-3 text-xs text-muted-foreground">
-          Empty row — leave blank and click Next, or fill in to add.
+          {t("beneficiaries.emptyRow")}
         </p>
       )}
     </li>

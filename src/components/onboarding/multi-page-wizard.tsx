@@ -137,6 +137,7 @@ export function MultiPageWizard({
   // The header's own texts. The pages' texts come with the rest of the
   // wizard (phase 0c).
   const tHeader = useTranslations("wizard.header");
+  const t = useTranslations("wizard");
 
   // ---- State ----------------------------------------------------------
   const [currentPage, setCurrentPage] = React.useState<MultiPageStep>(1);
@@ -256,7 +257,7 @@ export function MultiPageWizard({
     // Passing page 4 means a structure was chosen and nothing can
     // unset it; this only rules out the "no structure" case for the type.
     if (!wallets) {
-      setErrorMessage("Choose a wallet structure before creating the trust.");
+      setErrorMessage(t("frame.noStructure"));
       setSubmitState("error");
       return;
     }
@@ -279,11 +280,10 @@ export function MultiPageWizard({
     try {
       parsed = OnboardingInputSchema.parse(input);
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Validation failed — check the rows and try again.";
-      setErrorMessage(message);
+      // The parser's own message is written for developers; it stays in
+      // the console, and the trustee gets one line to act on.
+      console.error("The onboarding input did not pass its check.", err);
+      setErrorMessage(t("frame.validationFailed"));
       setSubmitState("error");
       return;
     }
@@ -304,7 +304,7 @@ export function MultiPageWizard({
           "message" in data &&
           typeof (data as { message: unknown }).message === "string"
             ? (data as { message: string }).message
-            : `HTTP ${res.status} ${res.statusText}`;
+            : t("frame.httpError", { status: res.status });
         setErrorMessage(message);
         setSubmitState("error");
         return;
@@ -314,7 +314,7 @@ export function MultiPageWizard({
       const trust = (data as { trust?: { id: string; name: string } })
         .trust;
       if (!trust || !trust.id) {
-        setErrorMessage("Trust created but the response was malformed.");
+        setErrorMessage(t("frame.malformed"));
         setSubmitState("error");
         return;
       }
@@ -324,7 +324,7 @@ export function MultiPageWizard({
       lastCreatedTrustRef.current = trust;
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Network error — try again.";
+        err instanceof Error ? err.message : t("frame.network");
       setErrorMessage(message);
       setSubmitState("error");
     }
@@ -465,11 +465,9 @@ export function MultiPageWizard({
                 aria-hidden
               />
               <p className="font-serif text-sm font-semibold tracking-tight text-foreground">
-                Creating trust…
+                {t("frame.creatingTitle")}
               </p>
-              <p className="text-xs text-muted-foreground">
-                Writing the trust, its wallets, beneficiaries, and positions to the ledger.
-              </p>
+              <p className="text-xs text-muted-foreground">{t("frame.creatingText")}</p>
             </div>
           )}
 
@@ -477,7 +475,7 @@ export function MultiPageWizard({
           {submitState === "error" && errorMessage && (
             <Alert variant="destructive" className="mt-6">
               <AlertCircle className="size-4" aria-hidden />
-              <AlertTitle>Trust creation failed</AlertTitle>
+              <AlertTitle>{t("frame.failedTitle")}</AlertTitle>
               <AlertDescription>
                 <p>{errorMessage}</p>
               </AlertDescription>
@@ -488,14 +486,12 @@ export function MultiPageWizard({
         {/* Inline reason when Next is disabled. */}
         {currentPage < 6 && !canAdvance[currentPage] && (
           <p className="mt-3 text-center text-xs text-muted-foreground">
-            {currentPage === 1 && !page1Valid && "Enter a trust name to continue."}
-            {currentPage === 2 && !page2Valid && "Enter your full name to continue."}
-            {currentPage === 3 && !page3Valid && "Complete or remove incomplete beneficiary rows."}
-            {currentPage === 4 && !page4Valid && !form.wallets.structure &&
-              "Choose a wallet structure to continue."}
-            {currentPage === 4 && !page4Valid && form.wallets.structure &&
-              "Give every wallet a public address. The list at the bottom of the page says what is missing."}
-            {currentPage === 5 && !page5Valid && "Add at least one complete asset row."}
+            {currentPage === 1 && !page1Valid && t("frame.why1")}
+            {currentPage === 2 && !page2Valid && t("frame.why2")}
+            {currentPage === 3 && !page3Valid && t("frame.why3")}
+            {currentPage === 4 && !page4Valid && !form.wallets.structure && t("frame.why4a")}
+            {currentPage === 4 && !page4Valid && form.wallets.structure && t("frame.why4b")}
+            {currentPage === 5 && !page5Valid && t("frame.why5")}
           </p>
         )}
       </main>
@@ -512,7 +508,7 @@ export function MultiPageWizard({
             className={currentPage === 1 ? "invisible" : ""}
           >
             <ArrowLeft className="size-4" aria-hidden />
-            Back
+            {t("frame.back")}
           </Button>
 
           <div className="flex items-center gap-3">
@@ -523,7 +519,7 @@ export function MultiPageWizard({
                 onClick={next}
                 disabled={!canAdvance[currentPage]}
               >
-                Next
+                {t("frame.next")}
                 <ArrowRight className="size-4" aria-hidden />
               </Button>
             ) : (
@@ -537,7 +533,7 @@ export function MultiPageWizard({
                   submitState === "success"
                 }
               >
-                {submitState === "saving" ? "Creating…" : "Create trust"}
+                {submitState === "saving" ? t("frame.creating") : t("frame.create")}
               </Button>
             )}
           </div>

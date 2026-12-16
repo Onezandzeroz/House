@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,13 @@ import {
   type WalletDraft,
   type TrusteeWalletRow,
 } from "./wallet-draft";
+import {
+  issueText,
+  slotName,
+  slotTitle,
+  walletRefText,
+  type WalletTexts,
+} from "./wallet-texts";
 
 /**
  * WalletAddressFields — where the public address of every wallet is
@@ -62,13 +70,13 @@ export interface WalletAddressFieldsProps {
   showAllErrors?: boolean;
 }
 
-/** The issue messages that belong to one place in the draft, by issue path. */
-function messagesByPath(issues: readonly WalletIssue[]): Map<string, string[]> {
-  const map = new Map<string, string[]>();
+/** The issues that belong to one place in the draft, by issue path. */
+function issuesByPath(issues: readonly WalletIssue[]): Map<string, WalletIssue[]> {
+  const map = new Map<string, WalletIssue[]>();
   for (const issue of issues) {
     const list = map.get(issue.path);
-    if (list) list.push(issue.message);
-    else map.set(issue.path, [issue.message]);
+    if (list) list.push(issue);
+    else map.set(issue.path, [issue]);
   }
   return map;
 }
@@ -81,8 +89,9 @@ export function WalletAddressFields({
   idPrefix,
   showAllErrors = false,
 }: WalletAddressFieldsProps) {
-  const byPath = messagesByPath(issues);
-  const messagesFor = (path: string) => byPath.get(path) ?? [];
+  const t = useTranslations("wallets");
+  const byPath = issuesByPath(issues);
+  const issuesFor = (path: string) => byPath.get(path) ?? [];
   const needed = stillNeeded(draft, beneficiaries, issues);
 
   // A role the structure allows several of, and so lets the trustee add.
@@ -99,7 +108,7 @@ export function WalletAddressFields({
           id={`${idPrefix}-trustee-heading`}
           className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
         >
-          The trustee&apos;s wallets
+          {t("fields.trusteeWallets")}
         </h4>
         <ul className="flex flex-col gap-3">
           {draft.trustee.map((row, index) => (
@@ -109,7 +118,8 @@ export function WalletAddressFields({
               row={row}
               index={index}
               slot={walletSlot(draft.structure ?? "", row.role)}
-              messagesFor={messagesFor}
+              issuesFor={issuesFor}
+              beneficiaries={beneficiaries}
               showAllErrors={showAllErrors}
               rowId={`${idPrefix}-trustee-${index}`}
               onChange={onChange}
@@ -126,7 +136,7 @@ export function WalletAddressFields({
               onClick={() => onChange(addTrusteeRow(draft, moreRole))}
             >
               <Plus className="size-4" aria-hidden />
-              Add another {moreSlot.title.toLowerCase()}
+              {t("fields.addAnother", { wallet: slotName(t, moreSlot.role) })}
             </Button>
           </div>
         )}
@@ -139,17 +149,16 @@ export function WalletAddressFields({
             id={`${idPrefix}-beneficiary-heading`}
             className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
-            Approval wallets
+            {t("fields.approvalWallets")}
           </h4>
           <p className="max-w-2xl text-xs leading-relaxed text-muted-foreground">
-            One per beneficiary, on Flare. Each beneficiary creates their
-            own wallet and gives you its address.
+            {t("fields.approvalLead")}
           </p>
         </div>
 
         {beneficiaries.length === 0 ? (
           <p className="rounded-lg border border-dashed border-border/60 px-4 py-6 text-center text-xs text-muted-foreground">
-            No beneficiaries were named, so there are no approval wallets.
+            {t("fields.noBeneficiaries")}
           </p>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -158,9 +167,9 @@ export function WalletAddressFields({
               const base = `wallets[${draft.trustee.length + k}]`;
               const address = draft.beneficiaries[beneficiary.id]?.address ?? "";
               const addressId = `${idPrefix}-beneficiary-${k}-address`;
-              const addressMessages = messagesFor(`${base}.address`);
+              const addressIssues = issuesFor(`${base}.address`);
               const showAddress =
-                addressMessages.length > 0 && (showAllErrors || address.trim() !== "");
+                addressIssues.length > 0 && (showAllErrors || address.trim() !== "");
 
               return (
                 <li
@@ -169,14 +178,14 @@ export function WalletAddressFields({
                   data-wallet-role={WalletRole.Beneficiary}
                 >
                   <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                    Beneficiary · {beneficiary.name}
+                    {t("fields.beneficiaryRow", { name: beneficiary.name })}
                   </span>
                   <div className="mt-3 flex flex-col gap-1.5">
                     <Label
                       htmlFor={addressId}
                       className="text-xs uppercase tracking-widest text-muted-foreground"
                     >
-                      Approval wallet address · {chainName(AddressChain.Flare)}{" "}
+                      {t("fields.approvalAddress", { chain: chainName(AddressChain.Flare) })}{" "}
                       <span className="text-destructive">*</span>
                     </Label>
                     <Input
@@ -199,7 +208,12 @@ export function WalletAddressFields({
                       aria-describedby={showAddress ? `${addressId}-error` : undefined}
                     />
                     {showAddress && (
-                      <Problem id={`${addressId}-error`} messages={addressMessages} />
+                      <Problem
+                        id={`${addressId}-error`}
+                        issues={addressIssues}
+                        text={t}
+                        beneficiaries={beneficiaries}
+                      />
                     )}
                   </div>
                 </li>
@@ -215,18 +229,21 @@ export function WalletAddressFields({
           role="status"
           className="rounded-lg border border-border/60 bg-muted/30 p-3 text-xs leading-relaxed text-muted-foreground"
         >
-          <p className="font-semibold uppercase tracking-widest">Still needed</p>
+          <p className="font-semibold uppercase tracking-widest">{t("fields.stillNeeded")}</p>
           <ul className="mt-1.5 flex list-disc flex-col gap-0.5 pl-4">
             {needed.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line.kind === "missing" ? line.issue.message : `address-${line.wallet.index}`}>
+                {line.kind === "missing"
+                  ? issueText(t, line.issue, beneficiaries)
+                  : t("neededAddress", { wallet: walletRefText(t, line.wallet, beneficiaries) })}
+              </li>
             ))}
           </ul>
         </div>
       )}
 
       <p className="text-xs leading-relaxed text-muted-foreground">
-        House stores public addresses only. Never enter a key or a seed
-        phrase. House cannot see who holds the keys to an address.
+        {t("fields.note")}
       </p>
     </div>
   );
@@ -242,7 +259,9 @@ interface TrusteeWalletFieldsProps {
   /** The row's place in the draft: its issue paths start with it. */
   index: number;
   slot: ReturnType<typeof walletSlot>;
-  messagesFor: (path: string) => string[];
+  /** The issues that belong to a place in the draft. */
+  issuesFor: (path: string) => WalletIssue[];
+  beneficiaries: readonly WalletBeneficiary[];
   showAllErrors: boolean;
   rowId: string;
   onChange: (next: WalletDraft) => void;
@@ -253,11 +272,13 @@ function TrusteeWalletFields({
   row,
   index,
   slot,
-  messagesFor,
+  issuesFor,
+  beneficiaries,
   showAllErrors,
   rowId,
   onChange,
 }: TrusteeWalletFieldsProps) {
+  const t = useTranslations("wallets");
   if (!slot) return null;
 
   // The structure allows several of this wallet: they can be named and removed.
@@ -269,13 +290,13 @@ function TrusteeWalletFields({
   const pickChain = slot.chains.length > 1;
 
   const base = `wallets[${index}]`;
-  const rowMessages = messagesFor(base);
-  const labelMessages = messagesFor(`${base}.label`);
-  const chainMessages = messagesFor(`${base}.chain`);
-  const addressMessages = messagesFor(`${base}.address`);
-  const showLabel = labelMessages.length > 0;
+  const rowIssues = issuesFor(base);
+  const labelIssues = issuesFor(`${base}.label`);
+  const chainIssues = issuesFor(`${base}.chain`);
+  const addressIssues = issuesFor(`${base}.address`);
+  const showLabel = labelIssues.length > 0;
   const showAddress =
-    addressMessages.length > 0 && (showAllErrors || row.address.trim() !== "");
+    addressIssues.length > 0 && (showAllErrors || row.address.trim() !== "");
 
   return (
     <li
@@ -284,8 +305,7 @@ function TrusteeWalletFields({
     >
       <div className="flex items-start justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Trustee · {slot.title}
-          {several && ` · ${number}`}
+          {t("fields.trusteeRow", { wallet: slotTitle(t, slot.role), number: several ? ` · ${number}` : "" })}
         </span>
         <div className="flex items-center gap-2">
           {slot.use !== WalletUse.ReadOnly && (
@@ -293,7 +313,7 @@ function TrusteeWalletFields({
               variant="outline"
               className="border-primary/40 text-xs text-primary"
             >
-              Reserved for House
+              {t("reservedForHouse")}
             </Badge>
           )}
           {several && (
@@ -303,7 +323,7 @@ function TrusteeWalletFields({
               size="icon"
               onClick={() => onChange(removeTrusteeRow(draft, row.id))}
               disabled={ofRole.length <= 1}
-              aria-label={`Remove ${slot.title.toLowerCase()} ${number}`}
+              aria-label={t("fields.remove", { wallet: slotName(t, slot.role), number })}
               className="text-muted-foreground hover:text-destructive"
             >
               <Trash2 className="size-4" aria-hidden />
@@ -325,7 +345,8 @@ function TrusteeWalletFields({
               htmlFor={`${rowId}-label`}
               className="text-xs uppercase tracking-widest text-muted-foreground"
             >
-              Name <span className="text-muted-foreground/60">(optional)</span>
+              {t("fields.name")}{" "}
+              <span className="text-muted-foreground/60">{t("optional")}</span>
             </Label>
             <Input
               id={`${rowId}-label`}
@@ -335,12 +356,19 @@ function TrusteeWalletFields({
               onChange={(e) =>
                 onChange(updateTrusteeRow(draft, row.id, { label: e.target.value }))
               }
-              placeholder="Ledger — cold"
+              placeholder={t("fields.namePlaceholder")}
               autoComplete="off"
               aria-invalid={showLabel}
               aria-describedby={showLabel ? `${rowId}-label-error` : undefined}
             />
-            {showLabel && <Problem id={`${rowId}-label-error`} messages={labelMessages} />}
+            {showLabel && (
+              <Problem
+                id={`${rowId}-label-error`}
+                issues={labelIssues}
+                text={t}
+                beneficiaries={beneficiaries}
+              />
+            )}
           </div>
         )}
 
@@ -350,7 +378,7 @@ function TrusteeWalletFields({
               htmlFor={`${rowId}-chain`}
               className="text-xs uppercase tracking-widest text-muted-foreground"
             >
-              Chain
+              {t("fields.chain")}
             </Label>
             <Select
               value={row.chain}
@@ -377,7 +405,7 @@ function TrusteeWalletFields({
             htmlFor={`${rowId}-address`}
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Address{pickChain ? "" : ` · ${chainName(row.chain)}`}{" "}
+            {t("fields.address", { chain: pickChain ? "" : ` · ${chainName(row.chain)}` })}{" "}
             <span className="text-destructive">*</span>
           </Label>
           <Input
@@ -395,29 +423,43 @@ function TrusteeWalletFields({
             aria-invalid={showAddress}
             aria-describedby={showAddress ? `${rowId}-address-error` : undefined}
           />
-          {showAddress && <Problem id={`${rowId}-address-error`} messages={addressMessages} />}
-          {!showAddress && chainMessages.length > 0 && (
-            <Problem messages={chainMessages} />
+          {showAddress && (
+            <Problem
+              id={`${rowId}-address-error`}
+              issues={addressIssues}
+              text={t}
+              beneficiaries={beneficiaries}
+            />
+          )}
+          {!showAddress && chainIssues.length > 0 && (
+            <Problem issues={chainIssues} text={t} beneficiaries={beneficiaries} />
           )}
         </div>
       </div>
 
-      {rowMessages.length > 0 && <Problem className="mt-3" messages={rowMessages} />}
+      {rowIssues.length > 0 && (
+        <Problem className="mt-3" issues={rowIssues} text={t} beneficiaries={beneficiaries} />
+      )}
     </li>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Problem — what is wrong with a field, in the domain's words.
+// Problem — what is wrong with a field, said from what the domain found.
 // ---------------------------------------------------------------------------
 
 function Problem({
   id,
-  messages,
+  issues,
+  text,
+  beneficiaries,
   className,
 }: {
   id?: string;
-  messages: readonly string[];
+  issues: readonly WalletIssue[];
+  /** The "wallets" translator of the form that shows the problem. */
+  text: WalletTexts;
+  beneficiaries: readonly WalletBeneficiary[];
   className?: string;
 }) {
   return (
@@ -427,8 +469,10 @@ function Problem({
         className ?? ""
       }`}
     >
-      {messages.map((message) => (
-        <li key={message}>{message}</li>
+      {issues.map((issue) => (
+        <li key={`${issue.path}:${issue.kind}:${issue.message}`}>
+          {issueText(text, issue, beneficiaries)}
+        </li>
       ))}
     </ul>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   Select,
   SelectContent,
@@ -13,8 +15,7 @@ import {
 
 import {
   ONBOARDING_UNIVERSE,
-  SLEEVE_META,
-  VENUE_KIND_META,
+  VENUE_KINDS,
   type VenueKind,
 } from "./types";
 
@@ -31,6 +32,8 @@ export interface AssetSelectProps {
 }
 
 export function AssetSelect({ value, onChange, ariaLabel }: AssetSelectProps) {
+  const t = useTranslations("wizard");
+  const tTerms = useTranslations("terms");
   // Group by sleeve so the dropdown reads low-to-high risk.
   const grouped = groupUniverseBySleeve();
 
@@ -50,13 +53,13 @@ export function AssetSelect({ value, onChange, ariaLabel }: AssetSelectProps) {
       }}
     >
       <SelectTrigger aria-label={ariaLabel} className="w-full">
-        <SelectValue placeholder="Pick an asset" />
+        <SelectValue placeholder={t("assets.pickAsset")} />
       </SelectTrigger>
       <SelectContent>
         {grouped.map((group) => (
           <SelectGroup key={group.category}>
             <SelectLabel className="uppercase tracking-widest">
-              {SLEEVE_META[group.category].label}
+              {tTerms(`category.${group.category}`)}
             </SelectLabel>
             {group.assets.map((asset) => (
               <SelectItem key={asset.id} value={asset.id}>
@@ -71,7 +74,7 @@ export function AssetSelect({ value, onChange, ariaLabel }: AssetSelectProps) {
         ))}
         <SelectItem value={OTHER_SENTINEL}>
           <span className="flex items-center gap-2 italic text-muted-foreground">
-            Other… (custom)
+            {t("assets.otherCustom")}
           </span>
         </SelectItem>
       </SelectContent>
@@ -86,9 +89,7 @@ export interface VenueKindSelectProps {
 }
 
 export function VenueKindSelect({ value, onChange, ariaLabel }: VenueKindSelectProps) {
-  const options = Object.entries(VENUE_KIND_META) as Array<
-    [VenueKind, { label: string; hint: string }]
-  >;
+  const tTerms = useTranslations("terms");
   return (
     <Select
       value={value}
@@ -98,15 +99,15 @@ export function VenueKindSelect({ value, onChange, ariaLabel }: VenueKindSelectP
         {/* The label alone: a hint is too long for the row's column and
             would be cut off. The hints sit under the options in the open
             list, where there is room. */}
-        <SelectValue>{VENUE_KIND_META[value].label}</SelectValue>
+        <SelectValue>{tTerms(`venueKind.${value}.name`)}</SelectValue>
       </SelectTrigger>
       <SelectContent>
-        {options.map(([kind, meta]) => (
+        {VENUE_KINDS.map((kind) => (
           <SelectItem key={kind} value={kind}>
             <span className="flex flex-col items-start">
-              <span>{meta.label}</span>
+              <span>{tTerms(`venueKind.${kind}.name`)}</span>
               <span className="text-xs text-muted-foreground">
-                {meta.hint}
+                {tTerms(`venueKind.${kind}.hint`)}
               </span>
             </span>
           </SelectItem>

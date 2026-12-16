@@ -216,98 +216,50 @@ export interface WizardForm {
 /** The six multi-page wizard pages, in order. */
 export type MultiPageStep = 1 | 2 | 3 | 4 | 5 | 6;
 
-/** Multi-page step metadata — the labels shown in the progress bar. */
-export const MULTI_PAGE_STEPS: ReadonlyArray<{
-  step: MultiPageStep;
-  label: string;
-  shortLabel: string;
-}> = [
-  { step: 1, label: "Trust details", shortLabel: "Trust" },
-  { step: 2, label: "Trustee information", shortLabel: "Trustee" },
-  { step: 3, label: "Beneficiaries", shortLabel: "Beneficiaries" },
-  { step: 4, label: "Wallet structure", shortLabel: "Wallets" },
-  { step: 5, label: "Assets & positions", shortLabel: "Assets" },
-  { step: 6, label: "Review & confirm", shortLabel: "Review" },
+/**
+ * The six pages, in order. Their names are the texts "wizard.steps.*"
+ * (messages/da.json and en.json), not written here.
+ */
+export const MULTI_PAGE_STEPS: ReadonlyArray<{ step: MultiPageStep }> = [
+  { step: 1 },
+  { step: 2 },
+  { step: 3 },
+  { step: 4 },
+  { step: 5 },
+  { step: 6 },
 ];
 
-/** Trust-type options for the Side 1 select. */
-export const TRUST_TYPE_OPTIONS: ReadonlyArray<{
-  value: TrustType;
-  label: string;
-  hint: string;
-}> = [
-  {
-    value: "family-fund",
-    label: "Family Fund",
-    hint: "Multi-generational fond — the default House posture.",
-  },
-  {
-    value: "personal",
-    label: "Personal",
-    hint: "Single-owner trust — you alone are the trustee and beneficiary.",
-  },
-  {
-    value: "investment-club",
-    label: "Investment Club",
-    hint: "Small group with shared mandate — operator-style governance.",
-  },
+/** Trust-type options for the Side 1 select. Names: "wizard.trustType.*". */
+export const TRUST_TYPE_OPTIONS: ReadonlyArray<{ value: TrustType }> = [
+  { value: "family-fund" },
+  { value: "personal" },
+  { value: "investment-club" },
 ];
 
-/** Book-currency options for the Side 1 select. */
-export const BOOK_CURRENCY_OPTIONS: ReadonlyArray<{
-  value: BookCurrency;
-  label: string;
-  hint: string;
-}> = [
-  { value: "USDC", label: "USDC", hint: "Circle USD Coin — the default." },
-  { value: "USDT", label: "USDT", hint: "Tether — largest market cap stable." },
-  { value: "DAI", label: "DAI", hint: "MakerDAO — decentralized stable." },
+/**
+ * Book-currency options for the Side 1 select. The code is the name;
+ * the explanations are "wizard.bookCurrency.*".
+ */
+export const BOOK_CURRENCY_OPTIONS: ReadonlyArray<{ value: BookCurrency }> = [
+  { value: "USDC" },
+  { value: "USDT" },
+  { value: "DAI" },
 ];
 
-/** Reporting-level options for the Side 3 select. */
-export const REPORTING_LEVEL_OPTIONS: ReadonlyArray<{
-  value: ReportingLevel;
-  label: string;
-  hint: string;
-}> = [
-  {
-    value: "full",
-    label: "Full view",
-    hint: "Per-asset positions + NAV + decision log.",
-  },
-  {
-    value: "summary",
-    label: "Summary only",
-    hint: "NAV + sleeve weights only — no individual positions.",
-  },
+/** Reporting-level options for the Side 3 select. Names: "wizard.reportingLevel.*". */
+export const REPORTING_LEVEL_OPTIONS: ReadonlyArray<{ value: ReportingLevel }> = [
+  { value: "full" },
+  { value: "summary" },
 ];
 
-/** DeFi position-type options for the Side 5 select. */
+/** DeFi position-type options for the Side 5 select. Names: "terms.positionType.*". */
 export const DEFI_POSITION_TYPE_OPTIONS: ReadonlyArray<{
   value: DeFiPositionType;
-  label: string;
-  hint: string;
 }> = [
-  {
-    value: "staking",
-    label: "Staking",
-    hint: "Native or liquid staking (e.g. Lido, Rocket Pool).",
-  },
-  {
-    value: "lending",
-    label: "Lending",
-    hint: "Money-market deposit (e.g. Aave, Compound).",
-  },
-  {
-    value: "lp",
-    label: "LP",
-    hint: "Liquidity-provider receipt token (e.g. Uniswap v3).",
-  },
-  {
-    value: "vault",
-    label: "Vault",
-    hint: "Yield-vault share (e.g. Yearn, Beefy).",
-  },
+  { value: "staking" },
+  { value: "lending" },
+  { value: "lp" },
+  { value: "vault" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -323,36 +275,18 @@ export type VenueKind =
   | "xrp-wallet"
   | "dex";
 
-/** Display metadata for each venue kind — label + hint shown in Step 2. */
-export const VENUE_KIND_META: Record<
-  VenueKind,
-  { label: string; hint: string }
-> = {
-  cex: {
-    label: "Exchange",
-    hint: "CEX balance (e.g. binance, coinbase).",
-  },
-  "evm-wallet": {
-    label: "EVM wallet",
-    hint: "Ethereum / L2 self-custody (e.g. ledger, metamask).",
-  },
-  "solana-wallet": {
-    label: "Solana wallet",
-    hint: "Solana self-custody (e.g. phantom, solflare).",
-  },
-  "stake-defi": {
-    label: "Staking / DeFi",
-    hint: "Staked or LP'd position (e.g. lido, aave).",
-  },
-  "xrp-wallet": {
-    label: "XRP wallet",
-    hint: "XRPL self-custody (e.g. cold storage, xumm).",
-  },
-  dex: {
-    label: "DEX",
-    hint: "On-chain DEX position (e.g. xmagnetic.org, uniswap).",
-  },
-};
+/**
+ * The six venue kinds, in the order the pick list shows them. Their names
+ * and explanations are the texts "terms.venueKind.*".
+ */
+export const VENUE_KINDS: readonly VenueKind[] = [
+  "cex",
+  "evm-wallet",
+  "solana-wallet",
+  "stake-defi",
+  "xrp-wallet",
+  "dex",
+];
 
 // ---------------------------------------------------------------------------
 // Wizard state — owned by `OnboardingWizard`.
@@ -400,28 +334,24 @@ export type WizardStep = 1 | 2 | 3 | 4;
 // Sleeve preview — pure helpers used by the asset page + the review page.
 // ---------------------------------------------------------------------------
 
-/** Sleeve display metadata — label + chip tone classes (matches the advisory palette). */
-export const SLEEVE_META: Record<
-  RiskCategory,
-  { label: string; chip: string; dot: string }
-> = {
+/**
+ * Chip tone classes per category (matches the advisory palette). A
+ * category's name is the text "terms.category.*", not written here.
+ */
+export const SLEEVE_META: Record<RiskCategory, { chip: string; dot: string }> = {
   stable: {
-    label: "Stable",
     chip: "bg-allow/15 text-allow-foreground border-allow/40",
     dot: "bg-allow-foreground",
   },
   conservative: {
-    label: "Conservative",
     chip: "bg-primary/15 text-primary border-primary/40",
     dot: "bg-primary",
   },
   balanced: {
-    label: "Balanced",
     chip: "bg-warn/15 text-warn-foreground border-warn/40",
     dot: "bg-warn-foreground",
   },
   aggressive: {
-    label: "Aggressive",
     chip: "bg-reject/15 text-reject-foreground border-reject/40",
     dot: "bg-reject-foreground",
   },
@@ -634,7 +564,8 @@ export function buildPreviewOpinion(
         targetWeightBps: w,
         deltaBps: 0,
         notionalChange: "0.00",
-        reason: "Onboarding preview — no advisory run yet.",
+        // Not shown anywhere: structural filler for the pie chart's input.
+        reason: "preview",
       };
     }),
   );
@@ -647,8 +578,7 @@ export function buildPreviewOpinion(
       confidence: 0.5,
       signals: [],
       observedAt: new Date(),
-      summary:
-        "Onboarding preview — regime detection runs once the trust is created.",
+      summary: "preview",
     },
     principles,
     nav: preview.nav.toFixed(2),
@@ -659,7 +589,7 @@ export function buildPreviewOpinion(
     allocationAdvice,
     opportunities: [],
     warnings: [],
-    summary: "Onboarding preview — review the starting portfolio.",
+    summary: "preview",
   };
 }
 

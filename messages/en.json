@@ -91,6 +91,497 @@
       "loadDemo": "Load demo data",
       "loadDemoTitle": "Fill all pages with demo data (Smith Family Reserve)",
       "page": "Page {page} of {total}"
+    },
+    "kicker": "Onboarding · page {page} of {total}",
+    "pagesLabel": "Onboarding pages",
+    "pageAria": "Page {page}: {label}{state}",
+    "pageState": {
+      "current": " (current)",
+      "done": " (done)"
+    },
+    "optional": "(optional)",
+    "steps": {
+      "1": {
+        "label": "Trust details",
+        "shortLabel": "Trust"
+      },
+      "2": {
+        "label": "Trustee information",
+        "shortLabel": "Trustee"
+      },
+      "3": {
+        "label": "Beneficiaries",
+        "shortLabel": "Beneficiaries"
+      },
+      "4": {
+        "label": "Wallet structure",
+        "shortLabel": "Wallets"
+      },
+      "5": {
+        "label": "Assets & positions",
+        "shortLabel": "Assets"
+      },
+      "6": {
+        "label": "Review & confirm",
+        "shortLabel": "Review"
+      }
+    },
+    "trustType": {
+      "family-fund": {
+        "label": "Family Fund",
+        "hint": "For several generations. The default in House."
+      },
+      "personal": {
+        "label": "Personal",
+        "hint": "A trust with one owner. You are both the trustee and the beneficiary."
+      },
+      "investment-club": {
+        "label": "Investment Club",
+        "hint": "A small group with a shared mandate, run by an operator."
+      }
+    },
+    "bookCurrency": {
+      "USDC": {
+        "hint": "Circle USD Coin. The default."
+      },
+      "USDT": {
+        "hint": "Tether. The largest stablecoin by market value."
+      },
+      "DAI": {
+        "hint": "MakerDAO. A decentralised stablecoin."
+      }
+    },
+    "trustDetails": {
+      "title": "Set up your <em>trust</em>",
+      "lead": "Every trust stands on its own. This is the foundation: the name, the type and the book currency. They cannot be changed once the trust is created.",
+      "name": "Trust name",
+      "nameHint": "The name the trust is shown under. It cannot be changed once the trust is created.",
+      "nameError": "The name must be between 1 and 120 characters.",
+      "type": "Trust type",
+      "typePlaceholder": "Pick a type",
+      "typeGroup": "Types",
+      "bookCurrency": "Book currency",
+      "currencyPlaceholder": "Pick a stablecoin",
+      "currencyGroup": "Stablecoin",
+      "description": "Description",
+      "descriptionPlaceholder": "Notes about this trust's purpose, goals, etc.",
+      "descriptionHint": "Plain text. Stored with the trust."
+    },
+    "assets": {
+      "pickAsset": "Pick an asset",
+      "otherCustom": "Other… (an asset you type yourself)",
+      "title": "Your starting <em>portfolio</em>",
+      "lead": "Enter the crypto assets and DeFi positions you already hold. Each row becomes a position in the trust's book. You can add or remove positions later from the Portfolio tab.",
+      "summary": "Live summary",
+      "count": "{count, plural, one {asset} other {assets}}",
+      "estimatedNav": "Estimated value",
+      "asset": "Asset",
+      "quantity": "Quantity",
+      "entryPrice": "Entry price",
+      "notForStables": "(not for stablecoins)",
+      "venueKind": "Where it is held",
+      "venueName": "Name",
+      "category": "Category",
+      "noneYet": "No assets yet. Add your first position below.",
+      "addAnother": "Add another asset",
+      "required": "Required: asset, a quantity above 0, and a place.",
+      "row": "Row {number}: {text}",
+      "customId": "custom asset id",
+      "customIdPlaceholder": "Custom asset id",
+      "useListInstead": "Use the list instead",
+      "entryPricePerUnit": "entry price per unit",
+      "cost": "Cost:",
+      "perUnitCost": "Price per unit · used for profit and loss",
+      "entryPriceNotApplicable": "entry price does not apply",
+      "pickAnAssetFirst": "Pick an asset first",
+      "stablesAre": "Stables are {amount}.",
+      "rowIncomplete": "Row incomplete",
+      "categoryPreview": "Category: {category}",
+      "categoryExplanation": "This asset goes in the {category} category. Unknown assets go in {aggressive}.",
+      "removeRow": "Remove row {number}",
+      "venuePlaceholder": {
+        "cex": "binance",
+        "evm-wallet": "ledger",
+        "solana-wallet": "phantom",
+        "stake-defi": "lido",
+        "xrp-wallet": "cold storage",
+        "dex": "xmagnetic.org"
+      },
+      "defi": {
+        "title": "DeFi position details",
+        "note": "Optional except where noted. The details are stored with the position.",
+        "protocol": "Protocol",
+        "positionType": "Position type",
+        "pickType": "Pick a type",
+        "typeGroup": "Type of DeFi position",
+        "clearSelection": "Clear selection",
+        "apy": "APY (% per year)",
+        "apyAria": "APY in percent",
+        "lockEnd": "Locked until",
+        "contractAddress": "Contract address",
+        "contractPlaceholder": "0x... (optional)",
+        "protocolPlaceholder": "Aave · Lido · XMagnetic"
+      }
+    },
+    "trusteeInfo": {
+      "title": "Trustee <em>details</em>",
+      "lead": "You are the trustee. This information is saved with your account.",
+      "name": "Full name",
+      "namePlaceholder": "John Smith Sr.",
+      "nameError": "Enter your full name.",
+      "email": "Email",
+      "emailLocked": "Locked",
+      "emailHint": "This is your login email, and it cannot be changed in House.",
+      "phone": "Phone",
+      "phonePlaceholder": "+1 ...",
+      "phoneHint": "Stored with your account. House does not send messages, so the number is not used for anything yet.",
+      "address": "Address",
+      "addressPlaceholder": "Your address",
+      "addressHint": "Plain text. Stored with your account and shown only in this guide.",
+      "roleTitle": "Your role as trustee",
+      "roleText": "As trustee you set the mandate and are responsible for the trust's assets. House shows values and gives advice from fixed rules. It does not trade, and no trade key is connected. A kill switch and an AI are not built yet."
+    },
+    "beneficiaries": {
+      "title": "Beneficiaries",
+      "lead": "The people the trust is for. Each one has a wallet of their own on Flare, whose address the next page asks for. Beneficiaries do not sign in to House, and no reports are sent yet. Their details are kept with the trust for when they are.",
+      "leadNote": "Beneficiaries cannot be added or removed once the trust is created, so name them all here.",
+      "emptyTitle": "No beneficiaries",
+      "emptyText": "The trust can start without beneficiaries. They cannot be added after the trust is created.",
+      "addOne": "Add a beneficiary",
+      "addAnother": "Add another beneficiary",
+      "startWithout": "Start without beneficiaries",
+      "rowLabel": "Beneficiary · {number}",
+      "remove": "Remove beneficiary {number}",
+      "name": "Name",
+      "namePlaceholder": "John Smith Jr.",
+      "nameAria": "Beneficiary {number} name",
+      "email": "Email",
+      "emailPlaceholder": "john.jr@example.com",
+      "emailAria": "Beneficiary {number} email",
+      "relationship": "Relationship",
+      "relationshipPlaceholder": "Son · Spouse · ...",
+      "relationshipAria": "Beneficiary {number} relationship",
+      "reportingLevel": "Reporting level",
+      "reportingLevelAria": "Beneficiary {number} reporting level",
+      "emptyRow": "Empty row. Leave it blank and click Next, or fill it in to add."
+    },
+    "reportingLevel": {
+      "full": {
+        "label": "Full view",
+        "hint": "For later reports: every position, the value and the decision log. Reports are not built yet."
+      },
+      "summary": {
+        "label": "Summary only",
+        "hint": "For later reports: only the value and each category's share. Reports are not built yet."
+      }
+    },
+    "review": {
+      "title": "Review your <em>trust</em>",
+      "lead": "This is your starting configuration. After the trust is created you can still change the wallet addresses, the positions, the mandate and the mode. The trust's name and its beneficiaries are then fixed.",
+      "name": "Name",
+      "type": "Type",
+      "currency": "Currency",
+      "sections": {
+        "trust": "Trust",
+        "trustee": "Trustee",
+        "beneficiaries": "Beneficiaries",
+        "wallets": "Wallets",
+        "portfolio": "Portfolio"
+      },
+      "namedCount": "{count} named",
+      "startsWithoutBeneficiaries": "Trust starts without beneficiaries",
+      "oneApprovalWalletEach": "One approval wallet each",
+      "noBeneficiaries": "No beneficiaries are named. The trust starts without approval wallets, and beneficiaries cannot be added after the trust is created.",
+      "relationship": "Relationship: {relationship}",
+      "noStructure": "No structure",
+      "walletCount": "{count, plural, one {wallet} other {wallets}}",
+      "noStructureChosen": "No wallet structure was chosen.",
+      "valueApprox": "Value ~{value}",
+      "table": {
+        "asset": "Asset",
+        "quantity": "Qty",
+        "entry": "Entry",
+        "venue": "Where held",
+        "category": "Category",
+        "value": "Est. value",
+        "total": "Value"
+      },
+      "confirm": "I confirm these are my holdings. The trust starts in <em>Observe</em> mode. The advice comes from fixed rules, not from an AI, and House does not trade.",
+      "createHint": "Click <em>Create trust</em> in the footer to save the trust, its wallets, beneficiaries and positions in House's database. No trade keys are connected.",
+      "dryPowder": {
+        "title": "Dry powder below the 30% floor",
+        "badge": "Warning",
+        "text": "Dry powder is below the 30% floor. Consider adding more stablecoins so the book is ready for a good trade. The trust keeps a stable category so it can act on a change of regime or on an opportunity without selling down.",
+        "remediation": "What to do",
+        "how": "Go back to page 5 and add USDC, USDT, DAI or FRAX, or staked ETH (stETH, rETH, cbETH), until the stable category is above 30%.",
+        "back": "Back to assets"
+      }
+    },
+    "upload": {
+      "title": "Import from spreadsheet",
+      "lead": "Upload an .xlsx file and the rows below fill in automatically. Faster than typing each asset by hand.",
+      "downloadTemplate": "Download template",
+      "dropzoneLabel": "Upload a spreadsheet file. Drop it here, or press to browse for one.",
+      "parsing": "Reading {fileName}…",
+      "drop": "Drop the file to import",
+      "dragHere": "Drag & drop your .xlsx here",
+      "or": "or",
+      "browse": "browse files",
+      "wrongTypeTitle": "Unsupported file type",
+      "wrongType": "Please upload an .xlsx file. The template is .xlsx; older .xls files are not supported.",
+      "tooLargeTitle": "File too large",
+      "tooLarge": "The file is larger than 5 MB. The template is ~40 KB, so a file this large is likely the wrong one.",
+      "noRowsTitle": "No valid rows found",
+      "noRows": "The file was read, but every row was empty or skipped.",
+      "parsedToast": "{count, plural, one {# asset parsed} other {# assets parsed}}",
+      "noIssues": "No issues. Ready to import.",
+      "issuesToReview": "{count, plural, one {# issue} other {# issues}} to review",
+      "couldNotRead": "Could not read the file",
+      "couldNotReadDetail": "The file could not be read.",
+      "replacedToast": "{count, plural, one {# asset replaced} other {# assets replaced}}",
+      "addedToast": "{count, plural, one {# asset added} other {# assets added}}",
+      "replacedDetail": "The existing rows were replaced with the spreadsheet rows.",
+      "addedDetail": "The spreadsheet rows were added after the list.",
+      "readyToImport": "{count, plural, one {# asset ready} other {# assets ready}} to import",
+      "dismiss": "Dismiss preview",
+      "parsedChip": "Parsed",
+      "skippedChip": "Skipped",
+      "warningsChip": "Warnings",
+      "errorsChip": "Errors",
+      "issueLine": "row {row} · {field}",
+      "replaceAll": "Replace all rows",
+      "addToExisting": "Add to existing rows",
+      "stillEditable": "You can still edit each row after importing.",
+      "columns": {
+        "asset": "Asset",
+        "quantity": "Quantity",
+        "entryPrice": "Entry price",
+        "venueKind": "Where it is held",
+        "venue": "Name",
+        "positionType": "Position type",
+        "lockEnd": "Locked until"
+      },
+      "issues": {
+        "asset-empty": "The asset is missing. The row is skipped.",
+        "asset-unknown": "\"{asset}\" is not on the list. It is imported as a custom asset and goes in the Aggressive category.",
+        "quantity-missing": "The quantity is missing or is not a number. The row is skipped.",
+        "quantity-not-positive": "The quantity must be above zero. The row is skipped.",
+        "entry-price-stable": "Stablecoins are US$1.00 by definition. The entry price is left out.",
+        "venue-kind-empty": "The place is missing. An exchange is set. Fix it in the form.",
+        "venue-kind-invalid": "\"{value}\" is not a valid place. An exchange is set. Valid: cex, evm-wallet, solana-wallet, stake-defi, xrp-wallet, dex.",
+        "venue-empty": "The name of the place is missing. It is set to the kind of place. Fix it in the form.",
+        "position-type-invalid": "\"{value}\" is not a valid position type and is cleared. Valid: staking, lending, lp, vault.",
+        "lock-end-invalid": "\"{value}\" does not look like a date (YYYY-MM-DD). It is kept as it is. Fix it if needed."
+      },
+      "errors": {
+        "no-sheets": "The workbook has no sheets.",
+        "sheet-unreadable": "The sheet \"{sheet}\" could not be read.",
+        "no-columns": "No asset or quantity column was found in the sheet \"{sheet}\". Check that the header row matches the template."
+      }
+    },
+    "frame": {
+      "noStructure": "Choose a wallet structure before the trust is created.",
+      "validationFailed": "Something in what was entered could not be accepted. Check the rows and try again.",
+      "httpError": "The server answered with an error ({status}). Try again.",
+      "malformed": "The trust was created, but the server's answer was not as expected.",
+      "network": "Network error. Try again.",
+      "creatingTitle": "Creating trust…",
+      "creatingText": "Saving the trust, its wallets, beneficiaries and positions in House's database.",
+      "failedTitle": "The trust could not be created",
+      "why1": "Enter a trust name to continue.",
+      "why2": "Enter your full name to continue.",
+      "why3": "Complete or remove the incomplete beneficiary rows.",
+      "why4a": "Choose a wallet structure to continue.",
+      "why4b": "Give every wallet a public address. The list at the bottom of the page says what is missing.",
+      "why5": "Add at least one complete asset row.",
+      "back": "Back",
+      "next": "Next",
+      "creating": "Creating…",
+      "create": "Create trust"
+    },
+    "success": {
+      "title": "Success",
+      "welcome": "Welcome to {trustName}",
+      "mode": "Mode: Observe",
+      "ai": "AI: Not built yet",
+      "opening": "Opening your portfolio…"
+    }
+  },
+  "terms": {
+    "category": {
+      "stable": "Stable",
+      "conservative": "Conservative",
+      "balanced": "Balanced",
+      "aggressive": "Aggressive"
+    },
+    "venueKind": {
+      "cex": {
+        "name": "Exchange",
+        "hint": "A balance on an exchange, e.g. Binance or Coinbase."
+      },
+      "evm-wallet": {
+        "name": "EVM wallet",
+        "hint": "A wallet whose keys you hold, on Ethereum or an L2, e.g. Ledger or MetaMask."
+      },
+      "solana-wallet": {
+        "name": "Solana wallet",
+        "hint": "A wallet whose keys you hold, on Solana, e.g. Phantom or Solflare."
+      },
+      "stake-defi": {
+        "name": "Staking / DeFi",
+        "hint": "A staked or liquidity position, e.g. Lido or Aave."
+      },
+      "xrp-wallet": {
+        "name": "XRP wallet",
+        "hint": "A wallet whose keys you hold, on XRPL, e.g. cold storage or Xumm."
+      },
+      "dex": {
+        "name": "DEX",
+        "hint": "A position on an on-chain exchange, e.g. XMagnetic or Uniswap."
+      }
+    },
+    "positionType": {
+      "staking": {
+        "name": "Staking",
+        "hint": "Native or liquid staking (e.g. Lido, Rocket Pool)."
+      },
+      "lending": {
+        "name": "Lending",
+        "hint": "A deposit in a lending protocol (e.g. Aave, Compound)."
+      },
+      "lp": {
+        "name": "LP",
+        "hint": "A liquidity-provider receipt token (e.g. Uniswap v3)."
+      },
+      "vault": {
+        "name": "Vault",
+        "hint": "A share in a yield vault (e.g. Yearn, Beefy)."
+      }
+    }
+  },
+  "wallets": {
+    "optional": "(optional)",
+    "structureLabel": "Wallet structure",
+    "recommended": "Recommended",
+    "suitsWhen": "Suits when",
+    "why": "Why:",
+    "chainOr": " or ",
+    "walletGeneric": "a wallet",
+    "walletThe": "the {wallet}",
+    "walletNumbered": "{wallet} {number}",
+    "walletNamed": "the {wallet} \"{label}\"",
+    "walletAnother": "another {wallet}",
+    "walletOfBeneficiary": "{name}'s approval wallet",
+    "reservedForHouse": "Reserved for House",
+    "diagramLabel": "{structure} — wallet structure",
+    "groupTrustee": "The trustee holds the keys",
+    "groupBeneficiary": "Each beneficiary holds their own",
+    "noAddressYet": "No address yet",
+    "addressesNote": "Addresses are public. House never holds a key, and it cannot see who holds the keys to an address.",
+    "countOneOrMore": "one or more",
+    "countOnePerBeneficiary": "one per beneficiary",
+    "useReadOnly": "House only reads.",
+    "useReservedShort": "Reserved for House: Flare rewards, after approvals.",
+    "useReservedLong": "Reserved for House: Flare rewards only, and only after the trustee and every beneficiary have approved. Nothing acts on it today.",
+    "structures": {
+      "single": {
+        "name": "One wallet",
+        "tagline": "One wallet holds everything and earns the rewards. The fewest wallets to create.",
+        "fitsWhen": {
+          "0": "There are 0 or 1 beneficiaries",
+          "1": "Everything the trust holds on Flare is in this one wallet",
+          "2": "You accept that an automatic mode could reach everything in it"
+        }
+      },
+      "split": {
+        "name": "Treasury + actions",
+        "tagline": "What the trust keeps is held apart from a small wallet that earns the rewards.",
+        "fitsWhen": {
+          "0": "There are 2 or more beneficiaries",
+          "1": "The trust keeps value outside Flare, or may use an automatic mode later",
+          "2": "You want an automatic mode to reach only what the rewards need"
+        }
+      }
+    },
+    "slots": {
+      "trustee-wallet": {
+        "name": "trust wallet",
+        "title": "Trust wallet",
+        "holds": "The trust's assets on Flare, wrapped and delegated to earn rewards."
+      },
+      "treasury": {
+        "name": "treasury wallet",
+        "title": "Treasury wallet",
+        "holds": "The trust's value. House reads it and does nothing else."
+      },
+      "actions": {
+        "name": "actions wallet",
+        "title": "Actions wallet",
+        "holds": "Only what the Flare rewards need. The one wallet an automatic mode may use."
+      },
+      "beneficiary": {
+        "name": "approval wallet",
+        "title": "Approval wallet",
+        "holds": "It can stay empty. Its signature is what lets the trust run in automatic mode."
+      }
+    },
+    "recommend": {
+      "beneficiaries": "{count} beneficiaries depend on this trust. Keep the wallet that acts apart from what it holds.",
+      "club": "Several members' money. Keep the wallet that acts apart from what it holds.",
+      "single": "Everything on Flare and at most one beneficiary: one wallet is enough to start with."
+    },
+    "issues": {
+      "structure": "\"{id}\" is not a wallet structure.",
+      "role": "\"{structure}\" has no wallet called \"{id}\".",
+      "chain": "The {wallet} must be on {allowed}, not {chain}.",
+      "addressNotFlare": "Not a Flare address. It starts with 0x followed by 40 hex characters.",
+      "addressNotXrpl": "Not an XRPL address. It starts with r, followed by 23 to 34 letters and digits.",
+      "addressZeroAddress": "That is the zero address. Nothing can be done from it.",
+      "addressChecksum": "The address does not match its own checksum. A letter is probably mistyped. Copy it again from the wallet.",
+      "label": "Keep the name under {max} characters.",
+      "beneficiaryUnnamed": "Say which beneficiary this wallet belongs to.",
+      "beneficiaryTrustee": "The trustee's wallets cannot belong to a beneficiary.",
+      "beneficiaryUnknown": "That beneficiary is not on the trust.",
+      "missingFor": "Missing: an {wallet} for {name}.",
+      "missingAtLeastOne": "Missing: at least one {wallet}.",
+      "missingOne": "Missing: the {wallet}.",
+      "onePerBeneficiary": "{name} has one {wallet}, not {count}.",
+      "oneOnly": "\"{structure}\" has one {wallet}, not {count}.",
+      "duplicate": "This address is also {other}."
+    },
+    "neededAddress": "Missing: the address of {wallet}.",
+    "howManyOne": "one",
+    "howManyOneOrMore": "one or more",
+    "checklistTrustee": "Trustee: {howMany} {wallet} on {chains}.",
+    "checklistBeneficiary": "{name}: an {wallet} on {chains}.",
+    "fields": {
+      "trusteeWallets": "The trustee's wallets",
+      "addAnother": "Add another {wallet}",
+      "approvalWallets": "Approval wallets",
+      "approvalLead": "One per beneficiary, on Flare. Each beneficiary creates their own wallet and gives you its address.",
+      "noBeneficiaries": "No beneficiaries were named, so there are no approval wallets.",
+      "beneficiaryRow": "Beneficiary · {name}",
+      "approvalAddress": "Approval wallet address · {chain}",
+      "stillNeeded": "Still needed",
+      "note": "House stores public addresses only. Never enter a key or a seed phrase. House cannot see who holds the keys to an address.",
+      "trusteeRow": "Trustee · {wallet}{number}",
+      "remove": "Remove {wallet} {number}",
+      "name": "Name",
+      "namePlaceholder": "Ledger — cold",
+      "chain": "Chain",
+      "address": "Address{chain}"
+    },
+    "page": {
+      "title": "Wallet <em>structure</em>",
+      "lead": "Choose how the trust's wallets are set up, then enter the public address of each. The trustee holds the keys to the trust's own wallets; every beneficiary has a wallet of their own. House stores addresses only, never a key.",
+      "continueWith": "Continue with {structure}",
+      "kept": "Address fields are kept as you left them.",
+      "createTitle": "Create these wallets first",
+      "createLead": "House needs the public address of each. Create them in your own wallets (House never holds a key), then come back and enter the addresses. Each beneficiary creates their own approval wallet on Flare and gives you its address.",
+      "enterAddresses": "Enter addresses",
+      "chooseAnother": "Choose another structure",
+      "structureIs": "Structure:",
+      "changeStructure": "Change structure"
     }
   }
 }

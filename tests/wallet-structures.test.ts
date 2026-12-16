@@ -19,7 +19,6 @@ import {
   validateWalletSetup,
   walletSlot,
   walletsHouseMayActOn,
-  walletsToCreate,
   type WalletBeneficiary,
   type WalletEntry,
   type WalletSetup,
@@ -208,43 +207,117 @@ describe("wallet structures — recommendation", () => {
   test("two or more beneficiaries point at treasury + actions, and say why", () => {
     const pick = recommendWalletStructure({ beneficiaryCount: 3, trustType: "family-fund" });
     expect(pick.id).toBe(WalletStructureId.Split);
+    expect(pick.reasonCode).toBe("beneficiaries");
     expect(pick.reason).toContain("3 beneficiaries");
   });
 
   test("an investment club points at treasury + actions even with one beneficiary", () => {
     expect(
-      recommendWalletStructure({ beneficiaryCount: 1, trustType: "investment-club" }).id,
-    ).toBe(WalletStructureId.Split);
+      recommendWalletStructure({ beneficiaryCount: 1, trustType: "investment-club" }),
+    ).toEqual({
+      id: WalletStructureId.Split,
+      reasonCode: "club",
+      beneficiaryCount: 1,
+      reason: expect.any(String),
+    });
   });
 
   test("otherwise it points at one wallet", () => {
     for (const beneficiaryCount of [0, 1]) {
       expect(
-        recommendWalletStructure({ beneficiaryCount, trustType: "family-fund" }).id,
-      ).toBe(WalletStructureId.Single);
+        recommendWalletStructure({ beneficiaryCount, trustType: "family-fund" }),
+      ).toEqual({
+        id: WalletStructureId.Single,
+        reasonCode: "single",
+        beneficiaryCount,
+        reason: expect.any(String),
+      });
     }
   });
 });
 
-describe("wallet structures — what has to be created first", () => {
-  test("lists who creates what, on which chain", () => {
-    expect(walletsToCreate(WalletStructureId.Split, [ADA, BEN])).toEqual([
-      "Trustee: one or more treasury wallets on Flare or XRPL.",
-      "Trustee: one actions wallet on Flare.",
-      "Ada: an approval wallet on Flare.",
-      "Ben: an approval wallet on Flare.",
+describe("wallet structures — what an issue is about", () => {
+  test("every issue says what it is about, in values", () => {
+    // A setup with three things wrong: a long name, a wrong chain and a
+    // refused address.
+    const setup = splitSetup([ADA, BEN]);
+    setup.wallets[0] = wallet({
+      role: WalletRole.Treasury,
+      beneficiaryId: undefined,
+      chain: AddressChain.Xrpl,
+      address: XRPL,
+      label: "x".repeat(41),
+    });
+    setup.wallets[1] = wallet({
+      role: WalletRole.Actions,
+      beneficiaryId: undefined,
+      chain: AddressChain.Xrpl,
+      address: ZERO,
+    });
+    const issues = validateWalletSetup(setup, [ADA, BEN]);
+    // Nothing is left to guess from the English words: each kind carries
+    // the values its message is built from.
+    expect(issues.map((issue) => [issue.kind, Object.keys(issue.params).join(",")])).toEqual([
+      ["label", "max"],
+      ["chain", "structure,role,chain,allowedChains"],
+      ["address", "reason,chain"],
+    ]);
+    // An issue about a wallet names that wallet by its role.
+    for (const issue of issues) {
+      if (!["label", "address"].includes(issue.kind)) {
+        expect(issue.params.role ?? issue.params.id).toBeDefined();
+      }
+    }
+  });
+
+  test("a missing wallet is named by its role, and by its beneficiary when it has one", () => {
+    const issues = validateWalletSetup(
+      { structure: WalletStructureId.Split, wallets: [] },
+      [ADA],
+    );
+    expect(issues.map((issue) => [issue.kind, issue.params.role, issue.params.beneficiaryId])).toEqual([
+      ["missing", "treasury", undefined],
+      ["missing", "actions", undefined],
+      ["missing", "beneficiary", "b1"],
     ]);
   });
 
-  test("the one-wallet structure asks for the least", () => {
-    expect(walletsToCreate(WalletStructureId.Single, [ADA])).toEqual([
-      "Trustee: one trust wallet on Flare.",
-      "Ada: an approval wallet on Flare.",
-    ]);
+  test("a wallet on the wrong chain carries both chains", () => {
+    const setup = splitSetup([ADA]);
+    setup.wallets[1] = wallet({
+      role: WalletRole.Actions,
+      beneficiaryId: undefined,
+      chain: AddressChain.Xrpl,
+      address: XRPL,
+    });
+    expect(validateWalletSetup(setup, [ADA])[0].params).toEqual({
+      structure: WalletStructureId.Split,
+      role: WalletRole.Actions,
+      chain: AddressChain.Xrpl,
+      allowedChains: [AddressChain.Flare],
+    });
   });
 
-  test("nothing for a structure that does not exist", () => {
-    expect(walletsToCreate("nonsense" as WalletStructureId, [ADA])).toEqual([]);
+  test("a shared address names the other wallet", () => {
+    const setup = splitSetup([ADA]);
+    setup.wallets[2] = wallet({ address: A.toLowerCase() });
+    const [atTreasury, atAda] = validateWalletSetup(setup, [ADA]);
+    expect(atTreasury.params.other).toEqual({
+      index: 2,
+      role: WalletRole.Beneficiary,
+      beneficiaryId: "b1",
+      label: undefined,
+    });
+    expect(atAda.params.other).toEqual({ index: 0, role: WalletRole.Treasury, beneficiaryId: undefined, label: undefined });
+  });
+
+  test("a refused address says why", () => {
+    const setup = splitSetup([ADA]);
+    setup.wallets[1] = wallet({ role: WalletRole.Actions, beneficiaryId: undefined, address: ZERO });
+    expect(validateWalletSetup(setup, [ADA])[0].params).toEqual({
+      reason: "zero-address",
+      chain: AddressChain.Flare,
+    });
   });
 });
 
@@ -368,6 +441,12 @@ describe("wallet structures — what is refused", () => {
         path: "wallets[1].chain",
         kind: "chain",
         message: "The actions wallet must be on Flare, not XRPL.",
+        params: {
+          structure: WalletStructureId.Split,
+          role: WalletRole.Actions,
+          chain: AddressChain.Xrpl,
+          allowedChains: [AddressChain.Flare],
+        },
       },
     ]);
   });
@@ -387,11 +466,19 @@ describe("wallet structures — what is refused", () => {
         path: "wallets[0].address",
         kind: "duplicate",
         message: "This address is also Ada's approval wallet.",
+        params: {
+          role: WalletRole.Treasury,
+          other: { index: 2, role: WalletRole.Beneficiary, beneficiaryId: "b1", label: undefined },
+        },
       },
       {
         path: "wallets[2].address",
         kind: "duplicate",
         message: "This address is also another treasury wallet.",
+        params: {
+          role: WalletRole.Beneficiary,
+          other: { index: 0, role: WalletRole.Treasury, beneficiaryId: undefined, label: undefined },
+        },
       },
     ]);
   });
@@ -471,7 +558,14 @@ describe("wallet structures — what is refused", () => {
   test("a structure that does not exist is refused at once", () => {
     expect(
       validateWalletSetup({ structure: "joint", wallets: [] } as unknown as WalletSetup, []),
-    ).toEqual([{ path: "structure", kind: "structure", message: '"joint" is not a wallet structure.' }]);
+    ).toEqual([
+      {
+        path: "structure",
+        kind: "structure",
+        message: '"joint" is not a wallet structure.',
+        params: { id: "joint" },
+      },
+    ]);
   });
 
   test("isWalletSetupValid says false whenever there is an issue", () => {

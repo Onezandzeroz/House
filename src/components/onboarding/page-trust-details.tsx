@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,6 +19,7 @@ import {
 
 import {
   BOOK_CURRENCY_OPTIONS,
+  MULTI_PAGE_STEPS,
   TRUST_TYPE_OPTIONS,
   isValidTrustName,
   type BookCurrency,
@@ -73,6 +75,7 @@ export function PageTrustDetails({
   onFormChange,
 }: PageTrustDetailsProps) {
   const [touched, setTouched] = React.useState(false);
+  const t = useTranslations("wizard");
 
   const trimmed = form.name.trim();
   const isValid = isValidTrustName(form.name);
@@ -85,18 +88,18 @@ export function PageTrustDetails({
     >
       <header className="flex flex-col gap-2">
         <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-          Onboarding · page 01 of 06
+          {t("kicker", { page: 1, total: MULTI_PAGE_STEPS.length })}
         </span>
         <h2
           id="page-trust-details-title"
           className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
         >
-          Set up your <span className="text-primary">trust</span>
+          {t.rich("trustDetails.title", {
+            em: (chunks) => <span className="text-primary">{chunks}</span>,
+          })}
         </h2>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Every trust is a separate fund. This is the foundation — the
-          name, the type, the book currency. They are fixed once the
-          trust is created.
+          {t("trustDetails.lead")}
         </p>
       </header>
 
@@ -109,7 +112,7 @@ export function PageTrustDetails({
             htmlFor="trust-name"
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Trust name
+            {t("trustDetails.name")}
           </Label>
           <Input
             id="trust-name"
@@ -126,7 +129,7 @@ export function PageTrustDetails({
             className="font-serif text-lg"
           />
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span>The display name for this fund. Fixed once the trust is created.</span>
+            <span>{t("trustDetails.nameHint")}</span>
             <span className="house-num">{trimmed.length}/120</span>
           </div>
           {showError && (
@@ -135,7 +138,7 @@ export function PageTrustDetails({
               role="alert"
               className="text-xs text-destructive"
             >
-              Name must be between 1 and 120 characters.
+              {t("trustDetails.nameError")}
             </p>
           )}
         </div>
@@ -147,7 +150,7 @@ export function PageTrustDetails({
               htmlFor="trust-type"
               className="text-xs uppercase tracking-widest text-muted-foreground"
             >
-              Trust type
+              {t("trustDetails.type")}
             </Label>
             <Select
               value={form.trustType}
@@ -156,19 +159,19 @@ export function PageTrustDetails({
               }
             >
               <SelectTrigger id="trust-type" className="w-full">
-                <SelectValue placeholder="Pick a type" />
+                <SelectValue placeholder={t("trustDetails.typePlaceholder")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
                   <SelectLabel className="uppercase tracking-widest">
-                    Fond type
+                    {t("trustDetails.typeGroup")}
                   </SelectLabel>
                   {TRUST_TYPE_OPTIONS.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
                       <span className="flex flex-col items-start">
-                        <span>{opt.label}</span>
+                        <span>{t(`trustType.${opt.value}.label`)}</span>
                         <span className="text-xs text-muted-foreground">
-                          {opt.hint}
+                          {t(`trustType.${opt.value}.hint`)}
                         </span>
                       </span>
                     </SelectItem>
@@ -183,7 +186,7 @@ export function PageTrustDetails({
               htmlFor="book-currency"
               className="text-xs uppercase tracking-widest text-muted-foreground"
             >
-              Book currency
+              {t("trustDetails.bookCurrency")}
             </Label>
             <Select
               value={form.bookCurrency}
@@ -192,19 +195,19 @@ export function PageTrustDetails({
               }
             >
               <SelectTrigger id="book-currency" className="w-full">
-                <SelectValue placeholder="Pick a stablecoin" />
+                <SelectValue placeholder={t("trustDetails.currencyPlaceholder")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectGroup>
                   <SelectLabel className="uppercase tracking-widest">
-                    Stablecoin
+                    {t("trustDetails.currencyGroup")}
                   </SelectLabel>
                   {BOOK_CURRENCY_OPTIONS.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
                       <span className="flex flex-col items-start">
-                        <span>{opt.label}</span>
+                        <span>{opt.value}</span>
                         <span className="text-xs text-muted-foreground">
-                          {opt.hint}
+                          {t(`bookCurrency.${opt.value}.hint`)}
                         </span>
                       </span>
                     </SelectItem>
@@ -221,13 +224,14 @@ export function PageTrustDetails({
             htmlFor="trust-description"
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Description <span className="text-muted-foreground/60">(optional)</span>
+            {t("trustDetails.description")}{" "}
+            <span className="text-muted-foreground/60">{t("optional")}</span>
           </Label>
           <Textarea
             id="trust-description"
             value={form.description}
             onChange={(e) => onFormChange({ description: e.target.value })}
-            placeholder="Notes about this trust's purpose, goals, etc."
+            placeholder={t("trustDetails.descriptionPlaceholder")}
             maxLength={2000}
             aria-describedby="trust-description-hint"
             className="min-h-[120px] resize-y"
@@ -236,7 +240,7 @@ export function PageTrustDetails({
             id="trust-description-hint"
             className="text-xs text-muted-foreground"
           >
-            Plain text. Stored with the trust.
+            {t("trustDetails.descriptionHint")}
           </p>
         </div>
       </div>

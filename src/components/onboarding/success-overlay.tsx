@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
+import { useTranslations } from "next-intl";
 
 import { ShieldCheck } from "lucide-react";
 
@@ -93,6 +94,7 @@ export function SuccessOverlay({
   onComplete,
 }: SuccessOverlayProps) {
   const mountedRef = React.useRef(true);
+  const tWizard = useTranslations("wizard");
 
   // ---- Auto-dismiss after 3 seconds + 300ms fade-out. ---------------
   React.useEffect(() => {
@@ -197,10 +199,10 @@ export function SuccessOverlay({
             id="success-title"
             className="font-serif text-4xl font-bold tracking-tight house-text-gradient-gold sm:text-5xl"
           >
-            Success
+            {tWizard("success.title")}
           </h2>
           <p className="font-serif text-lg font-medium text-muted-foreground sm:text-xl">
-            Welcome to {trustName}
+            {tWizard("success.welcome", { trustName })}
           </p>
         </motion.div>
 
@@ -216,13 +218,13 @@ export function SuccessOverlay({
             className="bg-allow/15 text-allow-foreground border-allow/40"
           >
             <ShieldCheck className="size-3" aria-hidden />
-            Mode: Observe
+            {tWizard("success.mode")}
           </Badge>
           <Badge
             variant="outline"
             className="bg-primary/15 text-primary border-primary/40"
           >
-            AI role: Advisor
+            {tWizard("success.ai")}
           </Badge>
         </motion.div>
 
@@ -233,7 +235,7 @@ export function SuccessOverlay({
           transition={{ duration: 0.4, delay: 1.6 }}
           className="text-xs text-muted-foreground"
         >
-          Opening your portfolio…
+          {tWizard("success.opening")}
         </motion.p>
       </div>
     </motion.div>

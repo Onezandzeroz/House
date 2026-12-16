@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import type { Messages } from "next-intl";
+import { createTranslator } from "use-intl";
 
 import {
   LOCALE_COOKIE,
@@ -59,7 +60,29 @@ function texts(tree: Tree, prefix = ""): Map<string, string> {
 
 /** The names a text leaves open for a value: {page}, {count, plural, …}. */
 function placeholders(text: string): string[] {
-  return [...new Set([...text.matchAll(/\{\s*([\w]+)/g)].map((m) => m[1]!))].sort();
+  // A plural's branches hold words, not values: "{count, plural, one
+  // {asset} other {assets}}" leaves room for "count" alone.
+  const plural = /\{\s*(\w+)\s*,\s*plural\s*(?:,[^{}]*)?(?:\{[^{}]*\}[^{}]*)*\}/g;
+  const plain = text.replace(plural, "{$1}");
+  return [...new Set([...plain.matchAll(/\{\s*([\w]+)/g)].map((m) => m[1]!))].sort();
+}
+
+/** Whether every brace in a text opens a value and closes it again. */
+function bracesWellFormed(text: string): boolean {
+  let open = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "{") {
+      // A brace opens a value or a branch only when a name, "=0" or "#"
+      // follows it at once.
+      if (!/[\w=#]/.test(text[i + 1] ?? "")) return false;
+      open += 1;
+    } else if (ch === "}") {
+      open -= 1;
+      if (open < 0) return false;
+    }
+  }
+  return open === 0;
 }
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
@@ -121,6 +144,42 @@ describe("the message files", () => {
     );
     expect(differs).toEqual([]);
   });
+
+  test("every text can be said, with a value in every place it leaves open", () => {
+    // A brace in the wrong place, a tag with no name, a value asked for
+    // and not given: each shows on a screen as the text's name instead of
+    // its words. Here every text is said once, and anything the library
+    // complains about is listed.
+    const complaints: string[] = [];
+    for (const locale of locales) {
+      const onError = (error: { code?: string; originalMessage?: string }) => {
+        complaints.push(`${locale}: ${error.code} in ${error.originalMessage}`);
+      };
+      const say = createTranslator({ locale, messages: FILES[locale], onError });
+      const t = say as unknown as (key: string, values?: Record<string, unknown>) => string;
+      const rich = (say as unknown as {
+        rich: (key: string, values?: Record<string, unknown>) => unknown;
+      }).rich;
+      for (const [path, text] of texts(FILES[locale])) {
+        if (!bracesWellFormed(text)) complaints.push(`${locale}: a brace in "${path}" is not closed or opens nothing`);
+        const values: Record<string, unknown> = {};
+        for (const name of placeholders(text)) values[name] = name === "count" ? 2 : "X";
+        // A text with a tag in it is said with a handler for that tag.
+        for (const [, tag] of text.matchAll(/<(\w+)/g)) {
+          (values as Record<string, unknown>)[tag!] = (chunks: unknown) => chunks;
+        }
+        try {
+          const said = text.includes("<") ? rich(path, values) : t(path, values);
+          if (typeof said === "string" && (said === "" || said === path || said.includes(path))) {
+            complaints.push(`${locale}: "${path}" came back as "${said}"`);
+          }
+        } catch (error) {
+          complaints.push(`${locale}: "${path}" could not be said: ${String(error)}`);
+        }
+      }
+    }
+    expect(complaints).toEqual([]);
+  });
 });
 
 describe("what the components ask for", () => {
@@ -166,9 +225,12 @@ describe("what the components ask for", () => {
   test("every text a component asks for by name exists", () => {
     const missing: string[] = [];
     for (const { file, namespaces, keys } of uses) {
+      // A module that is handed its translator (the wallet forms' words)
+      // names no group of its own: its keys are looked for in every group.
+      const scopes = namespaces.length > 0 ? namespaces : Object.keys(FILES.da);
       for (const key of keys) {
         for (const locale of locales) {
-          if (!namespaces.some((namespace) => has(locale, namespace, key))) {
+          if (!scopes.some((namespace) => has(locale, namespace, key))) {
             missing.push(`${locale} ${file}: ${key}`);
           }
         }

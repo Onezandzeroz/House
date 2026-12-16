@@ -15,6 +15,7 @@ import {
   switchDraftStructure,
   updateBeneficiaryWallet,
   updateTrusteeRow,
+  walletsNeeded,
   type WalletDraft,
 } from "@/components/wallets/wallet-draft";
 
@@ -133,11 +134,19 @@ describe("wallet draft — what goes to the server", () => {
         path: "wallets[0].address",
         kind: "duplicate",
         message: "This address is also Bo's approval wallet.",
+        params: {
+          role: "treasury",
+          other: { index: 4, role: "beneficiary", beneficiaryId: "row-2", label: undefined },
+        },
       },
       {
         path: "wallets[4].address",
         kind: "duplicate",
         message: 'This address is also the treasury wallet "Hot".',
+        params: {
+          role: "beneficiary",
+          other: { index: 0, role: "treasury", beneficiaryId: undefined, label: "Hot" },
+        },
       },
     ]);
   });
@@ -238,13 +247,36 @@ describe("wallet draft — adding and removing the trustee's wallets", () => {
   });
 });
 
+describe("wallet draft — what has to be created first", () => {
+  test("lists who creates what, on which chain, for treasury + actions", () => {
+    expect(walletsNeeded("split", BENEFICIARIES)).toEqual([
+      { owner: "trustee", role: "treasury", chains: ["flare", "xrpl"], count: "one-or-more" },
+      { owner: "trustee", role: "actions", chains: ["flare"], count: "exactly-one" },
+      { owner: "row-1", role: "beneficiary", chains: ["flare"], count: "one-per-beneficiary" },
+      { owner: "row-2", role: "beneficiary", chains: ["flare"], count: "one-per-beneficiary" },
+    ]);
+  });
+
+  test("the one-wallet structure asks for the least", () => {
+    expect(walletsNeeded("single", [BENEFICIARIES[0]!])).toEqual([
+      { owner: "trustee", role: "trustee-wallet", chains: ["flare"], count: "exactly-one" },
+      { owner: "row-1", role: "beneficiary", chains: ["flare"], count: "one-per-beneficiary" },
+    ]);
+  });
+
+  test("nothing until a structure is chosen, or for one that does not exist", () => {
+    expect(walletsNeeded(null, BENEFICIARIES)).toEqual([]);
+    expect(walletsNeeded("nonsense" as "single", BENEFICIARIES)).toEqual([]);
+  });
+});
+
 describe("wallet draft — what is still needed", () => {
-  test("a structure just chosen lists every address, by wallet", () => {
+  test("a structure just chosen lists every address, by the wallet it belongs to", () => {
     expect(stillNeeded(draftForStructure("split"), BENEFICIARIES, draftIssues(draftForStructure("split"), BENEFICIARIES))).toEqual([
-      "The address of the treasury wallet.",
-      "The address of the actions wallet.",
-      "The address of Ada's approval wallet.",
-      "The address of Bo's approval wallet.",
+      { kind: "address", wallet: { index: 0, role: "treasury", number: undefined } },
+      { kind: "address", wallet: { index: 1, role: "actions", number: undefined } },
+      { kind: "address", wallet: { index: 2, beneficiaryId: "row-1" } },
+      { kind: "address", wallet: { index: 3, beneficiaryId: "row-2" } },
     ]);
   });
 
@@ -269,20 +301,21 @@ describe("wallet draft — what is still needed", () => {
     full.trustee[1]!.address = "";
 
     expect(stillNeeded(full, BENEFICIARIES, draftIssues(full, BENEFICIARIES))).toEqual([
-      "The address of treasury wallet 2.",
+      { kind: "address", wallet: { index: 1, role: "treasury", number: 2 } },
     ]);
   });
 
-  test("a wallet the draft lacks altogether is named by the domain's own words", () => {
+  test("a wallet the draft lacks altogether is passed on as the issue the domain found", () => {
     const full = fullSplitDraft();
-    const issues = [
-      ...draftIssues(full, BENEFICIARIES),
-      { path: "wallets", kind: "missing" as const, message: "Add at least one treasury wallet." },
-    ];
+    const missing = {
+      path: "wallets",
+      kind: "missing" as const,
+      message: "Add at least one treasury wallet.",
+      params: { role: "treasury" as const },
+    };
+    const issues = [...draftIssues(full, BENEFICIARIES), missing];
 
-    expect(stillNeeded(full, BENEFICIARIES, issues)).toEqual([
-      "Add at least one treasury wallet.",
-    ]);
+    expect(stillNeeded(full, BENEFICIARIES, issues)).toEqual([{ kind: "missing", issue: missing }]);
   });
 });
 

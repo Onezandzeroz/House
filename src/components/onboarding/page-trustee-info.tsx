@@ -2,12 +2,13 @@
 
 import * as React from "react";
 import { ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-import type { WizardForm } from "./types";
+import { MULTI_PAGE_STEPS, type WizardForm } from "./types";
 
 /**
  * PageTrusteeInfo — Side 2 of the multi-page onboarding (Task 47-49).
@@ -69,6 +70,7 @@ export function PageTrusteeInfo({
   email,
 }: PageTrusteeInfoProps) {
   const [touched, setTouched] = React.useState(false);
+  const t = useTranslations("wizard");
   const showError = touched && form.trusteeName.trim().length === 0;
 
   return (
@@ -78,17 +80,18 @@ export function PageTrusteeInfo({
     >
       <header className="flex flex-col gap-2">
         <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-          Onboarding · page 02 of 06
+          {t("kicker", { page: 2, total: MULTI_PAGE_STEPS.length })}
         </span>
         <h2
           id="page-trustee-info-title"
           className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
         >
-          Trustee <span className="text-primary">details</span>
+          {t.rich("trusteeInfo.title", {
+            em: (chunks) => <span className="text-primary">{chunks}</span>,
+          })}
         </h2>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          You are the trustee. This information is saved with your
-          account.
+          {t("trusteeInfo.lead")}
         </p>
       </header>
 
@@ -101,7 +104,7 @@ export function PageTrusteeInfo({
             htmlFor="trustee-name"
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Full name <span className="text-destructive">*</span>
+            {t("trusteeInfo.name")} <span className="text-destructive">*</span>
           </Label>
           <Input
             id="trustee-name"
@@ -109,7 +112,7 @@ export function PageTrusteeInfo({
             value={form.trusteeName}
             onChange={(e) => onFormChange({ trusteeName: e.target.value })}
             onBlur={() => setTouched(true)}
-            placeholder="John Smith Sr."
+            placeholder={t("trusteeInfo.namePlaceholder")}
             autoComplete="name"
             aria-invalid={showError}
             aria-describedby={showError ? "trustee-name-error" : undefined}
@@ -121,7 +124,7 @@ export function PageTrusteeInfo({
               role="alert"
               className="text-xs text-destructive"
             >
-              Your full name is required.
+              {t("trusteeInfo.nameError")}
             </p>
           )}
         </div>
@@ -132,7 +135,7 @@ export function PageTrusteeInfo({
             htmlFor="trustee-email"
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Email
+            {t("trusteeInfo.email")}
           </Label>
           <Input
             id="trustee-email"
@@ -147,8 +150,8 @@ export function PageTrusteeInfo({
             id="trustee-email-hint"
             className="flex items-center gap-1 text-xs text-muted-foreground"
           >
-            <span aria-hidden>Locked</span> — this is your login email.
-            Change it from your account settings (Phase 2).
+            <span aria-hidden>{t("trusteeInfo.emailLocked")}</span>{" "}
+            {t("trusteeInfo.emailHint")}
           </p>
         </div>
 
@@ -158,14 +161,15 @@ export function PageTrusteeInfo({
             htmlFor="trustee-phone"
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Phone <span className="text-muted-foreground/60">(optional)</span>
+            {t("trusteeInfo.phone")}{" "}
+            <span className="text-muted-foreground/60">{t("optional")}</span>
           </Label>
           <Input
             id="trustee-phone"
             type="tel"
             value={form.trusteePhone}
             onChange={(e) => onFormChange({ trusteePhone: e.target.value })}
-            placeholder="+47 ..."
+            placeholder={t("trusteeInfo.phonePlaceholder")}
             autoComplete="tel"
             aria-describedby="trustee-phone-hint"
             className="font-mono text-sm"
@@ -174,8 +178,7 @@ export function PageTrusteeInfo({
             id="trustee-phone-hint"
             className="text-xs text-muted-foreground"
           >
-            Used for time-sensitive alerts (kill switch, mode change).
-            Phone format is free-text in v1.
+            {t("trusteeInfo.phoneHint")}
           </p>
         </div>
 
@@ -184,13 +187,14 @@ export function PageTrusteeInfo({
             htmlFor="trustee-address"
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Address <span className="text-muted-foreground/60">(optional)</span>
+            {t("trusteeInfo.address")}{" "}
+            <span className="text-muted-foreground/60">{t("optional")}</span>
           </Label>
           <Textarea
             id="trustee-address"
             value={form.trusteeAddress}
             onChange={(e) => onFormChange({ trusteeAddress: e.target.value })}
-            placeholder="For legal documentation"
+            placeholder={t("trusteeInfo.addressPlaceholder")}
             className="min-h-[88px] resize-y"
             aria-describedby="trustee-address-hint"
           />
@@ -198,8 +202,7 @@ export function PageTrusteeInfo({
             id="trustee-address-hint"
             className="text-xs text-muted-foreground"
           >
-            Plain text. Stored on your user profile; surfaced in trust
-            documentation exports.
+            {t("trusteeInfo.addressHint")}
           </p>
         </div>
       </div>
@@ -214,13 +217,10 @@ export function PageTrusteeInfo({
         />
         <div className="flex flex-col gap-1">
           <p className="text-xs font-semibold uppercase tracking-widest text-allow-foreground">
-            Your role as trustee
+            {t("trusteeInfo.roleTitle")}
           </p>
           <p className="text-xs leading-relaxed text-foreground/90">
-            The trustee holds the kill switch, sets the mandate, and
-            decides when the AI may operate. The trust starts in{" "}
-            <span className="font-semibold text-primary">Observe</span>{" "}
-            mode — read-only, no execution path.
+            {t("trusteeInfo.roleText")}
           </p>
         </div>
       </article>

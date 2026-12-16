@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { KeyRound, Wallet } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { chainName } from "@/server/domain/address";
 import {
@@ -12,6 +13,8 @@ import {
   type WalletRow,
   type WalletSlot,
 } from "@/server/domain/wallet-structures";
+
+import { chainsText, slotName, slotTitle, type WalletTexts } from "./wallet-texts";
 
 /**
  * WalletStructureDiagram — the picture of a wallet structure: who holds
@@ -35,8 +38,8 @@ interface Box {
   chain: string;
   /** undefined: not shown (the compact cards). null: asked for, not given. */
   address?: string | null;
-  /** What it holds, in the structure's words. */
-  detail?: string;
+  /** Whether the compact card says what the wallet holds. */
+  saysWhatItHolds?: boolean;
   slot: WalletSlot;
 }
 
@@ -58,11 +61,9 @@ export interface WalletStructureDiagramProps {
 }
 
 /** What House may ever do with a wallet, in a few words. */
-function useLine(slot: WalletSlot, compact: boolean): string {
-  if (slot.use === WalletUse.ReadOnly) return "House only reads.";
-  return compact
-    ? "Reserved for House: Flare rewards, after approvals."
-    : "Reserved for House: Flare rewards only, and only after the trustee and every beneficiary have approved. Nothing acts on it today.";
+function useLine(t: WalletTexts, slot: WalletSlot, compact: boolean): string {
+  if (slot.use === WalletUse.ReadOnly) return t("useReadOnly");
+  return compact ? t("useReservedShort") : t("useReservedLong");
 }
 
 export function WalletStructureDiagram({
@@ -71,12 +72,13 @@ export function WalletStructureDiagram({
   beneficiaries = [],
   compact = false,
 }: WalletStructureDiagramProps) {
+  const t = useTranslations("wallets");
   const definition = walletStructure(structure);
   if (!definition) return null;
 
-  const chainsOf = (slot: WalletSlot) => slot.chains.map(chainName).join(" or ");
+  const chainsOf = (slot: WalletSlot) => chainsText(t, slot.chains);
   const howMany = (slot: WalletSlot) =>
-    slot.count === WalletSlotCount.OneOrMore ? "one or more" : null;
+    slot.count === WalletSlotCount.OneOrMore ? t("countOneOrMore") : null;
 
   const boxes: Box[] = [];
 
@@ -89,7 +91,9 @@ export function WalletStructureDiagram({
         boxes.push({
           key: wallet.id,
           // A named wallet still says what kind it is.
-          title: wallet.label ? `${slot.title} · ${wallet.label}` : slot.title,
+          title: wallet.label
+            ? `${slotTitle(t, slot.role)} · ${wallet.label}`
+            : slotTitle(t, slot.role),
           chain: chainName(wallet.chain),
           address: wallet.address,
           slot,
@@ -99,10 +103,10 @@ export function WalletStructureDiagram({
     }
     boxes.push({
       key: slot.role,
-      title: slot.title,
+      title: slotTitle(t, slot.role),
       chain: [chainsOf(slot), howMany(slot)].filter(Boolean).join(" · "),
       address: own ? null : undefined,
-      detail: compact ? slot.holds : undefined,
+      saysWhatItHolds: compact,
       slot,
     });
   }
@@ -121,7 +125,7 @@ export function WalletStructureDiagram({
         );
         boxes.push({
           key: `beneficiary-${beneficiary.id}`,
-          title: `${beneficiary.name}'s ${approvalSlot.title.toLowerCase()}`,
+          title: t("walletOfBeneficiary", { name: beneficiary.name }),
           chain: chainName(own?.chain ?? approvalSlot.chains[0]),
           address: own ? own.address : wallets ? null : undefined,
           slot: approvalSlot,
@@ -130,9 +134,9 @@ export function WalletStructureDiagram({
     } else {
       boxes.push({
         key: approvalSlot.role,
-        title: approvalSlot.title,
-        chain: [chainsOf(approvalSlot), "one per beneficiary"].join(" · "),
-        detail: compact ? approvalSlot.holds : undefined,
+        title: slotTitle(t, approvalSlot.role),
+        chain: [chainsOf(approvalSlot), t("countOnePerBeneficiary")].join(" · "),
+        saysWhatItHolds: compact,
         slot: approvalSlot,
       });
     }
@@ -143,7 +147,7 @@ export function WalletStructureDiagram({
 
   return (
     <figure
-      aria-label={`${definition.name} — wallet structure`}
+      aria-label={t("diagramLabel", { structure: t(`structures.${definition.id}.name`) })}
       className={
         compact ? "flex flex-col gap-2" : "rounded-lg border border-border/60 bg-muted/20 p-4"
       }
@@ -151,9 +155,11 @@ export function WalletStructureDiagram({
       {!compact && (
         <figcaption className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="font-serif text-base font-semibold text-foreground">
-            {definition.name}
+            {t(`structures.${definition.id}.name`)}
           </span>
-          <span className="text-xs text-muted-foreground">{definition.tagline}</span>
+          <span className="text-xs text-muted-foreground">
+            {t(`structures.${definition.id}.tagline`)}
+          </span>
         </figcaption>
       )}
 
@@ -162,7 +168,7 @@ export function WalletStructureDiagram({
       >
         <div className="flex flex-col gap-2">
           <GroupHeading icon={<Wallet className="size-3.5" aria-hidden />} compact={compact}>
-            The trustee holds the keys
+            {t("groupTrustee")}
           </GroupHeading>
           {trusteeBoxes.map((box) => (
             <WalletBox key={box.key} box={box} compact={compact} />
@@ -171,7 +177,7 @@ export function WalletStructureDiagram({
 
         <div className="flex flex-col gap-2">
           <GroupHeading icon={<KeyRound className="size-3.5" aria-hidden />} compact={compact}>
-            Each beneficiary holds their own
+            {t("groupBeneficiary")}
           </GroupHeading>
           {approvalBoxes.map((box) => (
             <WalletBox key={box.key} box={box} compact={compact} />
@@ -181,8 +187,7 @@ export function WalletStructureDiagram({
 
       {!compact && (
         <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          Addresses are public. House never holds a key, and it cannot see
-          who holds the keys to an address.
+          {t("addressesNote")}
         </p>
       )}
     </figure>
@@ -215,6 +220,7 @@ function GroupHeading({
 }
 
 function WalletBox({ box, compact }: { box: Box; compact: boolean }) {
+  const t = useTranslations("wallets");
   /** The one wallet a later step may use for rewards. */
   const reserved = box.slot.use !== WalletUse.ReadOnly;
   return (
@@ -232,8 +238,10 @@ function WalletBox({ box, compact }: { box: Box; compact: boolean }) {
         </span>
       </div>
 
-      {box.detail && (
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{box.detail}</p>
+      {box.saysWhatItHolds && (
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          {t(`slots.${box.slot.role}.holds`)}
+        </p>
       )}
 
       {box.address !== undefined && !compact && (
@@ -242,7 +250,7 @@ function WalletBox({ box, compact }: { box: Box; compact: boolean }) {
             box.address === null ? "italic text-muted-foreground/70" : "text-foreground/90"
           }`}
         >
-          {box.address === null ? "No address yet" : box.address}
+          {box.address === null ? t("noAddressYet") : box.address}
         </p>
       )}
 
@@ -251,7 +259,7 @@ function WalletBox({ box, compact }: { box: Box; compact: boolean }) {
           reserved ? "text-primary" : "text-muted-foreground"
         }`}
       >
-        {useLine(box.slot, compact)}
+        {useLine(t, box.slot, compact)}
       </p>
     </div>
   );

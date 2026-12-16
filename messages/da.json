@@ -91,6 +91,497 @@
       "loadDemo": "Indlæs demodata",
       "loadDemoTitle": "Udfyld alle sider med demodata (Smith Family Reserve)",
       "page": "Side {page} af {total}"
+    },
+    "kicker": "Opsætning · side {page} af {total}",
+    "pagesLabel": "Guidens sider",
+    "pageAria": "Side {page}: {label}{state}",
+    "pageState": {
+      "current": " (nuværende)",
+      "done": " (gennemført)"
+    },
+    "optional": "(valgfrit)",
+    "steps": {
+      "1": {
+        "label": "Trustens oplysninger",
+        "shortLabel": "Trust"
+      },
+      "2": {
+        "label": "Bestyrerens oplysninger",
+        "shortLabel": "Bestyrer"
+      },
+      "3": {
+        "label": "Begunstigede",
+        "shortLabel": "Begunstigede"
+      },
+      "4": {
+        "label": "Wallet-struktur",
+        "shortLabel": "Wallets"
+      },
+      "5": {
+        "label": "Aktiver og positioner",
+        "shortLabel": "Aktiver"
+      },
+      "6": {
+        "label": "Gennemgang og bekræftelse",
+        "shortLabel": "Gennemgang"
+      }
+    },
+    "trustType": {
+      "family-fund": {
+        "label": "Familietrust",
+        "hint": "For flere generationer. Standardvalget i House."
+      },
+      "personal": {
+        "label": "Personlig",
+        "hint": "En trust med én ejer. Du er både bestyrer og begunstiget."
+      },
+      "investment-club": {
+        "label": "Investeringsklub",
+        "hint": "En lille gruppe med et fælles mandat, styret af en operatør."
+      }
+    },
+    "bookCurrency": {
+      "USDC": {
+        "hint": "Circle USD Coin. Standardvalget."
+      },
+      "USDT": {
+        "hint": "Tether. Den stablecoin med den største markedsværdi."
+      },
+      "DAI": {
+        "hint": "MakerDAO. En decentral stablecoin."
+      }
+    },
+    "trustDetails": {
+      "title": "Opsæt din <em>trust</em>",
+      "lead": "Hver trust er en enhed for sig. Dette er fundamentet: navnet, typen og regnskabsvalutaen. De kan ikke ændres, når trusten er oprettet.",
+      "name": "Trustens navn",
+      "nameHint": "Navnet, trusten vises under. Kan ikke ændres, når trusten er oprettet.",
+      "nameError": "Navnet skal være på mellem 1 og 120 tegn.",
+      "type": "Trusttype",
+      "typePlaceholder": "Vælg en type",
+      "typeGroup": "Typer",
+      "bookCurrency": "Regnskabsvaluta",
+      "currencyPlaceholder": "Vælg en stablecoin",
+      "currencyGroup": "Stablecoin",
+      "description": "Beskrivelse",
+      "descriptionPlaceholder": "Noter om trustens formål, mål m.m.",
+      "descriptionHint": "Almindelig tekst. Gemmes sammen med trusten."
+    },
+    "assets": {
+      "pickAsset": "Vælg et aktiv",
+      "otherCustom": "Andet… (aktiv, du selv skriver)",
+      "title": "Din start<em>portefølje</em>",
+      "lead": "Indtast de cryptoaktiver og DeFi-positioner, du allerede ejer. Hver række bliver en position i trustens regnskab. Du kan tilføje og fjerne positioner senere under Portefølje.",
+      "summary": "Løbende opsummering",
+      "count": "{count, plural, one {aktiv} other {aktiver}}",
+      "estimatedNav": "Porteføljeværdi (skøn)",
+      "asset": "Aktiv",
+      "quantity": "Mængde",
+      "entryPrice": "Indgangspris",
+      "notForStables": "(ikke for stablecoins)",
+      "venueKind": "Opbevaringssted",
+      "venueName": "Navn",
+      "category": "Kategori",
+      "noneYet": "Ingen aktiver endnu. Tilføj din første position nedenfor.",
+      "addAnother": "Tilføj et aktiv mere",
+      "required": "Skal udfyldes: aktiv, en mængde over 0 og et opbevaringssted.",
+      "row": "Række {number}: {text}",
+      "customId": "id for eget aktiv",
+      "customIdPlaceholder": "Id for eget aktiv",
+      "useListInstead": "Brug listen i stedet",
+      "entryPricePerUnit": "indgangspris pr. enhed",
+      "cost": "Kostpris:",
+      "perUnitCost": "Pris pr. enhed · bruges til gevinst og tab",
+      "entryPriceNotApplicable": "indgangspris er ikke relevant",
+      "pickAnAssetFirst": "Vælg først et aktiv",
+      "stablesAre": "Stablecoins står til {amount}.",
+      "rowIncomplete": "Rækken er ikke udfyldt",
+      "categoryPreview": "Kategori: {category}",
+      "categoryExplanation": "Aktivet lægges i kategorien {category}. Ukendte aktiver lægges i kategorien {aggressive}.",
+      "removeRow": "Fjern række {number}",
+      "venuePlaceholder": {
+        "cex": "binance",
+        "evm-wallet": "ledger",
+        "solana-wallet": "phantom",
+        "stake-defi": "lido",
+        "xrp-wallet": "cold storage",
+        "dex": "xmagnetic.org"
+      },
+      "defi": {
+        "title": "Detaljer om DeFi-positionen",
+        "note": "Valgfrit, bortset fra hvor andet står. Detaljerne gemmes med positionen.",
+        "protocol": "Protokol",
+        "positionType": "Positionstype",
+        "pickType": "Vælg en type",
+        "typeGroup": "Type af DeFi-position",
+        "clearSelection": "Ryd valget",
+        "apy": "APY (% om året)",
+        "apyAria": "APY i procent",
+        "lockEnd": "Låst indtil",
+        "contractAddress": "Kontraktadresse",
+        "contractPlaceholder": "0x… (valgfrit)",
+        "protocolPlaceholder": "Aave · Lido · XMagnetic"
+      }
+    },
+    "trusteeInfo": {
+      "title": "Bestyrerens <em>oplysninger</em>",
+      "lead": "Du er bestyreren. Oplysningerne gemmes med din konto.",
+      "name": "Fulde navn",
+      "namePlaceholder": "John Smith Sr.",
+      "nameError": "Skriv dit fulde navn.",
+      "email": "Email",
+      "emailLocked": "Låst",
+      "emailHint": "Det er din login-email, og den kan ikke ændres i House.",
+      "phone": "Telefon",
+      "phonePlaceholder": "+45 …",
+      "phoneHint": "Gemmes med din konto. House sender ikke beskeder, så nummeret bruges ikke til noget endnu.",
+      "address": "Adresse",
+      "addressPlaceholder": "Din adresse",
+      "addressHint": "Almindelig tekst. Gemmes med din konto og vises kun i guiden.",
+      "roleTitle": "Din rolle som bestyrer",
+      "roleText": "Som bestyrer sætter du mandatet og har ansvaret for trustens aktiver. House viser værdier og giver råd efter faste regler. Det handler ikke, og ingen handelsnøgle er forbundet. En kill switch og en AI er ikke bygget endnu."
+    },
+    "beneficiaries": {
+      "title": "Begunstigede",
+      "lead": "Dem, trusten er til for. Hver af dem har en egen wallet på Flare, som den næste side beder om adressen på. Begunstigede logger ikke ind i House, og der sendes ingen rapporter endnu. Deres oplysninger gemmes med trusten, til det kommer.",
+      "leadNote": "Begunstigede kan ikke tilføjes eller fjernes, når trusten er oprettet. Skriv derfor alle her.",
+      "emptyTitle": "Ingen begunstigede",
+      "emptyText": "Trusten kan oprettes uden begunstigede. De kan ikke tilføjes bagefter.",
+      "addOne": "Tilføj en begunstiget",
+      "addAnother": "Tilføj en begunstiget mere",
+      "startWithout": "Opret trusten uden begunstigede",
+      "rowLabel": "Begunstiget · {number}",
+      "remove": "Fjern begunstiget {number}",
+      "name": "Navn",
+      "namePlaceholder": "John Smith Jr.",
+      "nameAria": "Navn på begunstiget {number}",
+      "email": "Email",
+      "emailPlaceholder": "john.jr@eksempel.dk",
+      "emailAria": "Email for begunstiget {number}",
+      "relationship": "Relation",
+      "relationshipPlaceholder": "Søn · Ægtefælle · …",
+      "relationshipAria": "Relation for begunstiget {number}",
+      "reportingLevel": "Rapportniveau",
+      "reportingLevelAria": "Rapportniveau for begunstiget {number}",
+      "emptyRow": "Tom række. Lad den stå tom og tryk Videre, eller udfyld den."
+    },
+    "reportingLevel": {
+      "full": {
+        "label": "Fuld visning",
+        "hint": "Til senere rapporter: alle positioner, værdien og beslutningsloggen. Rapporter er ikke bygget endnu."
+      },
+      "summary": {
+        "label": "Kun et resume",
+        "hint": "Til senere rapporter: kun værdien og hver kategoris andel. Rapporter er ikke bygget endnu."
+      }
+    },
+    "review": {
+      "title": "Gennemgå din <em>trust</em>",
+      "lead": "Dette er din startopsætning. Når trusten er oprettet, kan du stadig ændre wallet-adresserne, positionerne, mandatet og tilstanden. Trustens navn og dens begunstigede er derefter faste.",
+      "name": "Navn",
+      "type": "Type",
+      "currency": "Valuta",
+      "sections": {
+        "trust": "Trust",
+        "trustee": "Bestyrer",
+        "beneficiaries": "Begunstigede",
+        "wallets": "Wallets",
+        "portfolio": "Portefølje"
+      },
+      "namedCount": "{count} navngivet",
+      "startsWithoutBeneficiaries": "Trusten oprettes uden begunstigede",
+      "oneApprovalWalletEach": "En godkendelses-wallet hver",
+      "noBeneficiaries": "Ingen begunstigede er navngivet. Trusten oprettes uden godkendelses-wallets, og begunstigede kan ikke tilføjes, efter trusten er oprettet.",
+      "relationship": "Relation: {relationship}",
+      "noStructure": "Ingen struktur",
+      "walletCount": "{count, plural, one {wallet} other {wallets}}",
+      "noStructureChosen": "Der er ikke valgt nogen wallet-struktur.",
+      "valueApprox": "Porteføljeværdi ca. {value}",
+      "table": {
+        "asset": "Aktiv",
+        "quantity": "Mængde",
+        "entry": "Indgangspris",
+        "venue": "Opbevaringssted",
+        "category": "Kategori",
+        "value": "Skøn værdi",
+        "total": "Værdi"
+      },
+      "confirm": "Jeg bekræfter, at det er mine beholdninger. Trusten starter i tilstanden <em>Observe</em>. Råden kommer fra faste regler, ikke fra en AI, og House handler ikke.",
+      "createHint": "Tryk på <em>Opret trust</em> nederst for at gemme trusten med sine wallets, begunstigede og positioner i Houses database. Ingen handelsnøgler er tilsluttet.",
+      "dryPowder": {
+        "title": "Tør krudt under 30 %-grænsen",
+        "badge": "Advarsel",
+        "text": "Tør krudt er under grænsen på 30 %. Overvej at tilføje flere stablecoins, så regnskabet er klar til en god handel. Trusten holder en stabil kategori, så den kan handle ved et markedsskift eller ved en mulighed uden at sælge af.",
+        "remediation": "Hvad du kan gøre",
+        "how": "Gå tilbage til side 5 og tilføj USDC, USDT, DAI eller FRAX, eller staket ETH (stETH, rETH, cbETH), indtil den stabile kategori er over 30 %.",
+        "back": "Tilbage til aktiver"
+      }
+    },
+    "upload": {
+      "title": "Importér fra regneark",
+      "lead": "Upload en .xlsx-fil, så udfyldes rækkerne nedenfor automatisk. Det er hurtigere end at skrive hvert aktiv ind.",
+      "downloadTemplate": "Hent skabelon",
+      "dropzoneLabel": "Upload en regnearksfil. Træk den hertil, eller tryk for at vælge en fil.",
+      "parsing": "Læser {fileName}…",
+      "drop": "Slip filen for at importere",
+      "dragHere": "Træk din .xlsx-fil hertil",
+      "or": "eller",
+      "browse": "vælg en fil",
+      "wrongTypeTitle": "Filtypen kan ikke bruges",
+      "wrongType": "Upload en .xlsx-fil. Skabelonen er en .xlsx-fil, og ældre .xls-filer kan ikke bruges.",
+      "tooLargeTitle": "Filen er for stor",
+      "tooLarge": "Filen er større end 5 MB. Skabelonen er på cirka 40 KB, så en så stor fil er sandsynligvis den forkerte.",
+      "noRowsTitle": "Ingen gyldige rækker fundet",
+      "noRows": "Filen blev læst, men hver række var tom eller blev sprunget over.",
+      "parsedToast": "{count, plural, one {# aktiv læst} other {# aktiver læst}}",
+      "noIssues": "Ingen bemærkninger. Klar til at importere.",
+      "issuesToReview": "{count, plural, one {# bemærkning} other {# bemærkninger}} at se nærmere på",
+      "couldNotRead": "Filen kunne ikke læses",
+      "couldNotReadDetail": "Filen kunne ikke læses.",
+      "replacedToast": "{count, plural, one {# aktiv erstattet} other {# aktiver erstattet}}",
+      "addedToast": "{count, plural, one {# aktiv tilføjet} other {# aktiver tilføjet}}",
+      "replacedDetail": "De gamle rækker blev erstattet med regnearkets rækker.",
+      "addedDetail": "Regnearkets rækker blev føjet til efter listen.",
+      "readyToImport": "{count, plural, one {# aktiv klar} other {# aktiver klar}} til import",
+      "dismiss": "Luk forhåndsvisningen",
+      "parsedChip": "Læst",
+      "skippedChip": "Sprunget over",
+      "warningsChip": "Advarsler",
+      "errorsChip": "Fejl",
+      "issueLine": "række {row} · {field}",
+      "replaceAll": "Erstat alle rækker",
+      "addToExisting": "Føj til de eksisterende rækker",
+      "stillEditable": "Du kan stadig rette i hver række efter importen.",
+      "columns": {
+        "asset": "Aktiv",
+        "quantity": "Mængde",
+        "entryPrice": "Indgangspris",
+        "venueKind": "Opbevaringssted",
+        "venue": "Navn",
+        "positionType": "Positionstype",
+        "lockEnd": "Låst indtil"
+      },
+      "issues": {
+        "asset-empty": "Aktivet mangler. Rækken springes over.",
+        "asset-unknown": "\"{asset}\" er ikke på listen. Det importeres som et eget aktiv og lægges i kategorien Aggressiv.",
+        "quantity-missing": "Mængden mangler eller er ikke et tal. Rækken springes over.",
+        "quantity-not-positive": "Mængden skal være over nul. Rækken springes over.",
+        "entry-price-stable": "Stablecoins står til 1 US$ efter definition. Indgangsprisen udelades.",
+        "venue-kind-empty": "Opbevaringsstedet mangler. Der sættes en børs. Ret det i formularen.",
+        "venue-kind-invalid": "\"{value}\" er ikke et gyldigt opbevaringssted. Der sættes en børs. Gyldige: cex, evm-wallet, solana-wallet, stake-defi, xrp-wallet, dex.",
+        "venue-empty": "Navnet på opbevaringsstedet mangler. Det sættes til slags opbevaringsstedet. Ret det i formularen.",
+        "position-type-invalid": "\"{value}\" er ikke en gyldig positionstype og ryddes. Gyldige: staking, lending, lp, vault.",
+        "lock-end-invalid": "\"{value}\" ligner ikke en dato (ÅÅÅÅ-MM-DD). Den beholdes, som den er. Ret den, hvis det er nødvendigt."
+      },
+      "errors": {
+        "no-sheets": "Regnearket har ingen ark.",
+        "sheet-unreadable": "Arket \"{sheet}\" kunne ikke læses.",
+        "no-columns": "Der blev ikke fundet nogen kolonne for aktiv eller mængde i arket \"{sheet}\". Tjek, at overskriftrækken passer til skabelonen."
+      }
+    },
+    "frame": {
+      "noStructure": "Vælg en wallet-struktur, før trusten oprettes.",
+      "validationFailed": "Noget af det indtastede kunne ikke godkendes. Gennemgå rækkerne og prøv igen.",
+      "httpError": "Serveren svarede med en fejl ({status}). Prøv igen.",
+      "malformed": "Trusten blev oprettet, men svaret fra serveren var ikke som forventet.",
+      "network": "Netværksfejl. Prøv igen.",
+      "creatingTitle": "Opretter trust…",
+      "creatingText": "Gemmer trusten med sine wallets, begunstigede og positioner i Houses database.",
+      "failedTitle": "Trusten kunne ikke oprettes",
+      "why1": "Skriv et navn på trusten for at fortsætte.",
+      "why2": "Skriv dit fulde navn for at fortsætte.",
+      "why3": "Udfyld eller fjern de ufuldstændige rækker med begunstigede.",
+      "why4a": "Vælg en wallet-struktur for at fortsætte.",
+      "why4b": "Giv hver wallet en offentlig adresse. Listen nederst på siden viser, hvad der mangler.",
+      "why5": "Tilføj mindst én fuldstændig række med et aktiv.",
+      "back": "Tilbage",
+      "next": "Videre",
+      "creating": "Opretter…",
+      "create": "Opret trust"
+    },
+    "success": {
+      "title": "Gennemført",
+      "welcome": "Velkommen til {trustName}",
+      "mode": "Tilstand: Observe",
+      "ai": "AI: Ikke bygget endnu",
+      "opening": "Åbner din portefølje…"
+    }
+  },
+  "terms": {
+    "category": {
+      "stable": "Stabil",
+      "conservative": "Konservativ",
+      "balanced": "Balanceret",
+      "aggressive": "Aggressiv"
+    },
+    "venueKind": {
+      "cex": {
+        "name": "Børs",
+        "hint": "Saldo på en børs, fx Binance eller Coinbase."
+      },
+      "evm-wallet": {
+        "name": "EVM-wallet",
+        "hint": "En wallet, du selv har nøglerne til, på Ethereum eller en L2, fx Ledger eller MetaMask."
+      },
+      "solana-wallet": {
+        "name": "Solana-wallet",
+        "hint": "En wallet, du selv har nøglerne til, på Solana, fx Phantom eller Solflare."
+      },
+      "stake-defi": {
+        "name": "Staking / DeFi",
+        "hint": "En staket position eller en likviditetsposition, fx Lido eller Aave."
+      },
+      "xrp-wallet": {
+        "name": "XRP-wallet",
+        "hint": "En wallet, du selv har nøglerne til, på XRPL, fx cold storage eller Xumm."
+      },
+      "dex": {
+        "name": "DEX",
+        "hint": "En position på en børs på kæden, fx XMagnetic eller Uniswap."
+      }
+    },
+    "positionType": {
+      "staking": {
+        "name": "Staking",
+        "hint": "Nativ eller likvid staking (fx Lido, Rocket Pool)."
+      },
+      "lending": {
+        "name": "Udlån",
+        "hint": "Indskud i en udlånsprotokol (fx Aave, Compound)."
+      },
+      "lp": {
+        "name": "LP",
+        "hint": "En kvitteringstoken for likviditetsudbyder (fx Uniswap v3)."
+      },
+      "vault": {
+        "name": "Vault",
+        "hint": "En andel i en afkastvault (fx Yearn, Beefy)."
+      }
+    }
+  },
+  "wallets": {
+    "optional": "(valgfrit)",
+    "structureLabel": "Wallet-struktur",
+    "recommended": "Anbefalet",
+    "suitsWhen": "Passer, når",
+    "why": "Hvorfor:",
+    "chainOr": " eller ",
+    "walletGeneric": "en wallet",
+    "walletThe": "{wallet}",
+    "walletNumbered": "{wallet} {number}",
+    "walletNamed": "{wallet} med navnet \"{label}\"",
+    "walletAnother": "en anden {wallet}",
+    "walletOfBeneficiary": "{name}s godkendelses-wallet",
+    "reservedForHouse": "Reserveret til House",
+    "diagramLabel": "{structure} — wallet-struktur",
+    "groupTrustee": "Bestyreren har nøglerne",
+    "groupBeneficiary": "Hver begunstiget har sin egen",
+    "noAddressYet": "Ingen adresse endnu",
+    "addressesNote": "Adresser er offentlige. House holder aldrig en nøgle og kan ikke se, hvem der har nøglerne til en adresse.",
+    "countOneOrMore": "en eller flere",
+    "countOnePerBeneficiary": "én pr. begunstiget",
+    "useReadOnly": "House læser kun.",
+    "useReservedShort": "Reserveret til House: Flare-belønninger, efter godkendelser.",
+    "useReservedLong": "Reserveret til House: kun Flare-belønninger, og først når bestyreren og alle begunstigede har godkendt. Intet handler på den i dag.",
+    "structures": {
+      "single": {
+        "name": "Én wallet",
+        "tagline": "Én wallet holder alt og tjener belønningerne. Færrest wallets at oprette.",
+        "fitsWhen": {
+          "0": "Der er 0 eller 1 begunstigede",
+          "1": "Alt, trusten har på Flare, ligger i denne ene wallet",
+          "2": "Du accepterer, at en automatisk tilstand en dag kan nå alt i den"
+        }
+      },
+      "split": {
+        "name": "Depot + handling",
+        "tagline": "Det, trusten ejer, ligger for sig selv, adskilt fra en lille wallet, der tjener belønningerne.",
+        "fitsWhen": {
+          "0": "Der er 2 eller flere begunstigede",
+          "1": "Trusten ejer noget uden for Flare, eller skal måske bruge en automatisk tilstand senere",
+          "2": "Du vil kun have en automatisk tilstand til at nå det, belønningerne skal bruge"
+        }
+      }
+    },
+    "slots": {
+      "trustee-wallet": {
+        "name": "trustens wallet",
+        "title": "Trustens wallet",
+        "holds": "Trustens aktiver på Flare, wrappet og delegeret for at tjene belønninger."
+      },
+      "treasury": {
+        "name": "depot-wallet",
+        "title": "Depot-wallet",
+        "holds": "Trustens værdi. House læser den og gør ikke andet."
+      },
+      "actions": {
+        "name": "handlings-wallet",
+        "title": "Handlings-wallet",
+        "holds": "Kun det, Flare-belønningerne skal bruge. Den ene wallet, en automatisk tilstand en dag må bruge."
+      },
+      "beneficiary": {
+        "name": "godkendelses-wallet",
+        "title": "Godkendelses-wallet",
+        "holds": "Den kan være tom. Dens signatur er det, der en dag skal lade trusten køre i automatisk tilstand."
+      }
+    },
+    "recommend": {
+      "beneficiaries": "{count} begunstigede er afhængige af denne trust. Hold den wallet, der handler, adskilt fra den, der ejer.",
+      "club": "Flere medlemmers penge. Hold den wallet, der handler, adskilt fra den, der ejer.",
+      "single": "Alt på Flare og højst én begunstiget: Én wallet er nok at starte med."
+    },
+    "issues": {
+      "structure": "\"{id}\" er ikke en wallet-struktur.",
+      "role": "\"{structure}\" har ikke en wallet, der hedder \"{id}\".",
+      "chain": "{wallet} skal ligge på {allowed}, ikke {chain}.",
+      "addressNotFlare": "Ikke en Flare-adresse. Den starter med 0x efterfulgt af 40 hex-tegn.",
+      "addressNotXrpl": "Ikke en XRPL-adresse. Den starter med r efterfulgt af 23 til 34 bogstaver og tal.",
+      "addressZeroAddress": "Det er nul-adressen. Der kan ikke gøres noget fra den.",
+      "addressChecksum": "Adressen passer ikke med sit eget checksum. Der er nok en fejl i et bogstav. Kopiér den igen fra walleten.",
+      "label": "Navnet må højest være {max} tegn.",
+      "beneficiaryUnnamed": "Sig, hvilken begunstiget denne wallet hører til.",
+      "beneficiaryTrustee": "Bestyrerens wallets kan ikke tilhøre en begunstiget.",
+      "beneficiaryUnknown": "Den begunstigede er ikke med i trusten.",
+      "missingFor": "Mangler: {wallet} for {name}.",
+      "missingAtLeastOne": "Mangler: mindst én {wallet}.",
+      "missingOne": "Mangler: {wallet}.",
+      "onePerBeneficiary": "{name} har én {wallet}, ikke {count}.",
+      "oneOnly": "\"{structure}\" har én {wallet}, ikke {count}.",
+      "duplicate": "Adressen bruges også til {other}."
+    },
+    "neededAddress": "Mangler: adressen på {wallet}.",
+    "howManyOne": "én",
+    "howManyOneOrMore": "mindst én",
+    "checklistTrustee": "Bestyreren: {howMany} {wallet} på {chains}.",
+    "checklistBeneficiary": "{name}: en {wallet} på {chains}.",
+    "fields": {
+      "trusteeWallets": "Bestyrerens wallets",
+      "addAnother": "Tilføj endnu en {wallet}",
+      "approvalWallets": "Godkendelses-wallets",
+      "approvalLead": "Én pr. begunstiget, på Flare. Hver begunstiget opretter sin egen wallet og giver dig adressen.",
+      "noBeneficiaries": "Der er ikke navngivet nogen begunstigede, så der er ingen godkendelses-wallets.",
+      "beneficiaryRow": "Begunstiget · {name}",
+      "approvalAddress": "Adresse på godkendelses-wallet · {chain}",
+      "stillNeeded": "Mangler stadig",
+      "note": "House gemmer kun offentlige adresser. Skriv aldrig en nøgle eller en seed phrase. House kan ikke se, hvem der har nøglerne til en adresse.",
+      "trusteeRow": "Bestyrer · {wallet}{number}",
+      "remove": "Fjern {wallet} {number}",
+      "name": "Navn",
+      "namePlaceholder": "Ledger — cold",
+      "chain": "Kæde",
+      "address": "Adresse{chain}"
+    },
+    "page": {
+      "title": "Wallet-<em>struktur</em>",
+      "lead": "Vælg, hvordan trustens wallets skal være sat op, og skriv derefter den offentlige adresse på hver af dem. Bestyreren har nøglerne til trustens egne wallets, og hver begunstiget har en wallet for sig. House gemmer kun adresser, aldrig en nøgle.",
+      "continueWith": "Fortsæt med {structure}",
+      "kept": "Adressefelterne er, som du efterlod dem.",
+      "createTitle": "Opret disse wallets først",
+      "createLead": "House skal bruge den offentlige adresse på hver af dem. Opret dem i dine egne wallets (House holder aldrig en nøgle), og kom så tilbage og skriv adresserne. Hver begunstiget opretter sin egen godkendelses-wallet på Flare og giver dig adressen.",
+      "enterAddresses": "Skriv adresser",
+      "chooseAnother": "Vælg en anden struktur",
+      "structureIs": "Struktur:",
+      "changeStructure": "Skift struktur"
     }
   }
 }

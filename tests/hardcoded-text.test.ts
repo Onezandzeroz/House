@@ -37,8 +37,6 @@ const DEAD = [
  */
 const NOT_YET = [
   "components/house/",
-  "components/onboarding/",
-  "components/wallets/",
   "components/portfolio/",
   "components/advisory/",
 ];
@@ -50,12 +48,22 @@ const LIBRARY = "components/ui/";
  * Words that are the same in every language and say nothing to translate:
  * units, signs, the name of the app.
  */
-const SAME_EVERYWHERE = new Set(["bps", "×", "House"]);
+const SAME_EVERYWHERE = new Set(["bps", "×", "House", "USDC"]);
 
 /** Names and other data that happen to be written in a screen. */
 const DATA = new Set([
-  // The second half of the demo trust's name ("Smith Family Reserve").
+  // The demo trust's name, used as the example in the name field.
+  "Smith Family Reserve",
   "Family Reserve",
+  // What the demo data fills in: people, a description, wallet names.
+  "Demo Trustee",
+  "Eleanor Smith",
+  "James Smith",
+  "Example — replace",
+  "Family reserve — blue-chip BTC + XRPL ecosystem + stablecoin dry powder across Binance, XMagnetic DEX, and cold storage.",
+  // The entry price is shown in the book currency, which the first page
+  // asks for; this hint still says USDC whatever was chosen.
+  "(USDC)",
   // The sign-in card of the demo build shows these. Whether it should is
   // an open question to the owner, not a text to translate.
   "trustee@house.local",
@@ -73,6 +81,23 @@ const TEXT_ATTRS = new Set([
   "aria-placeholder",
   "aria-roledescription",
 ]);
+/** Fields that hold data a visitor typed or the demo filled in. */
+const DATA_KEYS = new Set([
+  "name",
+  "id",
+  "assetId",
+  "beneficiaryId",
+  "symbol",
+  "address",
+  "chain",
+  "email",
+  "role",
+  "code",
+  "value",
+  "key",
+  "kind",
+]);
+
 const TEXT_KEYS = new Set([
   "label",
   "description",
@@ -172,6 +197,16 @@ function isMessageKey(text: string): boolean {
   return /^[a-z][\w.-]*$/.test(text);
 }
 
+/** Two written words with a space between: "cold storage", not "cex". */
+function hasTwoWords(text: string): boolean {
+  return /[A-Za-z\u00C0-\u024F]+\s+[A-Za-z\u00C0-\u024F]+/.test(text);
+}
+
+/** A list of style classes, as Tailwind writes them. */
+function looksLikeClasses(text: string): boolean {
+  return /(^|\s)(flex|grid|text|bg|border|rounded|px|py|p|gap|w|h|size|font|items|justify|transition|hover|focus|sm|md|lg|absolute|relative|cursor|list|leading|tracking|uppercase|inline|whitespace)-/.test(text);
+}
+
 function mayStay(kind: string, text: string): boolean {
   if (SAME_EVERYWHERE.has(text) || DATA.has(text)) return true;
   // A label or an explanation in an option table holds the name of a text.
@@ -252,7 +287,10 @@ function where(node: ts.Node, source: ts.SourceFile): { visible: boolean; kind: 
       return { visible: TEXT_ATTRS.has(parent.name.getText(source)), kind: "attribute" };
     }
     if (ts.isPropertyAssignment(parent)) {
-      return { visible: TEXT_KEYS.has(parent.name.getText(source)), kind: "table" };
+      // A name, an id or an address is data a screen shows, not a word it says.
+      const key = parent.name.getText(source);
+      if (DATA_KEYS.has(key)) return { visible: false, kind: "data" };
+      return { visible: TEXT_KEYS.has(key), kind: "table" };
     }
     if (ts.isVariableDeclaration(parent)) return { visible: true, kind: "variable" };
     if (ts.isReturnStatement(parent)) return { visible: true, kind: "return" };
@@ -281,7 +319,13 @@ function scan(file: string): Finding[] {
   );
   const add = (kind: string, text: string, node: ts.Node) => {
     const trimmed = text.replace(/\s+/g, " ").trim();
-    if (!isWords(trimmed) || mayStay(kind, trimmed)) return;
+    // Between tags, in an attribute, a toast or a label table, every word
+    // counts. In a variable, a list or a helper's answer, only a phrase
+    // does: a lone id there is a value the code compares, not a text.
+    const everyWord = kind === "text" || kind === "attribute" || kind === "toast" || kind === "table";
+    const readsAsWords = everyWord || isSentence(trimmed) || hasTwoWords(trimmed);
+    if (!isWords(trimmed) || !readsAsWords || looksLikeClasses(trimmed)) return;
+    if (mayStay(kind, trimmed)) return;
     findings.push({
       file: relative(ROOT, file).replace(/\\/g, "/"),
       line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
@@ -313,7 +357,7 @@ function scan(file: string): Finding[] {
       if (text === null) return;
       const place = where(node, source);
       if (place.visible) add(place.kind, text, node);
-      else if (isSentence(text)) add("sentence", text, node);
+      else if (place.kind !== "data" && isSentence(text)) add("sentence", text, node);
     }
     ts.forEachChild(node, visit);
   };

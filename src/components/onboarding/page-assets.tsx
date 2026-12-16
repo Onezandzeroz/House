@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,13 +32,13 @@ import { XlsxUpload } from "./xlsx-upload";
 import { useFormat } from "@/hooks/use-format";
 import {
   DEFI_POSITION_TYPE_OPTIONS,
+  MULTI_PAGE_STEPS,
   SLEEVE_META,
   isPositionV2Complete,
   makeEmptyPositionV2,
   previewPortfolio,
   previewSleeveForAsset,
   type DeFiPositionType,
-  type VenueKind,
   type WizardForm,
   type WizardPositionV2,
 } from "./types";
@@ -98,6 +99,7 @@ export interface PageAssetsProps {
  */
 export function PageAssets({ form, onFormChange }: PageAssetsProps) {
   const fmt = useFormat();
+  const t = useTranslations("wizard");
   const positions = form.positions;
 
   // The preview uses the legacy WizardPosition shape — WizardPositionV2
@@ -169,18 +171,18 @@ export function PageAssets({ form, onFormChange }: PageAssetsProps) {
     >
       <header className="flex flex-col gap-2">
         <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-          Onboarding · page 05 of 06
+          {t("kicker", { page: 5, total: MULTI_PAGE_STEPS.length })}
         </span>
         <h2
           id="page-assets-title"
           className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
         >
-          Your starting <span className="text-primary">portfolio</span>
+          {t.rich("assets.title", {
+            em: (chunks) => <span className="text-primary">{chunks}</span>,
+          })}
         </h2>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Enter the crypto assets and DeFi positions you already hold.
-          Each row becomes a position in the trust&apos;s book. You can
-          add or remove positions later from the Portfolio tab.
+          {t("assets.lead")}
         </p>
       </header>
 
@@ -188,18 +190,18 @@ export function PageAssets({ form, onFormChange }: PageAssetsProps) {
       <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-4 py-3">
         <div className="flex items-baseline gap-2">
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            Live summary
+            {t("assets.summary")}
           </span>
           <span className="font-serif text-lg font-semibold text-foreground house-num">
             {preview.positionsCount}
           </span>
           <span className="text-sm text-muted-foreground">
-            {preview.positionsCount === 1 ? "asset" : "assets"}
+            {t("assets.count", { count: preview.positionsCount })}
           </span>
         </div>
         <div className="flex items-baseline gap-2">
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            estimated NAV
+            {t("assets.estimatedNav")}
           </span>
           <span className="font-serif text-2xl font-bold text-primary house-num">
             {fmt.money(preview.nav, { cents: false })}
@@ -220,12 +222,12 @@ export function PageAssets({ form, onFormChange }: PageAssetsProps) {
             stable rows) so the column alignment stays stable across
             mixed-asset portfolios. */}
         <div className="hidden grid-cols-[1.3fr_0.9fr_0.9fr_0.9fr_0.9fr_auto] items-center gap-3 border-b border-border/60 px-1 pb-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground md:grid">
-          <span>Asset</span>
-          <span>Quantity</span>
-          <span>Entry price</span>
-          <span>Venue kind</span>
-          <span>Venue</span>
-          <span className="text-right">Sleeve</span>
+          <span>{t("assets.asset")}</span>
+          <span>{t("assets.quantity")}</span>
+          <span>{t("assets.entryPrice")}</span>
+          <span>{t("assets.venueKind")}</span>
+          <span>{t("assets.venueName")}</span>
+          <span className="text-right">{t("assets.category")}</span>
         </div>
 
         <ul className="flex flex-col">
@@ -243,7 +245,7 @@ export function PageAssets({ form, onFormChange }: PageAssetsProps) {
 
         {positions.length === 0 && (
           <p className="rounded-md border border-dashed border-border/60 px-3 py-6 text-center text-sm text-muted-foreground">
-            No assets yet — add your first position below.
+            {t("assets.noneYet")}
           </p>
         )}
       </div>
@@ -251,11 +253,9 @@ export function PageAssets({ form, onFormChange }: PageAssetsProps) {
       <div className="flex items-center justify-between gap-2">
         <Button type="button" variant="outline" size="sm" onClick={addRow}>
           <Plus className="size-4" aria-hidden />
-          Add another asset
+          {t("assets.addAnother")}
         </Button>
-        <span className="text-xs text-muted-foreground">
-          Required: asset, quantity &gt; 0, venue.
-        </span>
+        <span className="text-xs text-muted-foreground">{t("assets.required")}</span>
       </div>
     </section>
   );
@@ -283,6 +283,8 @@ function PositionRow({
   canRemove,
 }: PositionRowProps) {
   const fmt = useFormat();
+  const t = useTranslations("wizard");
+  const tTerms = useTranslations("terms");
   const sleeve = previewSleeveForAsset(position.assetId);
   const sleeveMeta = SLEEVE_META[sleeve];
   const isComplete = isPositionV2Complete(position);
@@ -303,6 +305,9 @@ function PositionRow({
   // submit helper (`positionsV2ToInput`) strips entryPrice for stables
   // anyway, and keeping the value preserves the user's input if they
   // swap back to the original non-stable asset.
+  const category = tTerms(`category.${sleeve}`);
+  const row = (text: string) => t("assets.row", { number: index + 1, text });
+
   const entryPricePreview = React.useMemo(() => {
     if (!showEntryPrice) return null;
     const qty = Number.parseFloat(position.quantity);
@@ -324,17 +329,17 @@ function PositionRow({
         {/* Asset select / custom input. */}
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
-            Asset
+            {t("assets.asset")}
           </span>
           {position.isCustomAsset ? (
             <Input
               type="text"
               value={position.assetId}
               onChange={(e) => onChange({ assetId: e.target.value })}
-              placeholder="Custom asset id"
+              placeholder={t("assets.customIdPlaceholder")}
               autoComplete="off"
               spellCheck={false}
-              aria-label={`Row ${index + 1} custom asset id`}
+              aria-label={row(t("assets.customId"))}
             />
           ) : (
             <AssetSelect
@@ -345,7 +350,7 @@ function PositionRow({
                   isCustomAsset: isCustom,
                 })
               }
-              ariaLabel={`Row ${index + 1} asset`}
+              ariaLabel={row(t("assets.asset"))}
             />
           )}
           {position.isCustomAsset && (
@@ -354,7 +359,7 @@ function PositionRow({
               onClick={() => onChange({ isCustomAsset: false, assetId: "" })}
               className="self-start text-xs text-muted-foreground underline-offset-2 hover:underline"
             >
-              Use known list instead
+              {t("assets.useListInstead")}
             </button>
           )}
         </div>
@@ -362,7 +367,7 @@ function PositionRow({
         {/* Quantity. */}
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
-            Quantity
+            {t("assets.quantity")}
           </span>
           <Input
             type="number"
@@ -372,7 +377,7 @@ function PositionRow({
             value={position.quantity}
             onChange={(e) => onChange({ quantity: e.target.value })}
             placeholder="0.00"
-            aria-label={`Row ${index + 1} quantity`}
+            aria-label={row(t("assets.quantity"))}
             className="house-num"
           />
         </div>
@@ -383,7 +388,8 @@ function PositionRow({
             htmlFor={`pos-${position.id}-entryPrice`}
             className="text-xs uppercase tracking-widest text-muted-foreground md:hidden"
           >
-            Entry price {isStableAsset ? "(n/a for stables)" : "(USDC)"}
+            {t("assets.entryPrice")}{" "}
+            {isStableAsset ? t("assets.notForStables") : "(USDC)"}
           </Label>
           {showEntryPrice ? (
             <>
@@ -396,30 +402,30 @@ function PositionRow({
                 value={position.entryPrice}
                 onChange={(e) => onChange({ entryPrice: e.target.value })}
                 placeholder="0.00"
-                aria-label={`Row ${index + 1} entry price per unit`}
+                aria-label={row(t("assets.entryPricePerUnit"))}
                 className="house-num"
               />
               {entryPricePreview !== null ? (
                 <span className="text-xs text-muted-foreground house-num">
                   {/* The amount stays in one piece: in a narrow column the
                       line breaks after "Cost:", never inside the number. */}
-                  Cost:{" "}
+                  {t("assets.cost")}{" "}
                   <span className="whitespace-nowrap">{fmt.money(entryPricePreview)}</span>
                 </span>
               ) : (
                 <span className="text-xs text-muted-foreground">
-                  Per-unit cost · used for P&amp;L
+                  {t("assets.perUnitCost")}
                 </span>
               )}
             </>
           ) : (
             <div
               className="flex h-9 items-center rounded-md border border-dashed border-border/40 bg-muted/20 px-3 text-xs text-muted-foreground"
-              aria-label={`Row ${index + 1} entry price not applicable`}
+              aria-label={row(t("assets.entryPriceNotApplicable"))}
             >
               {position.assetId.trim() === ""
-                ? "Pick an asset first"
-                : `Stables are ${fmt.money(1)}`}
+                ? t("assets.pickAnAssetFirst")
+                : t("assets.stablesAre", { amount: fmt.money(1) })}
             </div>
           )}
         </div>
@@ -429,28 +435,28 @@ function PositionRow({
             squeeze the amount columns beside it. */}
         <div className="flex min-w-0 flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
-            Venue kind
+            {t("assets.venueKind")}
           </span>
           <VenueKindSelect
             value={position.venueKind}
             onChange={(next) => onChange({ venueKind: next })}
-            ariaLabel={`Row ${index + 1} venue kind`}
+            ariaLabel={row(t("assets.venueKind"))}
           />
         </div>
 
         {/* Venue label. */}
         <div className="flex flex-col gap-1.5">
           <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground md:hidden">
-            Venue
+            {t("assets.venueName")}
           </span>
           <Input
             type="text"
             value={position.venue}
             onChange={(e) => onChange({ venue: e.target.value })}
-            placeholder={venuePlaceholderFor(position.venueKind)}
+            placeholder={t(`assets.venuePlaceholder.${position.venueKind}`)}
             autoComplete="off"
             spellCheck={false}
-            aria-label={`Row ${index + 1} venue label`}
+            aria-label={row(t("assets.venueName"))}
           />
         </div>
 
@@ -459,7 +465,7 @@ function PositionRow({
           <div className="flex items-center gap-2">
             {showIncompleteDot && !isComplete && (
               <span
-                aria-label="Row incomplete"
+                aria-label={t("assets.rowIncomplete")}
                 className="size-1.5 rounded-full bg-warn-foreground"
               />
             )}
@@ -468,7 +474,7 @@ function PositionRow({
                 <button
                   type="button"
                   className="cursor-default"
-                  aria-label={`Sleeve preview: ${sleeveMeta.label}`}
+                  aria-label={t("assets.categoryPreview", { category })}
                   tabIndex={-1}
                 >
                   <Badge
@@ -479,15 +485,16 @@ function PositionRow({
                       aria-hidden
                       className={`size-1.5 rounded-full ${sleeveMeta.dot}`}
                     />
-                    {sleeveMeta.label}
+                    {category}
                   </Badge>
                 </button>
               </TooltipTrigger>
               <TooltipContent side="left" className="max-w-[14rem]">
                 <p className="text-xs leading-relaxed">
-                  This asset lands in the {sleeveMeta.label} sleeve.
-                  Unknown assets default to Aggressive — opt them down
-                  deliberately later via a mandate change.
+                  {t("assets.categoryExplanation", {
+                    category,
+                    aggressive: tTerms("category.aggressive"),
+                  })}
                 </p>
               </TooltipContent>
             </Tooltip>
@@ -498,7 +505,7 @@ function PositionRow({
             size="icon"
             onClick={onRemove}
             disabled={!canRemove}
-            aria-label={`Remove row ${index + 1}`}
+            aria-label={t("assets.removeRow", { number: index + 1 })}
             className="text-muted-foreground hover:text-destructive"
           >
             <Trash2 className="size-4" aria-hidden />
@@ -534,16 +541,16 @@ function DeFiMetadataFields({
   index,
   onChange,
 }: DeFiMetadataFieldsProps) {
+  const t = useTranslations("wizard");
+  const tTerms = useTranslations("terms");
+  const row = (text: string) => t("assets.row", { number: index + 1, text });
   return (
     <div className="mt-4 rounded-lg border border-primary/20 bg-primary/[0.03] p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-          DeFi position metadata
+          {t("assets.defi.title")}
         </span>
-        <span className="text-xs text-muted-foreground">
-          Optional except where noted — improves the policy engine&apos;s
-          accuracy.
-        </span>
+        <span className="text-xs text-muted-foreground">{t("assets.defi.note")}</span>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
@@ -553,16 +560,16 @@ function DeFiMetadataFields({
             htmlFor={`pos-${position.id}-protocol`}
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Protocol
+            {t("assets.defi.protocol")}
           </Label>
           <Input
             id={`pos-${position.id}-protocol`}
             type="text"
             value={position.protocol}
             onChange={(e) => onChange({ protocol: e.target.value })}
-            placeholder="Aave · Lido · XMagnetic"
+            placeholder={t("assets.defi.protocolPlaceholder")}
             autoComplete="off"
-            aria-label={`Row ${index + 1} protocol`}
+            aria-label={row(t("assets.defi.protocol"))}
           />
         </div>
 
@@ -572,7 +579,7 @@ function DeFiMetadataFields({
             htmlFor={`pos-${position.id}-positionType`}
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Position type
+            {t("assets.defi.positionType")}
           </Label>
           <Select
             value={position.positionType === "" ? undefined : position.positionType}
@@ -582,22 +589,22 @@ function DeFiMetadataFields({
           >
             <SelectTrigger
               id={`pos-${position.id}-positionType`}
-              aria-label={`Row ${index + 1} position type`}
+              aria-label={row(t("assets.defi.positionType"))}
               className="w-full"
             >
-              <SelectValue placeholder="Pick a type" />
+              <SelectValue placeholder={t("assets.defi.pickType")} />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
                 <SelectLabel className="uppercase tracking-widest">
-                  DeFi position type
+                  {t("assets.defi.typeGroup")}
                 </SelectLabel>
                 {DEFI_POSITION_TYPE_OPTIONS.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>
                     <span className="flex flex-col items-start">
-                      <span>{opt.label}</span>
+                      <span>{tTerms(`positionType.${opt.value}.name`)}</span>
                       <span className="text-xs text-muted-foreground">
-                        {opt.hint}
+                        {tTerms(`positionType.${opt.value}.hint`)}
                       </span>
                     </span>
                   </SelectItem>
@@ -605,7 +612,7 @@ function DeFiMetadataFields({
                 <SelectSeparator />
                 <SelectItem value="__none__">
                   <span className="italic text-muted-foreground">
-                    Clear selection
+                    {t("assets.defi.clearSelection")}
                   </span>
                 </SelectItem>
               </SelectGroup>
@@ -619,7 +626,7 @@ function DeFiMetadataFields({
             htmlFor={`pos-${position.id}-apy`}
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            APY (% per year)
+            {t("assets.defi.apy")}
           </Label>
           <div className="relative">
             <Input
@@ -631,7 +638,7 @@ function DeFiMetadataFields({
               value={position.apyPercent}
               onChange={(e) => onChange({ apyPercent: e.target.value })}
               placeholder="5.2"
-              aria-label={`Row ${index + 1} APY percent`}
+              aria-label={row(t("assets.defi.apyAria"))}
               className="house-num pr-8"
             />
             <span
@@ -649,14 +656,15 @@ function DeFiMetadataFields({
             htmlFor={`pos-${position.id}-lockEnd`}
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Lock end <span className="text-muted-foreground/60">(optional)</span>
+            {t("assets.defi.lockEnd")}{" "}
+            <span className="text-muted-foreground/60">{t("optional")}</span>
           </Label>
           <Input
             id={`pos-${position.id}-lockEnd`}
             type="date"
             value={position.lockEnd}
             onChange={(e) => onChange({ lockEnd: e.target.value })}
-            aria-label={`Row ${index + 1} lock end date`}
+            aria-label={row(t("assets.defi.lockEnd"))}
             className="house-num"
           />
         </div>
@@ -667,17 +675,18 @@ function DeFiMetadataFields({
             htmlFor={`pos-${position.id}-contract`}
             className="text-xs uppercase tracking-widest text-muted-foreground"
           >
-            Contract address <span className="text-muted-foreground/60">(optional)</span>
+            {t("assets.defi.contractAddress")}{" "}
+            <span className="text-muted-foreground/60">{t("optional")}</span>
           </Label>
           <Input
             id={`pos-${position.id}-contract`}
             type="text"
             value={position.contractAddress}
             onChange={(e) => onChange({ contractAddress: e.target.value })}
-            placeholder="0x... · for verification"
+            placeholder={t("assets.defi.contractPlaceholder")}
             autoComplete="off"
             spellCheck={false}
-            aria-label={`Row ${index + 1} contract address`}
+            aria-label={row(t("assets.defi.contractAddress"))}
             className="font-mono text-xs"
           />
         </div>
@@ -690,23 +699,5 @@ function DeFiMetadataFields({
 // Helpers
 // ---------------------------------------------------------------------------
 
-/** Pick a sensible placeholder for the venue label input. */
-function venuePlaceholderFor(kind: VenueKind): string {
-  switch (kind) {
-    case "cex":
-      return "binance";
-    case "evm-wallet":
-      return "ledger";
-    case "solana-wallet":
-      return "phantom";
-    case "stake-defi":
-      return "lido";
-    case "xrp-wallet":
-      return "cold storage";
-    case "dex":
-      return "xmagnetic.org";
-    default:
-      return "venue";
-  }
-}
+// The placeholder for the venue name is the text "assets.venuePlaceholder.<kind>".
 

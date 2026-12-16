@@ -1,8 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Badge } from "@/components/ui/badge";
 import {
   WALLET_STRUCTURES,
+  recommendWalletStructure,
   type WalletStructureId,
 } from "@/server/domain/wallet-structures";
 
@@ -20,12 +23,15 @@ import { WalletStructureDiagram } from "./wallet-structure-diagram";
  * The cards are plain radio buttons, so they work with a keyboard and
  * a screen reader like any other choice.
  */
+/** The three lines on who a structure suits, in the texts "fitsWhen". */
+const FITS_WHEN = [0, 1, 2] as const;
+
 export interface WalletStructureChooserProps {
   /** The structure chosen, or null until someone chooses one. */
   value: WalletStructureId | null;
   onChange: (next: WalletStructureId) => void;
   /** The structure to point at first, and why — or null for no pointer. */
-  recommendation: { id: WalletStructureId; reason: string } | null;
+  recommendation: ReturnType<typeof recommendWalletStructure> | null;
   /** Groups the cards under one name. Unique on the page. */
   name: string;
 }
@@ -36,12 +42,13 @@ export function WalletStructureChooser({
   recommendation,
   name,
 }: WalletStructureChooserProps) {
+  const t = useTranslations("wallets");
   return (
     // Two cards side by side where there is room for both, one under the
     // other in a narrow window (the Settings dialog, a phone).
     <div className="@container">
       <fieldset className="grid gap-4 @2xl:grid-cols-2">
-        <legend className="sr-only">Wallet structure</legend>
+        <legend className="sr-only">{t("structureLabel")}</legend>
         {WALLET_STRUCTURES.map((structure) => {
           const recommended = recommendation?.id === structure.id;
           return (
@@ -64,15 +71,15 @@ export function WalletStructureChooser({
                     variant="outline"
                     className="self-start border-primary/40 bg-primary/10 text-primary"
                   >
-                    Recommended
+                    {t("recommended")}
                   </Badge>
                 )}
                 <div>
                   <h3 className="font-serif text-lg font-semibold tracking-tight text-foreground">
-                    {structure.name}
+                    {t(`structures.${structure.id}.name`)}
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    {structure.tagline}
+                    {t(`structures.${structure.id}.tagline`)}
                   </p>
                 </div>
 
@@ -80,10 +87,10 @@ export function WalletStructureChooser({
 
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                    Suits when
+                    {t("suitsWhen")}
                   </p>
                   <ul className="mt-1.5 flex flex-col gap-1">
-                    {structure.fitsWhen.map((line) => (
+                    {FITS_WHEN.map((line) => (
                       <li
                         key={line}
                         className="flex gap-2 text-xs leading-relaxed text-foreground/90"
@@ -92,7 +99,7 @@ export function WalletStructureChooser({
                           aria-hidden
                           className="mt-[7px] size-1 shrink-0 rounded-full bg-primary"
                         />
-                        {line}
+                        {t(`structures.${structure.id}.fitsWhen.${line}`)}
                       </li>
                     ))}
                   </ul>
@@ -100,8 +107,10 @@ export function WalletStructureChooser({
 
                 {recommended && recommendation && (
                   <p className="rounded-md bg-primary/5 px-3 py-2 text-xs leading-relaxed text-primary">
-                    <span className="font-semibold">Why: </span>
-                    {recommendation.reason}
+                    <span className="font-semibold">{t("why")}</span>{" "}
+                    {t(`recommend.${recommendation.reasonCode}`, {
+                      count: recommendation.beneficiaryCount,
+                    })}
                   </p>
                 )}
               </div>

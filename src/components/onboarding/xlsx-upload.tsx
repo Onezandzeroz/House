@@ -17,8 +17,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 import {
+  ImportError,
   parseAssetWorkbook,
   type ImportResult,
 } from "@/lib/xlsx-import";
@@ -68,7 +70,17 @@ export interface XlsxUploadProps {
   ) => void;
 }
 
+/** What the parser found wrong with a file, in the reader's language. */
+function importErrorText(t: UploadTexts, error: unknown): string {
+  if (error instanceof ImportError) return t(`upload.errors.${error.code}`, error.params);
+  return error instanceof Error ? error.message : t("upload.couldNotReadDetail");
+}
+
+/** The "wizard" translator of the upload card. */
+type UploadTexts = ReturnType<typeof useTranslations<"wizard">>;
+
 export function XlsxUpload({ onImport }: XlsxUploadProps) {
+  const t = useTranslations("wizard");
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = React.useState(false);
   const [isParsing, setIsParsing] = React.useState(false);
@@ -85,13 +97,13 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
       setFileName(file.name);
 
       if (!file.name.toLowerCase().endsWith(".xlsx")) {
-        setError("Please upload an .xlsx file. (The template is .xlsx — older .xls is not supported.)");
-        toast.error("Unsupported file type");
+        setError(t("upload.wrongType"));
+        toast.error(t("upload.wrongTypeTitle"), { description: t("upload.wrongType") });
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
-        setError("The file is larger than 5 MB. The template is ~40 KB — a file this large is likely the wrong one.");
-        toast.error("File too large");
+        setError(t("upload.tooLarge"));
+        toast.error(t("upload.tooLargeTitle"), { description: t("upload.tooLarge") });
         return;
       }
 
@@ -103,26 +115,24 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
         const res = await parseAssetWorkbook(file);
         setResult(res);
         if (res.positions.length === 0) {
-          toast.warning("No valid rows found", {
-            description: "The file parsed but every row was empty or skipped.",
-          });
+          toast.warning(t("upload.noRowsTitle"), { description: t("upload.noRows") });
         } else {
-          toast.success(`Parsed ${res.positions.length} asset${res.positions.length === 1 ? "" : "s"}`, {
+          toast.success(t("upload.parsedToast", { count: res.positions.length }), {
             description:
               res.issues.length === 0
-                ? "No issues — ready to import."
-                : `${res.issues.length} issue${res.issues.length === 1 ? "" : "s"} to review.`,
+                ? t("upload.noIssues")
+                : t("upload.issuesToReview", { count: res.issues.length }),
           });
         }
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "Could not read the file.";
-        setError(msg);
-        toast.error("Could not read the file", { description: msg });
+        const detail = importErrorText(t, e);
+        setError(detail);
+        toast.error(t("upload.couldNotRead"), { description: detail });
       } finally {
         setIsParsing(false);
       }
     },
-    [],
+    [t],
   );
 
   // ---- Drag + drop ------------------------------------------------------
@@ -158,13 +168,14 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
   const applyImport = (mode: "replace" | "append") => {
     if (!result || result.positions.length === 0) return;
     onImport(result.positions, mode);
-    const verb = mode === "replace" ? "Replaced" : "Added";
-    toast.success(`${verb} ${result.positions.length} asset${result.positions.length === 1 ? "" : "s"}`, {
-      description:
-        mode === "replace"
-          ? "Existing rows were replaced with the spreadsheet rows."
-          : "Spreadsheet rows were appended to the list.",
-    });
+    toast.success(
+      t(mode === "replace" ? "upload.replacedToast" : "upload.addedToast", {
+        count: result.positions.length,
+      }),
+      {
+        description: t(mode === "replace" ? "upload.replacedDetail" : "upload.addedDetail"),
+      },
+    );
     // Clear the preview so the trustee sees the populated table below.
     setResult(null);
     setFileName("");
@@ -191,11 +202,10 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
           </div>
           <div>
             <h3 className="font-serif text-base font-semibold tracking-tight text-foreground sm:text-lg">
-              Import from spreadsheet
+              {t("upload.title")}
             </h3>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-              Upload an .xlsx file and the rows below fill in automatically.
-              Faster than typing each asset by hand.
+              {t("upload.lead")}
             </p>
           </div>
         </div>
@@ -205,7 +215,7 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
           className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-border/60 bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <Download className="size-3.5" aria-hidden />
-          Download template
+          {t("upload.downloadTemplate")}
         </a>
       </div>
 
@@ -213,7 +223,7 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
       <div
         role="button"
         tabIndex={0}
-        aria-label="Upload spreadsheet file — drag and drop or activate to browse"
+        aria-label={t("upload.dropzoneLabel")}
         onClick={() => inputRef.current?.click()}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -244,7 +254,7 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
           <>
             <Loader2 className="size-6 animate-spin text-primary" aria-hidden />
             <span className="text-sm font-medium text-foreground">
-              Parsing {fileName}…
+              {t("upload.parsing", { fileName })}
             </span>
           </>
         ) : (
@@ -254,12 +264,12 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
               aria-hidden
             />
             <span className="text-sm font-medium text-foreground">
-              {isDragging ? "Drop the file to import" : "Drag & drop your .xlsx here"}
+              {isDragging ? t("upload.drop") : t("upload.dragHere")}
             </span>
             <span className="text-xs text-muted-foreground">
-              or{" "}
+              {t("upload.or")}{" "}
               <span className="font-medium text-primary underline-offset-2 hover:underline">
-                browse files
+                {t("upload.browse")}
               </span>
             </span>
           </>
@@ -282,7 +292,7 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
             <div className="flex flex-wrap items-center gap-2">
               <CheckCircle2 className="size-4 text-allow-foreground" aria-hidden />
               <span className="text-sm font-semibold text-foreground">
-                {result.positions.length} asset{result.positions.length === 1 ? "" : "s"} ready to import
+                {t("upload.readyToImport", { count: result.positions.length })}
               </span>
               {fileName && (
                 <Badge variant="outline" className="gap-1 font-mono text-xs">
@@ -295,7 +305,7 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
               type="button"
               onClick={clearPreview}
               className="rounded p-1 text-muted-foreground hover:text-foreground"
-              aria-label="Dismiss preview"
+              aria-label={t("upload.dismiss")}
             >
               <X className="size-4" aria-hidden />
             </button>
@@ -304,22 +314,22 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
           {/* Stat chips: skipped + warnings + errors */}
           <div className="mt-3 flex flex-wrap gap-2">
             <StatChip
-              label="Parsed"
+              label={t("upload.parsedChip")}
               value={result.positions.length}
               tone="ok"
             />
             <StatChip
-              label="Skipped"
+              label={t("upload.skippedChip")}
               value={result.skipped}
               tone={result.skipped > 0 ? "warn" : "neutral"}
             />
             <StatChip
-              label="Warnings"
+              label={t("upload.warningsChip")}
               value={warnings.length}
               tone={warnings.length > 0 ? "warn" : "neutral"}
             />
             <StatChip
-              label="Errors"
+              label={t("upload.errorsChip")}
               value={errors.length}
               tone={errors.length > 0 ? "error" : "neutral"}
             />
@@ -330,7 +340,7 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
             <details className="mt-3 group">
               <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
                 <Info className="size-3.5" aria-hidden />
-                {result.issues.length} issue{result.issues.length === 1 ? "" : "s"} to review
+                {t("upload.issuesToReview", { count: result.issues.length })}
                 <span className="ml-auto text-xs group-open:rotate-180 transition-transform">▾</span>
               </summary>
               <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto rounded-md border border-border/40 bg-muted/30 p-2 text-xs">
@@ -344,9 +354,14 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
                     />
                     <span className="leading-relaxed">
                       <span className="font-mono text-xs text-muted-foreground">
-                        row {iss.rowNumber} · {iss.field}
+                        {t("upload.issueLine", {
+                          row: iss.rowNumber,
+                          field: t(`upload.columns.${iss.column}`),
+                        })}
                       </span>
-                      <span className="ml-1 text-foreground/80">{iss.message}</span>
+                      <span className="ml-1 text-foreground/80">
+                        {t(`upload.issues.${iss.code}`, iss.params)}
+                      </span>
                     </span>
                   </li>
                 ))}
@@ -363,7 +378,7 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
                 onClick={() => applyImport("replace")}
               >
                 <Replace className="size-3.5" aria-hidden />
-                Replace all rows
+                {t("upload.replaceAll")}
               </Button>
               <Button
                 type="button"
@@ -372,10 +387,10 @@ export function XlsxUpload({ onImport }: XlsxUploadProps) {
                 onClick={() => applyImport("append")}
               >
                 <Plus className="size-3.5" aria-hidden />
-                Add to existing rows
+                {t("upload.addToExisting")}
               </Button>
               <span className="text-xs text-muted-foreground">
-                You can still edit each row after importing.
+                {t("upload.stillEditable")}
               </span>
             </div>
           )}

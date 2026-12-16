@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AlertCircle, Snowflake } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -23,8 +24,8 @@ import {
   buildPreviewOpinion,
   filterCompleteBeneficiaries,
   filterCompletePositionsV2,
+  MULTI_PAGE_STEPS,
   previewPortfolio,
-  TRUST_TYPE_OPTIONS,
   type WizardForm,
 } from "./types";
 
@@ -86,6 +87,9 @@ export function PageReview({
   onBackToAssets,
 }: PageReviewProps) {
   const fmt = useFormat();
+  const t = useTranslations("wizard");
+  const tTerms = useTranslations("terms");
+  const tWallets = useTranslations("wallets");
   // Use only complete rows for the preview so the pie doesn't render
   // with partial positions skewing the NAV.
   const completePositions = React.useMemo(
@@ -124,10 +128,7 @@ export function PageReview({
 
   const belowFloor = preview.dryPowderBps < DRY_POWDER_FLOOR_BPS;
 
-  // Look up human labels for trust type + book currency.
-  const trustTypeLabel =
-    TRUST_TYPE_OPTIONS.find((o) => o.value === form.trustType)?.label ??
-    form.trustType;
+  const trustTypeLabel = t(`trustType.${form.trustType}.label`);
 
   return (
     <section
@@ -136,19 +137,18 @@ export function PageReview({
     >
       <header className="flex flex-col gap-2">
         <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-          Onboarding · page 06 of 06
+          {t("kicker", { page: 6, total: MULTI_PAGE_STEPS.length })}
         </span>
         <h2
           id="page-review-title"
           className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
         >
-          Review your <span className="text-primary">trust</span>
+          {t.rich("review.title", {
+            em: (chunks) => <span className="text-primary">{chunks}</span>,
+          })}
         </h2>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          This is your starting configuration. After the trust is created
-          you can still change the wallet addresses, the positions, the
-          mandate and the mode. The trust&apos;s name and its beneficiaries
-          are then fixed.
+          {t("review.lead")}
         </p>
       </header>
 
@@ -156,53 +156,59 @@ export function PageReview({
 
       {/* Section 1 — Trust */}
       <ReviewSection
-        label="Trust"
+        label={t("review.sections.trust")}
         value={form.name || "—"}
         subValue={`${trustTypeLabel} · ${form.bookCurrency}`}
       >
         <div className="flex flex-col gap-1 text-sm">
-          <Row label="Name" value={form.name || "—"} />
-          <Row label="Type" value={trustTypeLabel} />
-          <Row label="Currency" value={form.bookCurrency} />
+          <Row label={t("review.name")} value={form.name || "—"} />
+          <Row label={t("review.type")} value={trustTypeLabel} />
+          <Row label={t("review.currency")} value={form.bookCurrency} />
           {form.description.trim().length > 0 && (
-            <Row label="Description" value={form.description.trim()} multiline />
+            <Row
+              label={t("trustDetails.description")}
+              value={form.description.trim()}
+              multiline
+            />
           )}
         </div>
       </ReviewSection>
 
       {/* Section 2 — Trustee */}
       <ReviewSection
-        label="Trustee"
+        label={t("review.sections.trustee")}
         value={form.trusteeName || "—"}
         subValue={email}
       >
         <div className="flex flex-col gap-1 text-sm">
-          <Row label="Name" value={form.trusteeName || "—"} />
-          <Row label="Email" value={email} mono />
+          <Row label={t("review.name")} value={form.trusteeName || "—"} />
+          <Row label={t("trusteeInfo.email")} value={email} mono />
           {form.trusteePhone.trim().length > 0 && (
-            <Row label="Phone" value={form.trusteePhone} mono />
+            <Row label={t("trusteeInfo.phone")} value={form.trusteePhone} mono />
           )}
           {form.trusteeAddress.trim().length > 0 && (
-            <Row label="Address" value={form.trusteeAddress} multiline />
+            <Row
+              label={t("trusteeInfo.address")}
+              value={form.trusteeAddress}
+              multiline
+            />
           )}
         </div>
       </ReviewSection>
 
       {/* Section 3 — Beneficiaries */}
       <ReviewSection
-        label="Beneficiaries"
-        value={`${completeBeneficiaries.length} named`}
+        label={t("review.sections.beneficiaries")}
+        value={t("review.namedCount", { count: completeBeneficiaries.length })}
         subValue={
           completeBeneficiaries.length === 0
-            ? "Trust starts without beneficiaries"
-            : "One approval wallet each"
+            ? t("review.startsWithoutBeneficiaries")
+            : t("review.oneApprovalWalletEach")
         }
       >
         {completeBeneficiaries.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No beneficiaries named — the trust starts without approval
-            wallets. Beneficiaries cannot be added after the trust is
-            created.
+            {t("review.noBeneficiaries")}
           </p>
         ) : (
           <ul className="flex flex-col gap-2">
@@ -219,7 +225,7 @@ export function PageReview({
                     variant="outline"
                     className="text-xs text-muted-foreground"
                   >
-                    {b.reportingLevel === "full" ? "Full view" : "Summary only"}
+                    {t(`reportingLevel.${b.reportingLevel}.label`)}
                   </Badge>
                 </div>
                 <div className="font-mono text-xs text-muted-foreground">
@@ -227,11 +233,13 @@ export function PageReview({
                 </div>
                 {b.relationship.trim().length > 0 && (
                   <div className="text-xs text-muted-foreground">
-                    Relationship: {b.relationship}
+                    {t("review.relationship", { relationship: b.relationship })}
                   </div>
                 )}
                 <div className="mt-1 text-xs uppercase tracking-widest text-muted-foreground">
-                  Beneficiary · {String(idx + 1).padStart(2, "0")}
+                  {t("beneficiaries.rowLabel", {
+                    number: String(idx + 1).padStart(2, "0"),
+                  })}
                 </div>
               </li>
             ))}
@@ -241,11 +249,15 @@ export function PageReview({
 
       {/* Section 4 — Wallets (the structure and the address of every wallet) */}
       <ReviewSection
-        label="Wallets"
-        value={walletDefinition?.name ?? "No structure"}
+        label={t("review.sections.wallets")}
+        value={
+          walletDefinition
+            ? tWallets(`structures.${walletDefinition.id}.name`)
+            : t("review.noStructure")
+        }
         subValue={
           walletDefinition
-            ? `${walletRows.length} ${walletRows.length === 1 ? "wallet" : "wallets"}`
+            ? t("review.walletCount", { count: walletRows.length })
             : undefined
         }
       >
@@ -257,18 +269,18 @@ export function PageReview({
           />
         ) : (
           <p className="text-sm text-muted-foreground">
-            No wallet structure was chosen.
+            {t("review.noStructureChosen")}
           </p>
         )}
       </ReviewSection>
 
       {/* Section 5 — Portfolio (pie preview + table) */}
       <ReviewSection
-        label="Portfolio"
-        value={`${preview.positionsCount} ${
-          preview.positionsCount === 1 ? "asset" : "assets"
-        }`}
-        subValue={`NAV ~${fmt.money(preview.nav, { cents: false })}`}
+        label={t("review.sections.portfolio")}
+        value={t("assets.count", { count: preview.positionsCount })}
+        subValue={t("review.valueApprox", {
+          value: fmt.money(preview.nav, { cents: false }),
+        })}
       >
         <div className="flex flex-col gap-4">
           {/* Pie preview */}
@@ -289,12 +301,24 @@ export function PageReview({
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-border/60 text-xs uppercase tracking-widest text-muted-foreground">
-                  <th className="py-2 pr-3 text-left font-semibold">Asset</th>
-                  <th className="py-2 px-3 text-right font-semibold">Qty</th>
-                  <th className="py-2 px-3 text-right font-semibold">Entry</th>
-                  <th className="py-2 px-3 text-left font-semibold">Venue</th>
-                  <th className="py-2 px-3 text-left font-semibold">Sleeve</th>
-                  <th className="py-2 pl-3 text-right font-semibold">Est. value</th>
+                  <th className="py-2 pr-3 text-left font-semibold">
+                    {t("review.table.asset")}
+                  </th>
+                  <th className="py-2 px-3 text-right font-semibold">
+                    {t("review.table.quantity")}
+                  </th>
+                  <th className="py-2 px-3 text-right font-semibold">
+                    {t("review.table.entry")}
+                  </th>
+                  <th className="py-2 px-3 text-left font-semibold">
+                    {t("review.table.venue")}
+                  </th>
+                  <th className="py-2 px-3 text-left font-semibold">
+                    {t("review.table.category")}
+                  </th>
+                  <th className="py-2 pl-3 text-right font-semibold">
+                    {t("review.table.value")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -321,13 +345,15 @@ export function PageReview({
                       <td className="py-2 px-3 text-right font-mono house-num text-muted-foreground">
                         {entry === null ? (
                           <span className="text-muted-foreground/60">--</span>
+                        ) : Number.isFinite(Number(entry)) ? (
+                          fmt.money(Number(entry), { cents: false })
                         ) : (
-                          `$${entry}`
+                          entry
                         )}
                       </td>
                       <td className="py-2 px-3 text-muted-foreground">
                         <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                          {p.venueKind}
+                          {tTerms(`venueKind.${p.venueKind}.name`)}
                         </span>
                         <br />
                         {p.venue}
@@ -341,7 +367,7 @@ export function PageReview({
                             aria-hidden
                             className={`size-1.5 rounded-full ${sleeveMeta.dot}`}
                           />
-                          {sleeveMeta.label}
+                          {tTerms(`category.${sleeve}`)}
                         </Badge>
                       </td>
                       <td className="py-2 pl-3 text-right font-mono house-num text-foreground">
@@ -354,7 +380,7 @@ export function PageReview({
               <tfoot>
                 <tr className="border-t border-border/60">
                   <td className="py-2 pr-3 text-left text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                    NAV
+                    {t("review.table.total")}
                   </td>
                   <td colSpan={4} />
                   <td className="py-2 pl-3 text-right font-serif text-lg font-bold text-primary house-num">
@@ -390,18 +416,16 @@ export function PageReview({
           htmlFor="confirm-holdings"
           className="text-sm leading-relaxed text-foreground"
         >
-          I confirm these are my holdings. The trust will start in{" "}
-          <span className="font-semibold text-primary">Observe</span> mode —
-          read-only, no execution path. The AI acts as advisor; the policy
-          engine gates every proposal.
+          {t.rich("review.confirm", {
+            em: (chunks) => <span className="font-semibold text-primary">{chunks}</span>,
+          })}
         </Label>
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Click <span className="font-semibold text-primary">Create trust</span>{" "}
-        in the footer to write the trust, its wallets, beneficiaries, and
-        positions to the ledger. The trust starts in Observe mode; trade
-        keys are NOT connected in v1.
+        {t.rich("review.createHint", {
+          em: (chunks) => <span className="font-semibold text-primary">{chunks}</span>,
+        })}
       </p>
     </section>
   );
@@ -487,6 +511,7 @@ interface DryPowderWarningProps {
 }
 
 function DryPowderWarning({ onBack }: DryPowderWarningProps) {
+  const t = useTranslations("wizard");
   return (
     <article
       className="flex flex-col gap-3 rounded-lg border border-l-2 border-border/60 border-l-warn/60 bg-card p-4"
@@ -499,30 +524,26 @@ function DryPowderWarning({ onBack }: DryPowderWarningProps) {
             id="dry-powder-warn-title"
             className="font-serif text-base font-semibold tracking-tight"
           >
-            Dry powder below the 30% floor
+            {t("review.dryPowder.title")}
           </h4>
         </div>
         <Badge
           variant="outline"
           className="bg-warn/15 text-warn-foreground border-warn/40 text-xs"
         >
-          warn
+          {t("review.dryPowder.badge")}
         </Badge>
       </header>
       <p className="text-xs leading-relaxed text-foreground/90">
-        Dry powder below 30% floor — consider adding more stablecoins so
-        the book is ready for a good trade. The House keeps a stable
-        sleeve so a regime change or an opportunity can be deployed on
-        without selling down.
+        {t("review.dryPowder.text")}
       </p>
       <footer className="mt-auto flex items-center justify-between gap-3 rounded-md border border-border/40 bg-muted/40 p-3">
         <div>
           <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            Remediation
+            {t("review.dryPowder.remediation")}
           </div>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            Go back to Page 5 and add USDC / USDT / DAI / FRAX or staked
-            ETH (stETH, rETH, cbETH) until the stable sleeve crosses 30%.
+            {t("review.dryPowder.how")}
           </p>
         </div>
         <Button
@@ -532,7 +553,7 @@ function DryPowderWarning({ onBack }: DryPowderWarningProps) {
           onClick={onBack}
         >
           <AlertCircle className="size-3.5" aria-hidden />
-          Back to assets
+          {t("review.dryPowder.back")}
         </Button>
       </footer>
     </article>

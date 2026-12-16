@@ -2,25 +2,28 @@
 
 import * as React from "react";
 import { ListChecks } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
 import { WalletAddressFields } from "@/components/wallets/wallet-address-fields";
 import {
   draftIssues,
   switchDraftStructure,
+  walletsNeeded,
   type WalletDraft,
 } from "@/components/wallets/wallet-draft";
+import { chainsText, slotName } from "@/components/wallets/wallet-texts";
 import { WalletStructureChooser } from "@/components/wallets/wallet-structure-chooser";
 import { WalletStructureDiagram } from "@/components/wallets/wallet-structure-diagram";
 import {
+  WalletSlotCount,
   recommendWalletStructure,
-  walletsToCreate,
   walletStructure,
   type WalletBeneficiary,
   type WalletStructureId,
 } from "@/server/domain/wallet-structures";
 
-import { filterCompleteBeneficiaries, type WizardForm } from "./types";
+import { MULTI_PAGE_STEPS, filterCompleteBeneficiaries, type WizardForm } from "./types";
 
 /**
  * PageWallets — Side 4 of the multi-page onboarding.
@@ -57,6 +60,8 @@ export function PageWallets({ form, onFormChange }: PageWalletsProps) {
     form.wallets.structure === null ? "choose" : "addresses",
   );
 
+  const t = useTranslations("wallets");
+  const tWizard = useTranslations("wizard");
   const draft = form.wallets;
 
   // Every beneficiary who will be on the trust needs an approval wallet.
@@ -64,7 +69,7 @@ export function PageWallets({ form, onFormChange }: PageWalletsProps) {
     () =>
       filterCompleteBeneficiaries(form.beneficiaries).map((b) => ({
         id: b.id,
-        name: b.name.trim() || "Unnamed beneficiary",
+        name: b.name.trim(),
       })),
     [form.beneficiaries],
   );
@@ -91,19 +96,18 @@ export function PageWallets({ form, onFormChange }: PageWalletsProps) {
     <section aria-labelledby="page-wallets-title" className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-          Onboarding · page 04 of 06
+          {tWizard("kicker", { page: 4, total: MULTI_PAGE_STEPS.length })}
         </span>
         <h2
           id="page-wallets-title"
           className="font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
         >
-          Wallet <span className="text-primary">structure</span>
+          {t.rich("page.title", {
+            em: (chunks) => <span className="text-primary">{chunks}</span>,
+          })}
         </h2>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          Choose how the trust&apos;s wallets are set up, then enter the
-          public address of each. The trustee holds the keys to the
-          trust&apos;s own wallets; every beneficiary has a wallet of their
-          own. House stores addresses only — never a key.
+          {t("page.lead")}
         </p>
       </header>
 
@@ -122,10 +126,10 @@ export function PageWallets({ form, onFormChange }: PageWalletsProps) {
           {definition && (
             <div className="flex flex-wrap items-center gap-3">
               <Button type="button" size="sm" onClick={() => setStage("addresses")}>
-                Continue with {definition.name}
+                {t("page.continueWith", { structure: t(`structures.${definition.id}.name`) })}
               </Button>
               <span className="text-xs text-muted-foreground">
-                Address fields are kept as you left them.
+                {t("page.kept")}
               </span>
             </div>
           )}
@@ -139,25 +143,37 @@ export function PageWallets({ form, onFormChange }: PageWalletsProps) {
           <div className="rounded-lg border border-border/60 bg-card p-4">
             <h3 className="flex items-center gap-2 font-serif text-base font-semibold tracking-tight">
               <ListChecks className="size-4 text-primary" aria-hidden />
-              Create these wallets first
+              {t("page.createTitle")}
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              House needs the public address of each. Create them in your
-              own wallets — House never holds a key — then come back and
-              enter the addresses. Each beneficiary creates their own
-              approval wallet on Flare and gives you its address.
+              {t("page.createLead")}
             </p>
             <ul className="mt-3 flex list-disc flex-col gap-1.5 pl-5 text-sm text-foreground/90">
-              {walletsToCreate(definition.id, beneficiaries).map((line) => (
-                <li key={line}>{line}</li>
+              {walletsNeeded(definition.id, beneficiaries).map((needed) => (
+                <li key={`${needed.owner}:${needed.role}`}>
+                  {needed.owner === "trustee"
+                    ? t("checklistTrustee", {
+                        howMany:
+                          needed.count === WalletSlotCount.OneOrMore
+                            ? t("howManyOneOrMore")
+                            : t("howManyOne"),
+                        wallet: slotName(t, needed.role),
+                        chains: chainsText(t, needed.chains),
+                      })
+                    : t("checklistBeneficiary", {
+                        name: beneficiaries.find((b) => b.id === needed.owner)?.name ?? "",
+                        wallet: slotName(t, needed.role),
+                        chains: chainsText(t, needed.chains),
+                      })}
+                </li>
               ))}
             </ul>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button type="button" size="sm" onClick={() => setStage("addresses")}>
-                Enter addresses
+                {t("page.enterAddresses")}
               </Button>
               <Button type="button" variant="ghost" size="sm" onClick={() => setStage("choose")}>
-                Choose another structure
+                {t("page.chooseAnother")}
               </Button>
             </div>
           </div>
@@ -168,8 +184,10 @@ export function PageWallets({ form, onFormChange }: PageWalletsProps) {
         <div className="flex flex-col gap-5" data-stage="addresses">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              Structure:{" "}
-              <span className="font-semibold text-foreground">{definition.name}</span>
+              {t("page.structureIs")}{" "}
+              <span className="font-semibold text-foreground">
+                {t(`structures.${definition.id}.name`)}
+              </span>
             </p>
             <Button
               type="button"
@@ -177,7 +195,7 @@ export function PageWallets({ form, onFormChange }: PageWalletsProps) {
               size="sm"
               onClick={() => setStage("choose")}
             >
-              Change structure
+              {t("page.changeStructure")}
             </Button>
           </div>
 
