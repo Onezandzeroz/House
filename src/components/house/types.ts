@@ -83,39 +83,19 @@ export interface TrustSummary {
  *   rules     : warn    — deterministic rebalance inside caps.
  *   house     : primary — AI proposes; policy still gates.
  */
+/**
+ * The chip tone of each mode. A mode's name and note are the texts
+ * "terms.mode.<mode>.*" (messages/da.json and en.json).
+ */
 export const TRUST_MODE_META: Record<
   TrustMode,
-  {
-    label: string;
-    tone: "muted" | "allow" | "warn" | "primary";
-    tagline: string;
-  }
+  { tone: "muted" | "allow" | "warn" | "primary" }
 > = {
-  observe: {
-    label: "Observe",
-    tone: "muted",
-    tagline: "Read-only. No execution path.",
-  },
-  advise: {
-    label: "Advise",
-    tone: "allow",
-    tagline: "Policy engine writes proposals. Owner executes outside the app.",
-  },
-  confirm: {
-    label: "Confirm",
-    tone: "warn",
-    tagline: "Same proposals, packaged as a batch. Owner approves in-app.",
-  },
-  rules: {
-    label: "Rules",
-    tone: "warn",
-    tagline: "Deterministic rebalance inside caps.",
-  },
-  house: {
-    label: "House",
-    tone: "primary",
-    tagline: "AI proposes; policy still gates. Same grants as Rules.",
-  },
+  observe: { tone: "muted" },
+  advise: { tone: "allow" },
+  confirm: { tone: "warn" },
+  rules: { tone: "warn" },
+  house: { tone: "primary" },
 };
 
 /**

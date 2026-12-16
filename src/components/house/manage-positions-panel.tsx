@@ -32,6 +32,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useFormat } from "@/hooks/use-format";
+import type { PortfolioTexts } from "@/components/portfolio/portfolio-texts";
 
 import {
   AssetSelect,
@@ -104,18 +105,35 @@ export interface ManagePositionsPanelProps {
   onPositionsChanged: () => void;
 }
 
-/** Client-side validering av add-position-form (Task 18). Speiler server-
- * schemaet i /api/trust/positions, men legger til en > 0-check på quantity. */
+/** The four things the add form can find wrong. Each is a code; the words
+ * are the texts "portfolio.panel.errors.<code>". */
+const ADD_FORM_ERRORS = [
+  "pickAsset",
+  "enterQuantity",
+  "quantityPositive",
+  "enterVenue",
+] as const;
+
+/** A form issue in the reader's language. One of the four the form knows
+ * is looked up; any other issue keeps its own text. */
+function formError(t: PortfolioTexts, message: string): string {
+  return (ADD_FORM_ERRORS as readonly string[]).includes(message)
+    ? t(`panel.errors.${message as (typeof ADD_FORM_ERRORS)[number]}`)
+    : message;
+}
+
+/** Client-side validation of the add-position form (Task 18). Mirrors the
+ * server schema in /api/trust/positions, but adds a > 0 check on quantity. */
 const ADD_FORM_SCHEMA = z.object({
-  assetId: z.string().min(1, "Pick an asset"),
+  assetId: z.string().min(1, "pickAsset"),
   quantity: z
     .string()
-    .min(1, "Enter a quantity")
+    .min(1, "enterQuantity")
     .refine((s) => {
       const n = Number(s);
       return Number.isFinite(n) && n > 0;
-    }, "Quantity must be > 0"),
-  venue: z.string().min(1, "Enter a venue label"),
+    }, "quantityPositive"),
+  venue: z.string().min(1, "enterVenue"),
   venueKind: z.enum(["cex", "evm-wallet", "solana-wallet", "stake-defi"]),
 });
 
@@ -164,6 +182,8 @@ export function ManagePositionsPanel({
   onPositionsChanged,
 }: ManagePositionsPanelProps) {
   const tTerms = useTranslations("terms");
+  const t = useTranslations("portfolio");
+  const tWizard = useTranslations("wizard");
   const [positions, setPositions] = React.useState<PositionsState>({
     kind: "loading",
   });
@@ -245,7 +265,7 @@ export function ManagePositionsPanel({
     });
     if (!parsed.success) {
       setValidationError(
-        parsed.error.issues.map((i) => i.message).join("; "),
+        parsed.error.issues.map((i) => formError(t, i.message)).join("; "),
       );
       return;
     }
@@ -269,12 +289,12 @@ export function ManagePositionsPanel({
         // gi brukeren en forklarings-toast.
         const label =
           data && typeof data === "object" && data.error === "duplicate-position"
-            ? "Position already exists"
-            : "Could not add position";
+            ? t("panel.toast.exists")
+            : t("panel.toast.addFailed");
         toast.error(label, { description: msg });
         return;
       }
-      toast.success("Position added.");
+      toast.success(t("panel.toast.added"));
       // Reset the form (keep venueKind for convenience).
       setAssetId("");
       setIsCustomAsset(false);
@@ -286,7 +306,7 @@ export function ManagePositionsPanel({
       onPositionsChanged();
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      toast.error("Could not add position", { description: msg });
+      toast.error(t("panel.toast.addFailed"), { description: msg });
     } finally {
       setAdding(false);
     }
@@ -297,6 +317,7 @@ export function ManagePositionsPanel({
     venueKind,
     refetchPositions,
     onPositionsChanged,
+    t,
   ]);
 
   // ---- Remove position (optimistic) ------------------------------------
@@ -330,24 +351,24 @@ export function ManagePositionsPanel({
             data && typeof data === "object" && typeof data.message === "string"
               ? data.message
               : `HTTP ${res.status} ${res.statusText}`;
-          toast.error("Could not remove position", { description: msg });
+          toast.error(t("panel.toast.removeFailed"), { description: msg });
           // Rollback — refetch the full list.
           await refetchPositions();
           return;
         }
-        toast.success("Position removed.");
+        toast.success(t("panel.toast.removed"));
         // Refetch for a clean state (NAV + count are server-derived).
         await refetchPositions();
         onPositionsChanged();
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        toast.error("Could not remove position", { description: msg });
+        toast.error(t("panel.toast.removeFailed"), { description: msg });
         await refetchPositions();
       } finally {
         setRemovingId(null);
       }
     },
-    [positions, refetchPositions, onPositionsChanged],
+    [positions, refetchPositions, onPositionsChanged, t],
   );
 
   // ---- Sleeve preview badge (live) -------------------------------------
@@ -373,7 +394,7 @@ export function ManagePositionsPanel({
         {/* ---- Header -------------------------------------------------- */}
         <SheetHeader className="flex flex-col gap-2 border-b border-border/60 p-4 sm:p-6">
           <SheetTitle className="font-serif text-xl font-bold tracking-tight text-foreground">
-            Manage positions
+            {t("panel.title")}
           </SheetTitle>
           <SheetDescription asChild>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
@@ -386,15 +407,13 @@ export function ManagePositionsPanel({
                   TONE_CHIP_CLASS[TRUST_MODE_META[trust.mode].tone]
                 }`}
               >
-                {TRUST_MODE_META[trust.mode].label} mode
+                {t("header.modeChip", { mode: tTerms(`mode.${trust.mode}.name`) })}
               </Badge>
               <AiRoleBadge
                 aiRole={trust.aiRole}
                 killSwitchActive={trust.killSwitchActive}
               />
-              <span className="text-muted-foreground">
-                Add or remove real holdings.
-              </span>
+              <span className="text-muted-foreground">{t("panel.lead")}</span>
             </div>
           </SheetDescription>
         </SheetHeader>
@@ -413,7 +432,7 @@ export function ManagePositionsPanel({
                     id="positions-list-title"
                     className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
                   >
-                    Positions
+                    {t("panel.positions")}
                   </h3>
                   <PositionsCount state={positions} />
                 </div>
@@ -423,7 +442,7 @@ export function ManagePositionsPanel({
                 {positions.kind === "error" && (
                   <Alert variant="destructive">
                     <AlertCircle className="size-4" aria-hidden />
-                    <AlertTitle>Could not load positions</AlertTitle>
+                    <AlertTitle>{t("panel.loadFailed")}</AlertTitle>
                     <AlertDescription>
                       <p className="font-mono text-xs">{positions.message}</p>
                     </AlertDescription>
@@ -433,7 +452,7 @@ export function ManagePositionsPanel({
                 {positions.kind === "ok" &&
                   positions.data.positions.length === 0 && (
                     <p className="rounded-md border border-dashed border-border/60 px-3 py-6 text-center text-sm text-muted-foreground">
-                      No positions yet. Add your first holding below.
+                      {t("panel.noneYet")}
                     </p>
                   )}
 
@@ -463,7 +482,7 @@ export function ManagePositionsPanel({
                   id="add-position-title"
                   className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
                 >
-                  Add position
+                  {t("panel.addTitle")}
                 </h3>
 
                 <div className="flex flex-col gap-2">
@@ -471,7 +490,7 @@ export function ManagePositionsPanel({
                     htmlFor="manage-asset"
                     className="text-xs text-muted-foreground"
                   >
-                    Asset
+                    {t("panel.asset")}
                   </Label>
                   {isCustomAsset ? (
                     <div className="flex flex-col gap-1.5">
@@ -480,7 +499,7 @@ export function ManagePositionsPanel({
                         type="text"
                         value={assetId}
                         onChange={(e) => setAssetId(e.target.value)}
-                        placeholder="Custom asset id"
+                        placeholder={tWizard("assets.customIdPlaceholder")}
                         autoComplete="off"
                         spellCheck={false}
                       />
@@ -492,7 +511,7 @@ export function ManagePositionsPanel({
                         }}
                         className="self-start text-xs text-muted-foreground underline-offset-2 hover:underline"
                       >
-                        Use known list instead
+                        {tWizard("assets.useListInstead")}
                       </button>
                     </div>
                   ) : (
@@ -502,7 +521,7 @@ export function ManagePositionsPanel({
                         setAssetId(isCustom ? "" : id);
                         setIsCustomAsset(isCustom);
                       }}
-                      ariaLabel="Manage positions — pick an asset"
+                      ariaLabel={t("panel.pickAssetAria")}
                     />
                   )}
                 </div>
@@ -512,7 +531,7 @@ export function ManagePositionsPanel({
                     htmlFor="manage-quantity"
                     className="text-xs text-muted-foreground"
                   >
-                    Quantity
+                    {t("panel.quantity")}
                   </Label>
                   <Input
                     id="manage-quantity"
@@ -532,12 +551,12 @@ export function ManagePositionsPanel({
                     htmlFor="manage-venue-kind"
                     className="text-xs text-muted-foreground"
                   >
-                    Venue kind
+                    {t("panel.venueKind")}
                   </Label>
                   <VenueKindSelect
                     value={venueKind}
                     onChange={(next) => setVenueKind(next)}
-                    ariaLabel="Manage positions — venue kind"
+                    ariaLabel={t("panel.venueKindAria")}
                   />
                 </div>
 
@@ -546,14 +565,14 @@ export function ManagePositionsPanel({
                     htmlFor="manage-venue"
                     className="text-xs text-muted-foreground"
                   >
-                    Venue label
+                    {t("panel.venueName")}
                   </Label>
                   <Input
                     id="manage-venue"
                     type="text"
                     value={venue}
                     onChange={(e) => setVenue(e.target.value)}
-                    placeholder={venuePlaceholderFor(venueKind)}
+                    placeholder={tWizard(`assets.venuePlaceholder.${venueKind}`)}
                     autoComplete="off"
                     spellCheck={false}
                   />
@@ -563,7 +582,7 @@ export function ManagePositionsPanel({
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                      Sleeve
+                      {t("panel.category")}
                     </span>
                     {sleeveMeta ? (
                       <Badge
@@ -578,7 +597,7 @@ export function ManagePositionsPanel({
                       </Badge>
                     ) : (
                       <span className="text-xs text-muted-foreground">
-                        Pick an asset to preview
+                        {t("panel.pickAssetFirst")}
                       </span>
                     )}
                   </div>
@@ -593,7 +612,7 @@ export function ManagePositionsPanel({
                     ) : (
                       <Plus className="size-4" aria-hidden />
                     )}
-                    Add position
+                    {t("panel.add")}
                   </Button>
                 </div>
 
@@ -618,14 +637,14 @@ export function ManagePositionsPanel({
             className="text-muted-foreground hover:text-reject-foreground"
           >
             <ShieldAlert className="size-4" aria-hidden />
-            Reset trust
+            {t("panel.reset")}
           </Button>
           <Button
             type="button"
             size="sm"
             onClick={() => onOpenChange(false)}
           >
-            Done
+            {t("panel.done")}
           </Button>
         </SheetFooter>
       </SheetContent>
@@ -647,6 +666,7 @@ interface PositionRowProps {
 function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
   const fmt = useFormat();
   const tTerms = useTranslations("terms");
+  const t = useTranslations("portfolio");
   const sleeveMeta = SLEEVE_META[position.category];
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border/40 px-1 py-3 last:border-b-0">
@@ -668,7 +688,7 @@ function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
           {fmt.quantity(position.quantity)}
         </span>
         <span className="text-xs uppercase tracking-widest text-muted-foreground">
-          on
+          {t("panel.at")}
         </span>
         <span className="font-mono text-xs text-muted-foreground">
           {position.venue}
@@ -676,7 +696,7 @@ function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
         <span className="text-xs text-muted-foreground">·</span>
         {position.unpriced ? (
           <span className="font-mono text-xs text-warn-foreground/80">
-            no price
+            {t("panel.noPrice")}
           </span>
         ) : (
           <span className="font-mono text-xs text-foreground house-num">
@@ -690,7 +710,10 @@ function PositionRow({ position, onRemove, isRemoving }: PositionRowProps) {
         size="icon"
         onClick={onRemove}
         disabled={isRemoving}
-        aria-label={`Remove ${position.assetId} on ${position.venue}`}
+        aria-label={t("panel.removeAria", {
+          asset: position.assetId,
+          venue: position.venue,
+        })}
         className="text-muted-foreground hover:text-reject-foreground"
       >
         {isRemoving ? (
@@ -731,6 +754,7 @@ function PositionsListSkeleton() {
 
 function PositionsCount({ state }: { state: PositionsState }) {
   const fmt = useFormat();
+  const t = useTranslations("portfolio");
   if (state.kind === "loading") {
     return <Skeleton className="h-4 w-24" />;
   }
@@ -743,15 +767,15 @@ function PositionsCount({ state }: { state: PositionsState }) {
       <span className="font-mono text-foreground house-num">
         {state.data.positionsCount}
       </span>{" "}
-      positions · NAV{" "}
+      {t("panel.countWord", { count: state.data.positionsCount })}{" "}
+      {t("panel.countNavLabel")}{" "}
       <span className="font-mono text-foreground house-num">
         {fmt.money(state.data.nav)}
       </span>
       {unpricedCount > 0 && (
         <span className="text-warn-foreground/80">
           {" "}
-          · excludes {unpricedCount} {unpricedCount === 1 ? "asset" : "assets"}{" "}
-          with no price
+          {t("panel.countUnpriced", { count: unpricedCount })}
         </span>
       )}
     </span>
@@ -769,6 +793,9 @@ function AiRoleBadge({
   aiRole: TrustSummary["aiRole"];
   killSwitchActive: boolean;
 }) {
+  // There is no AI and no kill switch yet, so each state says so. The
+  // chip still takes its colour from the stored state.
+  const t = useTranslations("portfolio");
   if (killSwitchActive) {
     return (
       <Badge
@@ -776,7 +803,7 @@ function AiRoleBadge({
         className="bg-reject/15 text-reject-foreground border-reject/40 text-xs uppercase tracking-widest"
       >
         <ShieldAlert className="size-3" aria-hidden />
-        Halted
+        {t("header.halted")}
       </Badge>
     );
   }
@@ -786,7 +813,7 @@ function AiRoleBadge({
         variant="outline"
         className="bg-primary/15 text-primary border-primary/40 text-xs uppercase tracking-widest"
       >
-        Operator
+        {t("header.aiNone")}
       </Badge>
     );
   }
@@ -795,7 +822,7 @@ function AiRoleBadge({
       variant="outline"
       className="bg-allow/15 text-allow-foreground border-allow/40 text-xs uppercase tracking-widest"
     >
-      Advisor
+      {t("header.aiNone")}
     </Badge>
   );
 }
@@ -804,19 +831,4 @@ function AiRoleBadge({
 // Helpers
 // ---------------------------------------------------------------------------
 
-/** Pick a sensible placeholder for the venue label input. */
-function venuePlaceholderFor(kind: VenueKind): string {
-  switch (kind) {
-    case "cex":
-      return "binance";
-    case "evm-wallet":
-      return "ledger";
-    case "solana-wallet":
-      return "phantom";
-    case "stake-defi":
-      return "lido";
-    default:
-      return "venue";
-  }
-}
 

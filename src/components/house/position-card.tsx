@@ -26,6 +26,11 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useFormat } from "@/hooks/use-format";
+import {
+  assetLine,
+  priceSourceName,
+  venueKindName,
+} from "@/components/portfolio/portfolio-texts";
 
 import { SLEEVE_META } from "@/components/onboarding/types";
 import { categorizeAsset, type RiskCategory } from "@/server/domain/bankroll";
@@ -112,74 +117,12 @@ function computePnl(row: PositionCardData): PnlValue | null {
   return { value, costBasis, currentValue: current, percent };
 }
 
-// ---------------------------------------------------------------------------
-// Asset metadata — descriptive names for the "exclusive" feel
-// ---------------------------------------------------------------------------
-
-const ASSET_DESCRIPTIONS: Record<string, string> = {
-  BTC: "Bitcoin · blue-chip reserve asset",
-  ETH: "Ethereum · dominant smart-contract platform",
-  SOL: "Solana · high-throughput L1",
-  XRP: "XRP · institutional payments network",
-  XLM: "Stellar Lumens · cross-border payments",
-  FLR: "Flare · on-chain oracle ecosystem",
-  USDC: "USD Coin · fiat-backed stablecoin",
-  USDT: "Tether · fiat-backed stablecoin",
-  RLUSD: "Ripple USD · fiat-backed stablecoin",
-  DAI: "DAI · crypto-collateralized stablecoin",
-  FRAX: "FRAX · partially-algorithmic stablecoin",
-  stETH: "Lido Staked ETH · yield-bearing liquid staking",
-  rETH: "Rocket Pool ETH · decentralized liquid staking",
-  cbETH: "Coinbase Wrapped ETH · institutional staking",
-  WBTC: "Wrapped Bitcoin · ERC-20 BTC representation",
-  ARB: "Arbitrum · leading Ethereum L2",
-  OP: "Optimism · Ethereum L2 rollup",
-  AVAX: "Avalanche · high-speed L1 with subnets",
-  UNI: "Uniswap · leading DEX governance",
-  AAVE: "Aave · leading lending protocol",
-  LDO: "Lido DAO · liquid staking governance",
-  DOGE: "Dogecoin · speculative meme asset",
-};
-
-function assetDescription(assetId: string): string {
-  return ASSET_DESCRIPTIONS[assetId.toUpperCase()] ?? `${assetId} · digital asset`;
-}
-
-function assetName(assetId: string): string {
-  const desc = ASSET_DESCRIPTIONS[assetId.toUpperCase()];
-  if (!desc) return assetId;
-  return desc.split(" · ")[0]!;
-}
-
-// ---------------------------------------------------------------------------
-// Venue description — natural language for the "exclusive" feel
-// ---------------------------------------------------------------------------
-
-function venueDescription(venue: string, venueKind: string): string {
-  const kindLabel: Record<string, string> = {
-    cex: "Exchange",
-    "evm-wallet": "EVM Wallet",
-    "solana-wallet": "Solana Wallet",
-    "stake-defi": "DeFi Protocol",
-    "xrp-wallet": "XRP Wallet",
-    dex: "DEX",
-  };
-  const kind = kindLabel[venueKind] ?? venueKind;
-  return `${venue} (${kind})`;
-}
+// An asset's name and the line under it are the texts
+// "terms.assetLine.<id>" (src/components/portfolio/portfolio-texts.ts).
 
 // ---------------------------------------------------------------------------
 // Price-source chip (refined, subtle)
 // ---------------------------------------------------------------------------
-
-const PRICE_SOURCE_SHORT: Record<string, string> = {
-  ftso: "FTSO",
-  ccxt: "CCXT",
-  coingecko: "CoinGecko",
-  "reference-fallback": "Ref",
-  "reference-prices-v0": "Ref",
-  unpriced: "No price source",
-};
 
 function PriceSourceChip({
   priceSource,
@@ -190,11 +133,12 @@ function PriceSourceChip({
   priceConfidence?: string;
   priceIsFallback?: boolean;
 }) {
+  const t = useTranslations("portfolio");
   if (!priceSource) return null;
 
   const isFallback = priceIsFallback === true;
   const isLowConfidence = priceConfidence === "low";
-  const label = PRICE_SOURCE_SHORT[priceSource] ?? priceSource;
+  const label = priceSourceName(t, priceSource);
 
   if (isFallback || isLowConfidence) {
     return (
@@ -255,6 +199,7 @@ const SLEEVE_ACCENT: Record<RiskCategory, string> = {
 export function PositionCard({ row }: { row: PositionCardData }) {
   const fmt = useFormat();
   const tTerms = useTranslations("terms");
+  const t = useTranslations("portfolio");
   const sleeveMeta = SLEEVE_META[row.sleeve];
   const pnl = computePnl(row);
   const isStable = categorizeAsset(row.assetId) === "stable";
@@ -262,8 +207,9 @@ export function PositionCard({ row }: { row: PositionCardData }) {
   // and not the $1.00 a unit it used to be shown at — and it is not part
   // of NAV.
   const unpriced = row.priceSource === "unpriced";
-  const name = assetName(row.assetId);
-  const description = assetDescription(row.assetId);
+  const line = assetLine(tTerms, row.assetId);
+  const name = line.split(" · ")[0]!;
+  const description = line;
 
   return (
     <Card
@@ -301,18 +247,27 @@ export function PositionCard({ row }: { row: PositionCardData }) {
         {/* ── Position summary ──────────────────────────────── */}
         <div className="flex flex-col gap-1">
           <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
-            Position Summary
+            {t("position.summary")}
           </span>
           <p className="text-base leading-relaxed text-foreground/90">
-            <span className="font-mono font-semibold house-num">
-              {fmt.quantity(row.quantity)}
-            </span>{" "}
-            <span className="font-mono text-muted-foreground">{row.assetId}</span>{" "}
-            held at{" "}
-            <span className="font-medium text-foreground">{row.venue}</span>
-            <span className="text-muted-foreground">
-              {" "}({row.venueKind})
-            </span>
+            {t.rich("position.summaryLine", {
+              quantity: fmt.quantity(row.quantity),
+              asset: row.assetId,
+              venue: row.venue,
+              kind: venueKindName(tTerms, row.venueKind),
+              num: (chunks) => (
+                <span className="font-mono font-semibold house-num">{chunks}</span>
+              ),
+              id: (chunks) => (
+                <span className="font-mono text-muted-foreground">{chunks}</span>
+              ),
+              b: (chunks) => (
+                <span className="font-medium text-foreground">{chunks}</span>
+              ),
+              muted: (chunks) => (
+                <span className="text-muted-foreground">{chunks}</span>
+              ),
+            })}
           </p>
         </div>
 
@@ -321,15 +276,15 @@ export function PositionCard({ row }: { row: PositionCardData }) {
           {/* Cost basis */}
           <div className="flex flex-col gap-1">
             <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
-              Cost Basis
+              {t("position.costBasis")}
             </span>
             {isStable ? (
               <>
                 <span className="font-mono text-base text-muted-foreground/50">
-                  {fmt.money(1)} / unit
+                  {fmt.money(1)} {t("position.perUnitShort")}
                 </span>
                 <span className="font-mono text-xs text-muted-foreground/50">
-                  Par value
+                  {t("position.parValue")}
                 </span>
               </>
             ) : row.entryPrice === null ? (
@@ -341,18 +296,18 @@ export function PositionCard({ row }: { row: PositionCardData }) {
                   —
                 </span>
                 <span className="font-mono text-xs text-muted-foreground/50">
-                  No entry price recorded
+                  {t("position.noEntryPrice")}
                 </span>
               </>
             ) : (
               <>
                 <span className="font-mono text-base text-muted-foreground">
                   {fmt.money(row.entryPrice)}
-                  <span className="text-xs text-muted-foreground/60"> / unit</span>
+                  <span className="text-xs text-muted-foreground/60"> {t("position.perUnitShort")}</span>
                 </span>
                 <span className="font-mono text-sm text-muted-foreground/70 house-num">
                   {fmt.money(pnl?.costBasis ?? 0)}
-                  <span className="text-xs text-muted-foreground/60"> total</span>
+                  <span className="text-xs text-muted-foreground/60"> {t("position.totalShort")}</span>
                 </span>
               </>
             )}
@@ -362,7 +317,7 @@ export function PositionCard({ row }: { row: PositionCardData }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
-                Current Valuation
+                {t("position.current")}
               </span>
               <PriceSourceChip
                 priceSource={row.priceSource}
@@ -373,21 +328,21 @@ export function PositionCard({ row }: { row: PositionCardData }) {
             {unpriced ? (
               <>
                 <span className="text-base text-muted-foreground">
-                  No price
+                  {t("position.noPrice")}
                 </span>
                 <span className="font-mono text-sm text-warn-foreground/80 house-num">
-                  Left out of NAV — value unknown
+                  {t("position.unpricedNote")}
                 </span>
               </>
             ) : (
               <>
                 <span className="font-serif text-xl font-bold text-foreground house-num">
                   {fmt.money(row.price)}
-                  <span className="text-xs font-normal text-muted-foreground/60"> / unit</span>
+                  <span className="text-xs font-normal text-muted-foreground/60"> {t("position.perUnitShort")}</span>
                 </span>
                 <span className="font-mono text-sm text-muted-foreground/70 house-num">
                   {fmt.money(row.value)}
-                  <span className="text-xs text-muted-foreground/60"> total</span>
+                  <span className="text-xs text-muted-foreground/60"> {t("position.totalShort")}</span>
                 </span>
               </>
             )}
@@ -402,7 +357,7 @@ export function PositionCard({ row }: { row: PositionCardData }) {
               {pnl && (
                 <div className="flex flex-col gap-0.5">
                   <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
-                    Unrealized P&L
+                    {t("position.unrealized")}
                   </span>
                   <Tooltip>
                     <TooltipTrigger asChild>
@@ -429,13 +384,13 @@ export function PositionCard({ row }: { row: PositionCardData }) {
                     <TooltipContent side="top" className="max-w-[16rem]">
                       <div className="flex flex-col gap-1 text-xs">
                         <div className="flex justify-between gap-3">
-                          <span className="text-muted-foreground">Cost basis</span>
+                          <span className="text-muted-foreground">{t("position.tooltipCost")}</span>
                           <span className="font-mono house-num">
                             {fmt.money(pnl.costBasis)}
                           </span>
                         </div>
                         <div className="flex justify-between gap-3">
-                          <span className="text-muted-foreground">Current value</span>
+                          <span className="text-muted-foreground">{t("position.tooltipCurrent")}</span>
                           <span className="font-mono house-num">
                             {fmt.money(pnl.currentValue)}
                           </span>
@@ -448,7 +403,7 @@ export function PositionCard({ row }: { row: PositionCardData }) {
               {row.weightBps > 0 && (
                 <div className="flex flex-col items-end gap-0.5">
                   <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
-                    Portfolio Weight
+                    {t("position.weight")}
                   </span>
                   <span className="font-serif text-base font-semibold text-foreground house-num">
                     {fmt.bps(row.weightBps)}
@@ -465,12 +420,11 @@ export function PositionCard({ row }: { row: PositionCardData }) {
           <div className="flex items-center gap-1.5">
             <Newspaper className="size-3 text-muted-foreground/50" aria-hidden />
             <span className="text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground/60">
-              Market Commentary
+              {t("position.commentary")}
             </span>
           </div>
           <p className="text-sm italic leading-relaxed text-muted-foreground/50">
-            Market commentary and relevant news for {name} will appear here
-            when the news feed is connected.
+            {t("position.commentaryNote", { name })}
           </p>
         </div>
       </CardContent>
@@ -483,10 +437,11 @@ export function PositionCard({ row }: { row: PositionCardData }) {
 // ---------------------------------------------------------------------------
 
 export function PositionCardGrid({ rows }: { rows: PositionCardData[] }) {
+  const t = useTranslations("portfolio");
   if (rows.length === 0) {
     return (
       <p className="rounded-md border border-dashed border-border/60 px-3 py-6 text-center text-sm text-muted-foreground">
-        No positions yet.
+        {t("position.noneYet")}
       </p>
     );
   }

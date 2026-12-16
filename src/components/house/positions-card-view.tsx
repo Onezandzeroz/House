@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AlertCircle, Radio } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -14,6 +15,7 @@ import type {
 } from "@/components/portfolio/types";
 import { categorizeAsset, type RiskCategory } from "@/server/domain/bankroll";
 import { useRealtimePrices } from "@/hooks/use-realtime-prices";
+import { useFormat } from "@/hooks/use-format";
 import { PositionCardGrid, type PositionCardData } from "./position-card";
 
 /**
@@ -63,6 +65,8 @@ function flattenToCards(snapshot: PortfolioSnapshot): PositionCardData[] {
 export function PositionsCardView() {
   const [state, setState] = React.useState<State>({ kind: "loading" });
   const [refetchKey, setRefetchKey] = React.useState(0);
+  const t = useTranslations("portfolio");
+  const fmt = useFormat();
 
   // Realtime price push — triggers a portfolio refetch every 30s
   const realtime = useRealtimePrices(() => {
@@ -123,7 +127,7 @@ export function PositionsCardView() {
     return (
       <Alert variant="destructive">
         <AlertCircle className="size-4" aria-hidden />
-        <AlertTitle>Could not load positions</AlertTitle>
+        <AlertTitle>{t("panel.loadFailed")}</AlertTitle>
         <AlertDescription>{state.message}</AlertDescription>
       </Alert>
     );
@@ -132,9 +136,14 @@ export function PositionsCardView() {
   return (
     <div className="flex flex-col gap-3">
       {realtime.connected && (
-        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Radio className="size-3 text-allow-foreground animate-pulse" aria-hidden />
-          <span>Real-time prices {realtime.lastUpdate ? `· updated ${realtime.lastUpdate.toLocaleTimeString()}` : "· connecting…"}</span>
+          <span>
+            {t("price.realtime")}{" "}
+            {realtime.lastUpdate
+              ? t("price.updatedAt", { time: fmt.dateTime(realtime.lastUpdate) })
+              : t("price.connecting")}
+          </span>
         </div>
       )}
       <PositionCardGrid rows={rows} />

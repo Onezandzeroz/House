@@ -34,6 +34,8 @@ import {
 import { useAnimatedCounter } from "./use-animated-counter";
 import { useChartTheme } from "@/hooks/use-chart-theme";
 import { useFormat } from "@/hooks/use-format";
+import { useTranslations } from "next-intl";
+import { categoryName, venueKindName } from "./portfolio-texts";
 import {
   CARD_THUMB_HEIGHT,
   CARD_THUMB_WIDTH,
@@ -422,6 +424,8 @@ const LEAD_ANCHOR_R = 2;
  */
 export function PortfolioPieChart(props: PortfolioPieChartProps) {
   const fmt = useFormat();
+  const t = useTranslations("portfolio");
+  const tTerms = useTranslations("terms");
   const {
     snapshot,
     opinion,
@@ -772,7 +776,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
             id="portfolio-pie-chart-title"
             className="font-serif text-2xl font-bold tracking-tight"
           >
-            House Asset Allocation
+            {t("pie.title")}
           </CardTitle>
           <div className="flex items-center gap-2">
             {simulateLive ? (
@@ -781,7 +785,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-allow-foreground opacity-75" />
                   <span className="relative inline-flex size-1.5 rounded-full bg-allow-foreground" />
                 </span>
-                Live
+                {t("pie.live")}
               </span>
             ) : null}
             {data.trustName ? (
@@ -791,12 +795,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
             ) : null}
           </div>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Three concentric rings — inner is the four sleeves (Stable to
-          Aggressive), middle is each asset held, outer is where each
-          asset is custodied. Hover an info-card around the pie to
-          expand the detail; hover a slice to surface its tooltip.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("pie.description")}</p>
         <Separator className="house-hairline" />
       </CardHeader>
 
@@ -835,11 +834,11 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
             aria-hidden
             className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-center"
           >
-            <span className="font-serif text-base font-semibold tracking-[0.25em] text-muted-foreground/60">
-              HOUSE
+            <span className="font-serif text-base font-semibold uppercase tracking-[0.25em] text-muted-foreground/60">
+              House
             </span>
             <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground/40">
-              bankroll
+              {t("pie.centreWord")}
             </span>
           </div>
 
@@ -1230,9 +1229,9 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
               type="button"
               onClick={clearAllPins}
               className="absolute right-2 top-2 z-30 rounded-md border border-border/60 bg-background/70 px-2 py-0.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground backdrop-blur transition-colors hover:text-foreground"
-              aria-label="Clear pinned slice"
+              aria-label={t("pie.clearPinAria")}
             >
-              Clear pin
+              {t("pie.clearPin")}
             </button>
           )}
 
@@ -1240,11 +1239,14 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
            * book-value. NOT in the donut hole (where it clipped before)
            * — pinned to the chart container's bottom-left corner. */}
           <div
-            aria-label={`Net asset value ${animatedNavDisplay} ${data.bookCurrency}`}
+            aria-label={t("pie.navAria", {
+              value: animatedNavDisplay,
+              currency: data.bookCurrency,
+            })}
             className="pointer-events-none absolute bottom-2 left-2 z-10 flex flex-col gap-0.5"
           >
             <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              NAV
+              {t("pie.nav")}
             </span>
             <span className="font-serif text-base font-bold leading-none house-num house-text-gradient-gold">
               {animatedNavDisplay}
@@ -1277,6 +1279,7 @@ export function PortfolioPieChart(props: PortfolioPieChartProps) {
  * caller checks.
  */
 function UnpricedNotice({ assets }: { assets: string[] }) {
+  const t = useTranslations("portfolio");
   const singular = assets.length === 1;
   return (
     <div
@@ -1285,13 +1288,12 @@ function UnpricedNotice({ assets }: { assets: string[] }) {
     >
       <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
       <p>
-        <strong>
-          NAV excludes {assets.length} {singular ? "asset" : "assets"} with no
-          price source:
-        </strong>{" "}
-        <span className="font-mono">{assets.join(", ")}</span>.{" "}
-        {singular ? "Its value is unknown, so it is" : "Their values are unknown, so they are"}{" "}
-        left out of NAV, the sleeve weights and the dry-powder figure.
+        {t.rich(singular ? "pie.unpricedOne" : "pie.unpricedOther", {
+          count: assets.length,
+          assets: assets.join(", "),
+          strong: (chunks) => <strong>{chunks}</strong>,
+          code: (chunks) => <span className="font-mono">{chunks}</span>,
+        })}
       </p>
     </div>
   );
@@ -1352,6 +1354,8 @@ function PieTooltipContent({
   gradients,
 }: PieTooltipContentProps) {
   const fmt = useFormat();
+  const t = useTranslations("portfolio");
+  const tTerms = useTranslations("terms");
   if (!active || !payload || payload.length === 0) return null;
   const entry = payload[0];
   const datum = entry.payload;
@@ -1378,13 +1382,13 @@ function PieTooltipContent({
             {datum.venue}
           </span>
           <span className="ml-auto rounded-sm border border-border/60 px-1.5 py-0.5 text-xs uppercase tracking-widest text-muted-foreground">
-            {venueKindLabel(datum.venueKind)}
+            {venueKindName(tTerms, datum.venueKind)}
           </span>
         </div>
         <div className="flex items-end justify-between gap-3 py-2">
           <div className="flex flex-col gap-0.5">
             <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              of nav
+              {t("tip.ofNav")}
             </span>
             <span className="font-serif text-xl font-bold leading-none house-num text-primary">
               {weightPct}
@@ -1393,18 +1397,25 @@ function PieTooltipContent({
           </div>
           <div className="flex flex-col items-end gap-0.5">
             <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              value
+              {t("tip.value")}
             </span>
             <span className="font-mono text-xs house-num">
               {fmt.money(datum.value)}
             </span>
             <span className="text-xs text-muted-foreground">
-              {bookCurrency} · {ofAssetPct} of {datum.parentAssetId}
+              {t("tip.ofAsset", {
+                currency: bookCurrency,
+                share: ofAssetPct,
+                asset: datum.parentAssetId,
+              })}
             </span>
           </div>
         </div>
         <div className="border-t border-border/40 pt-2 text-xs uppercase tracking-widest text-muted-foreground">
-          parent: {datum.parentAssetId} · {datum.parentCategory} sleeve
+          {t("tip.parentOfVenue", {
+            asset: datum.parentAssetId,
+            category: categoryName(tTerms, datum.parentCategory),
+          })}
         </div>
       </div>
     );
@@ -1433,13 +1444,13 @@ function PieTooltipContent({
             {datum.assetId}
           </span>
           <span className="ml-auto text-xs uppercase tracking-widest text-muted-foreground">
-            {datum.parentLabel} sleeve
+            {categoryName(tTerms, datum.parentCategory)}
           </span>
         </div>
         <div className="flex items-end justify-between gap-3 py-2">
           <div className="flex flex-col gap-0.5">
             <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              of nav
+              {t("tip.ofNav")}
             </span>
             <span className="font-serif text-xl font-bold leading-none house-num text-primary">
               {weightPct}
@@ -1448,22 +1459,25 @@ function PieTooltipContent({
           </div>
           <div className="flex flex-col items-end gap-0.5">
             <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              value
+              {t("tip.value")}
             </span>
             <span className="font-mono text-xs house-num">
               {fmt.money(datum.value)}
             </span>
             <span className="text-xs text-muted-foreground">
-              {bookCurrency} · {ofSleevePct} of {datum.parentLabel}
+              {t("tip.ofCategory", {
+                share: ofSleevePct,
+                category: categoryName(tTerms, datum.parentCategory),
+              })}
             </span>
           </div>
         </div>
         {topVenues.length > 0 && (
           <div className="border-t border-border/40 pt-2">
             <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 pb-1 text-xs uppercase tracking-widest text-muted-foreground">
-              <span>venue</span>
-              <span className="text-right">value</span>
-              <span className="text-right">share</span>
+              <span>{t("tip.venue")}</span>
+              <span className="text-right">{t("tip.value")}</span>
+              <span className="text-right">{t("tip.share")}</span>
             </div>
             {topVenues.map((v) => (
               <div
@@ -1483,7 +1497,7 @@ function PieTooltipContent({
             ))}
             {datum.venues.length > 4 && (
               <p className="pt-1 text-xs text-muted-foreground">
-                +{datum.venues.length - 4} more — see info-card.
+                {t("tip.moreVenues", { count: datum.venues.length - 4 })}
               </p>
             )}
           </div>
@@ -1526,16 +1540,16 @@ function PieTooltipContent({
           <circle cx="6" cy="6" r="6" fill={`url(#tt-${gradientId})`} />
         </svg>
         <span className="font-serif text-sm font-semibold tracking-tight">
-          {datum.label}
+          {categoryName(tTerms, datum.category)}
         </span>
         <span className="ml-auto text-xs uppercase tracking-widest text-muted-foreground">
-          {datum.assetCount} {datum.assetCount === 1 ? "asset" : "assets"}
+          {t("tip.assetCount", { count: datum.assetCount })}
         </span>
       </div>
       <div className="flex items-end justify-between gap-3 py-2">
         <div className="flex flex-col gap-0.5">
           <span className="text-xs uppercase tracking-widest text-muted-foreground">
-            weight
+            {t("tip.weight")}
           </span>
           <span className="font-serif text-xl font-bold leading-none house-num text-primary">
             {weightPct}
@@ -1544,7 +1558,7 @@ function PieTooltipContent({
         </div>
         <div className="flex flex-col items-end gap-0.5">
           <span className="text-xs uppercase tracking-widest text-muted-foreground">
-            nav contribution
+            {t("tip.navContribution")}
           </span>
           <span className="font-mono text-xs house-num">
             {fmt.money(datum.navContribution)}
@@ -1557,9 +1571,9 @@ function PieTooltipContent({
       {datum.assets.length > 0 && (
         <div className="border-t border-border/40 pt-2">
           <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 pb-1 text-xs uppercase tracking-widest text-muted-foreground">
-            <span>asset</span>
-            <span className="text-right">value</span>
-            <span className="text-right">weight</span>
+            <span>{t("tip.asset")}</span>
+            <span className="text-right">{t("tip.value")}</span>
+            <span className="text-right">{t("tip.weight")}</span>
           </div>
           {datum.assets.slice(0, 6).map((asset) => (
             <div
@@ -1579,7 +1593,7 @@ function PieTooltipContent({
           ))}
           {datum.assets.length > 6 && (
             <p className="pt-1 text-xs text-muted-foreground">
-              +{datum.assets.length - 6} more — see info-cards.
+              {t("tip.moreAssets", { count: datum.assets.length - 6 })}
             </p>
           )}
         </div>
@@ -1588,21 +1602,6 @@ function PieTooltipContent({
   );
 }
 
-/** Map a venue-kind to a human label for the venue tooltip chip. */
-function venueKindLabel(kind: string): string {
-  switch (kind) {
-    case "cex":
-      return "CEX";
-    case "evm-wallet":
-      return "EVM wallet";
-    case "solana-wallet":
-      return "Solana wallet";
-    case "stake-defi":
-      return "Stake / DeFi";
-    default:
-      return kind;
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Empty state — when the trust has no positions yet. Shown in place of
@@ -1620,19 +1619,18 @@ function EmptyState({
   trustName?: string;
   unpricedAssets: string[];
 }) {
+  const t = useTranslations("portfolio");
   // Positions that exist but cannot be priced leave nothing to draw. The
   // owner needs to hear that this is why, not that the trust is empty.
   const onlyUnpriced = unpricedAssets.length > 0;
   const singular = unpricedAssets.length === 1;
   const body = onlyUnpriced
-    ? `The trust holds ${unpricedAssets.join(", ")}, but no price source covers ${
-        singular ? "it" : "them"
-      }, so there is no value to chart. ${
-        singular ? "The holding is" : "The holdings are"
-      } listed below.`
-    : `${
-        trustName ? `The trust “${trustName}” has ` : "The trust has "
-      }no holdings. Once positions are added — through onboarding or live position sync — the three-ring pie chart will render here as the main overview: inner sleeves, middle assets, outer venues. Each asset in the middle ring will get its own info-card around the pie.`;
+    ? t(singular ? "empty.unpricedOne" : "empty.unpricedOther", {
+        assets: unpricedAssets.join(", "),
+      })
+    : trustName
+      ? t("empty.bodyNamed", { name: trustName })
+      : t("empty.body");
   return (
     <Card
       aria-labelledby="portfolio-pie-chart-title"
@@ -1643,13 +1641,11 @@ function EmptyState({
           id="portfolio-pie-chart-title"
           className="font-serif text-2xl font-bold tracking-tight"
         >
-          House Asset Allocation
+          {t("pie.title")}
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          The three-ring donut — sleeves, assets, venues — will appear here{" "}
-          {onlyUnpriced
-            ? "once a price source covers the holdings."
-            : "once positions are added. Each asset will get its own info-card around the pie."}
+          {t("empty.description")}{" "}
+          {t(onlyUnpriced ? "empty.whenPriced" : "empty.whenAdded")}
         </p>
         <Separator className="house-hairline" />
       </CardHeader>
@@ -1681,7 +1677,7 @@ function EmptyState({
           </div>
 
           <p className="font-serif text-2xl font-semibold tracking-tight text-foreground">
-            {onlyUnpriced ? "Nothing to value yet" : "No positions yet"}
+            {t(onlyUnpriced ? "empty.unpricedTitle" : "empty.title")}
           </p>
           <p className="max-w-md text-sm text-muted-foreground">{body}</p>
         </div>

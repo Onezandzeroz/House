@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import type { AssetDatum } from "./types";
 import { useFormat } from "@/hooks/use-format";
+import { useTranslations } from "next-intl";
+import { categoryName, venueKindShort } from "./portfolio-texts";
 
 /**
  * InfoCard (Task 29) — a small thumbnail badge that sits around the pie
@@ -55,21 +57,6 @@ export const CARD_THUMB_HEIGHT = 40;
 export const CARD_EXPAND_WIDTH = 264;
 export const CARD_EXPAND_HEIGHT = 236;
 
-/** Map a venue-kind to a short chip label. Mirrors the pie tooltip. */
-function venueKindLabel(kind: string): string {
-  switch (kind) {
-    case "cex":
-      return "CEX";
-    case "evm-wallet":
-      return "EVM";
-    case "solana-wallet":
-      return "SOL";
-    case "stake-defi":
-      return "DeFi";
-    default:
-      return kind;
-  }
-}
 
 export interface InfoCardProps {
   /** The asset this card represents (one entry per middle-ring slice). */
@@ -98,6 +85,8 @@ export function InfoCard({
   onHoverChange,
 }: InfoCardProps) {
   const fmt = useFormat();
+  const t = useTranslations("portfolio");
+  const tTerms = useTranslations("terms");
   // Bare, for the big number; the "%" beside it is its own element.
   const weightPct = fmt.decimal(asset.weightBps / 100, { minDecimals: 2, maxDecimals: 2 });
   // Written with its sign: "12,3 %".
@@ -124,7 +113,7 @@ export function InfoCard({
       onBlur={() => onHoverChange(false)}
       tabIndex={0}
       role="button"
-      aria-label={`${asset.assetId} slice — ${weightPct} percent of NAV`}
+      aria-label={t("card.aria", { asset: asset.assetId, weight: weightPct })}
       className="relative z-20 cursor-pointer overflow-hidden rounded-md border border-border/80 bg-popover house-shadow-pop outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring"
       style={{
         borderLeftColor: asset.color,
@@ -153,14 +142,14 @@ export function InfoCard({
                 {asset.assetId}
               </span>
               <span className="ml-auto rounded-sm border border-border/60 px-1.5 py-0.5 text-xs uppercase tracking-widest text-muted-foreground">
-                {asset.parentLabel}
+                {categoryName(tTerms, asset.parentCategory)}
               </span>
             </div>
 
             {/* Hero numeral — weight % of NAV in gold gradient. */}
             <div className="flex items-baseline justify-between">
               <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                of nav
+                {t("tip.ofNav")}
               </span>
               <span className="font-serif text-xl font-bold leading-none house-num house-text-gradient-gold">
                 {weightPct}
@@ -176,7 +165,10 @@ export function InfoCard({
                 {fmt.money(asset.value)}
               </span>
               <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                {ofSleevePct} of {asset.parentLabel}
+                {t("tip.ofCategory", {
+                  share: ofSleevePct,
+                  category: categoryName(tTerms, asset.parentCategory),
+                })}
               </span>
             </div>
 
@@ -184,9 +176,9 @@ export function InfoCard({
             {topVenues.length > 0 && (
               <div className="mt-auto border-t border-border/40 pt-1.5">
                 <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 pb-0.5 text-xs uppercase tracking-widest text-muted-foreground">
-                  <span>venue</span>
-                  <span className="text-right">value</span>
-                  <span className="text-right">share</span>
+                  <span>{t("tip.venue")}</span>
+                  <span className="text-right">{t("tip.value")}</span>
+                  <span className="text-right">{t("tip.share")}</span>
                 </div>
                 <div className="max-h-[60px] overflow-y-auto pr-0.5">
                   {topVenues.map((v) => (
@@ -216,8 +208,10 @@ export function InfoCard({
                 </div>
                 {asset.venues.length > 4 && (
                   <p className="pt-0.5 text-xs text-muted-foreground">
-                    +{asset.venues.length - 4} more ·{" "}
-                    {venueKindLabel(topVenues[0]!.venueKind)}
+                    {t("card.moreVenues", {
+                      count: asset.venues.length - 4,
+                      kind: venueKindShort(tTerms, topVenues[0]!.venueKind),
+                    })}
                   </p>
                 )}
               </div>
@@ -225,7 +219,7 @@ export function InfoCard({
 
             {topVenues.length === 0 && (
               <p className="mt-auto border-t border-border/40 pt-1.5 text-xs uppercase tracking-widest text-muted-foreground">
-                {bookCurrency} · advisory only
+                {t("card.advisoryOnly", { currency: bookCurrency })}
               </p>
             )}
           </motion.div>

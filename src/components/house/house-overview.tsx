@@ -3,6 +3,7 @@
 import * as React from "react";
 import { AlertCircle, Plus, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,7 @@ export function HouseOverview({
   onTrustUpdate,
   onTrustReset,
 }: HouseOverviewProps) {
+  const t = useTranslations("portfolio");
   const [portfolio, setPortfolio] = React.useState<PortfolioState>({
     kind: "loading",
   });
@@ -112,7 +114,7 @@ export function HouseOverview({
               if (!cancelled) {
                 setPortfolio({
                   kind: "error",
-                  message: "The trust no longer exists.",
+                  message: t("overview.trustGone"),
                 });
               }
               return;
@@ -145,7 +147,7 @@ export function HouseOverview({
     return () => {
       cancelled = true;
     };
-  }, [trust.id, trust.mode, trust.killSwitchActive, portfolioNonce]);
+  }, [trust.id, trust.mode, trust.killSwitchActive, portfolioNonce, t]);
 
   // Refresh the portfolio after a position mutation in the panel.
   const handlePositionsChanged = React.useCallback(() => {
@@ -168,12 +170,9 @@ export function HouseOverview({
               id="portfolio-overview-title"
               className="font-serif text-xl font-bold tracking-tight text-foreground"
             >
-              House Asset Allocation
+              {t("overview.title")}
             </h2>
-            <p className="text-xs text-muted-foreground">
-              Four sleeves — Stable to Aggressive. Hover a slice for the
-              per-asset breakdown.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("overview.lead")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -181,16 +180,15 @@ export function HouseOverview({
               size="sm"
               variant="ghost"
               onClick={() => {
-                toast.info("Reset trust opens a confirmation dialog.", {
-                  description:
-                    "Deletes the demo trust + all positions. You'll re-onboard fresh.",
+                toast.info(t("overview.resetToastTitle"), {
+                  description: t("overview.resetToastBody"),
                 });
                 setResetOpen(true);
               }}
               className="text-muted-foreground hover:text-reject-foreground"
             >
               <ShieldAlert className="size-4" aria-hidden />
-              Reset trust
+              {t("overview.reset")}
             </Button>
             <Button
               type="button"
@@ -199,7 +197,7 @@ export function HouseOverview({
               onClick={() => setManageOpen(true)}
             >
               <Plus className="size-4" aria-hidden />
-              Add funds
+              {t("overview.add")}
             </Button>
           </div>
         </div>
@@ -209,11 +207,12 @@ export function HouseOverview({
         {portfolio.kind === "error" && (
           <Alert variant="destructive">
             <AlertCircle className="size-4" aria-hidden />
-            <AlertTitle>Could not load the portfolio</AlertTitle>
+            <AlertTitle>{t("overview.loadFailed")}</AlertTitle>
             <AlertDescription>
               <p>
-                The BFF route <code>/api/portfolio</code> returned an
-                error.
+                {t.rich("overview.loadFailedBody", {
+                  code: (chunks) => <code>{chunks}</code>,
+                })}
               </p>
               <p className="mt-1 font-mono text-xs">{portfolio.message}</p>
             </AlertDescription>

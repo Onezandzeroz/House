@@ -471,36 +471,19 @@ export type DryPowderStatus =
   | "below-floor"
   | "critical";
 
-/** Dry-powder status metadata — label + chip tone + short note. */
+/**
+ * The chip tone of each dry-powder zone. A zone's name and note are the
+ * texts "terms.dryPowder.<zone>.*".
+ */
 export const DRY_POWDER_STATUS_META: Record<
   DryPowderStatus,
-  { label: string; tone: "allow" | "warn" | "reject"; note: string }
+  { tone: "allow" | "warn" | "reject" }
 > = {
-  "above-target": {
-    label: "Above target",
-    tone: "allow",
-    note: "Deployable cushion. Ready for a good trade.",
-  },
-  "at-target": {
-    label: "At target",
-    tone: "allow",
-    note: "Healthy. Cushion at the discipline line.",
-  },
-  "above-floor": {
-    label: "Above floor",
-    tone: "allow",
-    note: "Below target but above the floor.",
-  },
-  "below-floor": {
-    label: "Below floor",
-    tone: "warn",
-    note: "Outside principle. Trim toward stables.",
-  },
-  critical: {
-    label: "Critical",
-    tone: "reject",
-    note: "Force de-risk. Stable sleeve under the critical line.",
-  },
+  "above-target": { tone: "allow" },
+  "at-target": { tone: "allow" },
+  "above-floor": { tone: "allow" },
+  "below-floor": { tone: "warn" },
+  critical: { tone: "reject" },
 };
 
 /**
@@ -577,36 +560,17 @@ export function regimeStrategyPostureDefault(
   }
 }
 
-/** Mode display metadata — name + short tagline + whether AI operates. */
-export const TRUST_MODE_META: Record<
-  TrustMode,
-  { name: string; tagline: string; aiOperates: boolean }
-> = {
-  observe: {
-    name: "Observe",
-    tagline: "Read-only. No execution path.",
-    aiOperates: false,
-  },
-  advise: {
-    name: "Advise",
-    tagline: "Policy engine writes proposals.",
-    aiOperates: false,
-  },
-  confirm: {
-    name: "Confirm",
-    tagline: "Owner approves each batch.",
-    aiOperates: false,
-  },
-  rules: {
-    name: "Rules",
-    tagline: "Deterministic rebalance inside caps.",
-    aiOperates: false,
-  },
-  house: {
-    name: "House",
-    tagline: "AI proposes; policy still gates.",
-    aiOperates: true,
-  },
+/**
+ * Whether a mode is the one meant for an operating AI. It only drives
+ * how a screen looks: no AI exists, and nothing acts on the mode. A
+ * mode's name and note are the texts "terms.mode.<mode>.*".
+ */
+export const TRUST_MODE_META: Record<TrustMode, { aiOperates: boolean }> = {
+  observe: { aiOperates: false },
+  advise: { aiOperates: false },
+  confirm: { aiOperates: false },
+  rules: { aiOperates: false },
+  house: { aiOperates: true },
 };
 
 /**

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { AlertTriangle, CheckCircle2, AlertCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -10,6 +11,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Skeleton } from "@/components/ui/skeleton";
+import { priceSourceList } from "@/components/portfolio/portfolio-texts";
 
 /**
  * LivePriceBadge (Task 38 + market-data upgrade) — a badge that signals
@@ -83,17 +85,9 @@ type BadgeState =
   | { kind: "fallback" }
   | { kind: "error" };
 
-/** Human-readable labels for each source tier. */
-const SOURCE_LABELS: Record<string, string> = {
-  ftso: "Flare FTSO (on-chain)",
-  ccxt: "Exchange (CCXT)",
-  coingecko: "CoinGecko",
-  "reference-fallback": "Reference (live down)",
-  "reference-prices-v0": "Reference price",
-};
-
 export function LivePriceBadge() {
   const [state, setState] = React.useState<BadgeState>({ kind: "loading" });
+  const t = useTranslations("portfolio");
 
   React.useEffect(() => {
     let cancelled = false;
@@ -133,7 +127,7 @@ export function LivePriceBadge() {
         <TooltipTrigger asChild>
           <button
             type="button"
-            aria-label={`Unpriced — ${count} held ${count === 1 ? "asset" : "assets"} with no price source, left out of NAV`}
+            aria-label={t("price.unpricedAria", { count })}
             className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
           >
             <Badge
@@ -141,7 +135,7 @@ export function LivePriceBadge() {
               className="gap-1.5 border-warn/40 bg-warn/15 text-warn-foreground text-xs uppercase tracking-widest"
             >
               <AlertTriangle className="size-3" aria-hidden />
-              Unpriced
+              {t("price.unpricedBadge")}
               <span className="house-num">·{count}</span>
             </Badge>
           </button>
@@ -153,15 +147,12 @@ export function LivePriceBadge() {
           <p className="flex items-start gap-1.5 text-xs leading-snug">
             <AlertTriangle className="mt-0.5 size-3 shrink-0 text-warn-foreground" aria-hidden />
             <span>
-              <strong>
-                {count} held {count === 1 ? "asset has" : "assets have"} no
-                price source:
-              </strong>{" "}
-              <span className="font-mono">{state.assets.join(", ")}</span>.{" "}
-              {count === 1 ? "Its value is" : "Their values are"} unknown, so{" "}
-              {count === 1 ? "it is" : "they are"} left out of NAV and out of
-              every weight. The allocation shown covers only the rest of the
-              book.
+              {t.rich(count === 1 ? "price.unpricedOne" : "price.unpricedOther", {
+                count,
+                assets: state.assets.join(", "),
+                strong: (chunks) => <strong>{chunks}</strong>,
+                code: (chunks) => <span className="font-mono">{chunks}</span>,
+              })}
             </span>
           </p>
         </TooltipContent>
@@ -176,7 +167,7 @@ export function LivePriceBadge() {
         <TooltipTrigger asChild>
           <button
             type="button"
-            aria-label="Price source: all sources down — using reference prices"
+            aria-label={t("price.fallbackAria")}
             className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
           >
             <Badge
@@ -184,7 +175,7 @@ export function LivePriceBadge() {
               className="gap-1.5 border-reject/40 bg-reject/10 text-reject-foreground text-xs uppercase tracking-widest"
             >
               <AlertTriangle className="size-3" aria-hidden />
-              Fallback prices
+              {t("price.fallbackBadge")}
             </Badge>
           </button>
         </TooltipTrigger>
@@ -195,9 +186,9 @@ export function LivePriceBadge() {
           <p className="flex items-start gap-1.5 text-xs leading-snug">
             <AlertTriangle className="mt-0.5 size-3 shrink-0 text-reject-foreground" aria-hidden />
             <span>
-              <strong>All live price sources are down.</strong> NAV is
-              computed from hardcoded reference prices (Oct 2026 values).
-              Prices may be significantly stale — verify before acting.
+              {t.rich("price.fallbackBody", {
+                strong: (chunks) => <strong>{chunks}</strong>,
+              })}
             </span>
           </p>
         </TooltipContent>
@@ -212,7 +203,7 @@ export function LivePriceBadge() {
         <TooltipTrigger asChild>
           <button
             type="button"
-            aria-label={`Price source: partial fallback — ${state.fallbackCount} asset(s) on reference prices`}
+            aria-label={t("price.partialAria", { count: state.fallbackCount })}
             className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
           >
             <Badge
@@ -220,7 +211,7 @@ export function LivePriceBadge() {
               className="gap-1.5 border-warn/40 bg-warn/15 text-warn-foreground text-xs uppercase tracking-widest"
             >
               <AlertCircle className="size-3" aria-hidden />
-              Partial fallback
+              {t("price.partialBadge")}
               <span className="house-num">·{state.fallbackCount}</span>
             </Badge>
           </button>
@@ -232,10 +223,14 @@ export function LivePriceBadge() {
           <p className="flex items-start gap-1.5 text-xs leading-snug">
             <AlertCircle className="mt-0.5 size-3 shrink-0 text-warn-foreground" aria-hidden />
             <span>
-              <strong>{state.fallbackCount} asset(s) using reference prices.</strong>{" "}
-              All live sources failed for those assets — NAV for them is
-              computed from hardcoded Oct 2026 values. Other assets are
-              live. Sources active: {state.sources.map(s => SOURCE_LABELS[s] ?? s).join(", ")}.
+              {t.rich(
+                state.fallbackCount === 1 ? "price.partialOne" : "price.partialOther",
+                {
+                  count: state.fallbackCount,
+                  sources: priceSourceList(t, state.sources),
+                  strong: (chunks) => <strong>{chunks}</strong>,
+                },
+              )}
             </span>
           </p>
         </TooltipContent>
@@ -250,7 +245,7 @@ export function LivePriceBadge() {
         <TooltipTrigger asChild>
           <button
             type="button"
-            aria-label={`Price divergence warning — ${state.count} asset(s) with >2% source disagreement`}
+            aria-label={t("price.divergenceAria", { count: state.count })}
             className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
           >
             <Badge
@@ -258,7 +253,7 @@ export function LivePriceBadge() {
               className="gap-1.5 border-warn/40 bg-warn/15 text-warn-foreground text-xs uppercase tracking-widest"
             >
               <AlertCircle className="size-3" aria-hidden />
-              Price divergence
+              {t("price.divergenceBadge")}
             </Badge>
           </button>
         </TooltipTrigger>
@@ -269,10 +264,13 @@ export function LivePriceBadge() {
           <p className="flex items-start gap-1.5 text-xs leading-snug">
             <AlertCircle className="mt-0.5 size-3 shrink-0 text-warn-foreground" aria-hidden />
             <span>
-              <strong>{state.count} asset(s) with &gt;2% price divergence</strong>{" "}
-              between FTSO, CCXT, and CoinGecko. The primary source was
-              used for NAV, but the disagreement suggests market
-              dislocation or a feed issue. Investigate before acting.
+              {t.rich(
+                state.count === 1 ? "price.divergenceOne" : "price.divergenceOther",
+                {
+                  count: state.count,
+                  strong: (chunks) => <strong>{chunks}</strong>,
+                },
+              )}
             </span>
           </p>
         </TooltipContent>
@@ -286,7 +284,7 @@ export function LivePriceBadge() {
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label={`Price source: live — ${state.sources.length} source(s) active`}
+          aria-label={t("price.liveAria", { count: state.sources.length })}
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
         >
           <Badge
@@ -294,7 +292,7 @@ export function LivePriceBadge() {
             className="gap-1.5 border-allow/40 bg-allow/15 text-allow-foreground text-xs uppercase tracking-widest house-pulse-emerald"
           >
             <CheckCircle2 className="size-3" aria-hidden />
-            Live
+            {t("price.liveBadge")}
             <span className="house-num">·{state.sources.length}</span>
           </Badge>
         </button>
@@ -304,9 +302,10 @@ export function LivePriceBadge() {
         className="bg-popover text-popover-foreground border border-border max-w-xs"
       >
         <p className="text-xs leading-snug">
-          <strong>All prices live.</strong> Sources active:{" "}
-          {state.sources.map(s => SOURCE_LABELS[s] ?? s).join(", ")}.
-          NAV reflects the live market.
+          {t.rich("price.liveBody", {
+            sources: priceSourceList(t, state.sources),
+            strong: (chunks) => <strong>{chunks}</strong>,
+          })}
         </p>
       </TooltipContent>
     </Tooltip>

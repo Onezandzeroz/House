@@ -11,10 +11,11 @@ import { join, relative } from "node:path";
 const SRC = join(import.meta.dir, "..", "src");
 
 /**
- * The owner's own file with the real-time price work. It is brought over
- * in phase 3 of the interface work.
+ * Screens still waiting for their sizes, if one ever needs to wait again.
+ * Empty since phase 0c: the owner's own file with the real-time price
+ * work (positions-card-view.tsx) had one line at 11 px, now 12 px.
  */
-const NOT_YET = new Set(["components/house/positions-card-view.tsx"]);
+const NOT_YET = new Set<string>();
 
 /** Root font size: `text-[0.8rem]` is read against it. */
 const ROOT_PX = 16;

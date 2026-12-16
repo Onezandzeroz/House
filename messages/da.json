@@ -417,27 +417,33 @@
     "venueKind": {
       "cex": {
         "name": "Børs",
-        "hint": "Saldo på en børs, fx Binance eller Coinbase."
+        "hint": "Saldo på en børs, fx Binance eller Coinbase.",
+        "short": "CEX"
       },
       "evm-wallet": {
         "name": "EVM-wallet",
-        "hint": "En wallet, du selv har nøglerne til, på Ethereum eller en L2, fx Ledger eller MetaMask."
+        "hint": "En wallet, du selv har nøglerne til, på Ethereum eller en L2, fx Ledger eller MetaMask.",
+        "short": "EVM"
       },
       "solana-wallet": {
         "name": "Solana-wallet",
-        "hint": "En wallet, du selv har nøglerne til, på Solana, fx Phantom eller Solflare."
+        "hint": "En wallet, du selv har nøglerne til, på Solana, fx Phantom eller Solflare.",
+        "short": "SOL"
       },
       "stake-defi": {
         "name": "Staking / DeFi",
-        "hint": "En staket position eller en likviditetsposition, fx Lido eller Aave."
+        "hint": "En staket position eller en likviditetsposition, fx Lido eller Aave.",
+        "short": "DeFi"
       },
       "xrp-wallet": {
         "name": "XRP-wallet",
-        "hint": "En wallet, du selv har nøglerne til, på XRPL, fx cold storage eller Xumm."
+        "hint": "En wallet, du selv har nøglerne til, på XRPL, fx cold storage eller Xumm.",
+        "short": "XRP"
       },
       "dex": {
         "name": "DEX",
-        "hint": "En position på en børs på kæden, fx XMagnetic eller Uniswap."
+        "hint": "En position på en børs på kæden, fx XMagnetic eller Uniswap.",
+        "short": "DEX"
       }
     },
     "positionType": {
@@ -457,7 +463,76 @@
         "name": "Vault",
         "hint": "En andel i en afkastvault (fx Yearn, Beefy)."
       }
-    }
+    },
+    "mode": {
+      "observe": {
+        "name": "Observe",
+        "note": "Læs og se. House handler ikke i nogen tilstand."
+      },
+      "advise": {
+        "name": "Advise",
+        "note": "Rådene vises. Tilstanden er gemt, men intet handler på den endnu."
+      },
+      "confirm": {
+        "name": "Confirm",
+        "note": "Ikke bygget endnu."
+      },
+      "rules": {
+        "name": "Rules",
+        "note": "Ikke bygget endnu."
+      },
+      "house": {
+        "name": "House",
+        "note": "Ikke bygget endnu."
+      }
+    },
+    "dryPowder": {
+      "above-target": {
+        "label": "Over målet",
+        "note": "Noget at bruge. Klar til en god handel."
+      },
+      "at-target": {
+        "label": "På målet",
+        "note": "Sundt. Puden ligger ved grænsen."
+      },
+      "above-floor": {
+        "label": "Over grænsen",
+        "note": "Under målet, men over grænsen."
+      },
+      "below-floor": {
+        "label": "Under grænsen",
+        "note": "Uden for princippet. Flyt mod stablecoins."
+      },
+      "critical": {
+        "label": "Kritisk",
+        "note": "Tag risikoen ned. Den stabile kategori er under den kritiske grænse."
+      }
+    },
+    "assetLine": {
+      "BTC": "Bitcoin · det store reserveaktiv",
+      "ETH": "Ethereum · den dominerende platform for smarte kontrakter",
+      "SOL": "Solana · en L1-kæde med høj kapacitet",
+      "XRP": "XRP · betalingsnetværk for institutioner",
+      "XLM": "Stellar Lumens · betalinger over landegrænser",
+      "FLR": "Flare · økosystem for orakler på kæden",
+      "USDC": "USD Coin · stablecoin dækket af fiat",
+      "USDT": "Tether · stablecoin dækket af fiat",
+      "RLUSD": "Ripple USD · stablecoin dækket af fiat",
+      "DAI": "DAI · stablecoin med krypto som sikkerhed",
+      "FRAX": "FRAX · delvist algoritmisk stablecoin",
+      "stETH": "Lido Staked ETH · likvid staking med afkast",
+      "rETH": "Rocket Pool ETH · decentralt likvid staking",
+      "cbETH": "Coinbase Wrapped ETH · institutionel staking",
+      "WBTC": "Wrapped Bitcoin · BTC som ERC-20-token",
+      "ARB": "Arbitrum · en førende Ethereum L2",
+      "OP": "Optimism · Ethereum L2-rollup",
+      "AVAX": "Avalanche · hurtig L1-kæde med subnets",
+      "UNI": "Uniswap · governance-token for en førende DEX",
+      "AAVE": "Aave · en førende udlånsprotokol",
+      "LDO": "Lido DAO · governance for likvid staking",
+      "DOGE": "Dogecoin · spekultativt meme-aktiv"
+    },
+    "assetLineOther": "{asset} · digitalt aktiv"
   },
   "wallets": {
     "optional": "(valgfrit)",
@@ -582,6 +657,178 @@
       "chooseAnother": "Vælg en anden struktur",
       "structureIs": "Struktur:",
       "changeStructure": "Skift struktur"
+    }
+  },
+  "portfolio": {
+    "summaryLabel": "Portefølje i tal",
+    "summary": {
+      "dryPowder": "Tør krudt",
+      "dryPowderAria": "Tør krudt {value}, {status}",
+      "nav": "Porteføljeværdi",
+      "navAria": "Porteføljeværdi {value} {currency}",
+      "bookCurrency": "{currency} i regnskabet",
+      "positions": "Positioner",
+      "positionsAria": "{count, plural, one {# position} other {# positioner}}",
+      "positionsNote": "Forskellige aktiver i alle kategorier.",
+      "ai": "AI",
+      "aiNone": "Ingen AI",
+      "aiInfoAria": "Hvad betyder AI-feltet?",
+      "aiInfo": "House har ingen AI endnu. Rådene beregnes ud fra faste regler, og House handler ikke. Ingen handelsnøgle er forbundet, og ingen policymotor er koblet på.",
+      "aiNote": "AI er ikke bygget endnu. Rådene kommer fra faste regler.",
+      "halted": "Standset",
+      "killSwitch": "Kill switch: Ikke bygget endnu",
+      "haltedNote": "House handler ikke. Kill switchen er ikke bygget endnu.",
+      "modeChip": "Tilstand: {mode}"
+    },
+    "header": {
+      "modeChip": "Tilstand: {mode}",
+      "modeChipAria": "Tilstand: {mode}",
+      "halted": "Standset",
+      "haltedAria": "Standset. Kill switchen er ikke bygget endnu.",
+      "aiNone": "Ingen AI",
+      "aiAria": "AI: Ikke bygget endnu"
+    },
+    "pie": {
+      "title": "Aktivfordeling",
+      "live": "Live",
+      "description": "Tre ringe. Den inderste viser de fire kategorier (Stabil til Aggressiv), den midterste hvert aktiv, og den yderste, hvor hvert aktiv opbevares. Hold musen over et info-kort omkring piehartet for at se detaljerne, og over en skive for at se dens tal.",
+      "centreWord": "aktiver",
+      "clearPin": "Frigør",
+      "clearPinAria": "Frigør den fastgjorte skive",
+      "nav": "Værdi",
+      "navAria": "Porteføljeværdi {value} {currency}",
+      "unpricedOne": "<strong>Porteføljeværdi regner ikke med {count} aktiv uden priskilde:</strong> <code>{assets}</code>. Værdien er ukendt, så aktivet er holdt uden for porteføljeværdien, kategorivægtene og tørt krudt.",
+      "unpricedOther": "<strong>Porteføljeværdi regner ikke med {count} aktiver uden priskilde:</strong> <code>{assets}</code>. Værdierne er ukendt, så aktiverne er holdt uden for porteføljeværdien, kategorivægtene og tørt krudt."
+    },
+    "tip": {
+      "ofNav": "Vægt",
+      "value": "Værdi",
+      "share": "Andel",
+      "weight": "Vægt",
+      "venue": "Opbevaret",
+      "asset": "Aktiv",
+      "navContribution": "Værdi",
+      "ofAsset": "{currency} · {share} af {asset}",
+      "parentOfVenue": "Hører under: {asset} · kategorien {category}",
+      "ofCategory": "{share} af {category}",
+      "moreVenues": "+{count} flere — se info-kortet.",
+      "moreAssets": "+{count} flere — se info-kortene.",
+      "assetCount": "{count, plural, one {# aktiv} other {# aktiver}}"
+    },
+    "card": {
+      "aria": "Skiven for {asset} — {weight} procent af porteføljeværdien",
+      "moreVenues": "+{count} flere · {kind}",
+      "advisoryOnly": "{currency} · kun rådgivning"
+    },
+    "empty": {
+      "title": "Ingen positioner endnu",
+      "unpricedTitle": "Intet at værdisætte endnu",
+      "description": "Piehartet med tre ringe — kategorier, aktiver og opbevaringssteder — vises her",
+      "whenPriced": "når en priskilde dækker aktiverne.",
+      "whenAdded": "når der tilføjes positioner. Hvert aktiv får sit eget info-kort omkring piehartet.",
+      "body": "Trusten har ingen positioner endnu. Når der tilføjes positioner, viser piehartet med tre ringe sig her som den store oversigt: kategorier inderst, aktiver i midten og opbevaringssteder yderst. Hvert aktiv i den midterste ring får sit eget info-kort omkring piehartet.",
+      "bodyNamed": "Trusten “{name}” har ingen positioner endnu. Når der tilføjes positioner, viser piehartet med tre ringe sig her som den store oversigt: kategorier inderst, aktiver i midten og opbevaringssteder yderst. Hvert aktiv i den midterste ring får sit eget info-kort omkring piehartet.",
+      "unpricedOne": "Trusten ejer {assets}, men ingen priskilde dækker aktivet, så der er ingen værdi at tegne. Aktivet står på listen herunder.",
+      "unpricedOther": "Trusten ejer {assets}, men ingen priskilde dækker dem, så der er ingen værdi at tegne. Aktiverne står på listen herunder."
+    },
+    "panel": {
+      "title": "Administrer positioner",
+      "lead": "Tilføj eller fjern positioner.",
+      "positions": "Positioner",
+      "loadFailed": "Kunne ikke hente positionerne",
+      "noneYet": "Ingen positioner endnu. Tilføj din første position herunder.",
+      "addTitle": "Tilføj position",
+      "add": "Tilføj position",
+      "asset": "Aktiv",
+      "pickAssetAria": "Administrer positioner — vælg et aktiv",
+      "quantity": "Mængde",
+      "venueKind": "Opbevaringssted",
+      "venueKindAria": "Administrer positioner — opbevaringssted",
+      "venueName": "Navn",
+      "category": "Kategori",
+      "pickAssetFirst": "Vælg et aktiv for at se kategorien",
+      "reset": "Nulstil trust",
+      "done": "Færdig",
+      "at": "hos",
+      "noPrice": "ingen pris",
+      "removeAria": "Fjern {asset} hos {venue}",
+      "countWord": "{count, plural, one {position} other {positioner}}",
+      "countNavLabel": "· porteføljeværdi",
+      "countUnpriced": "· regner ikke med {count, plural, one {# aktiv} other {# aktiver}} uden pris",
+      "toast": {
+        "exists": "Positionen findes allerede",
+        "addFailed": "Kunne ikke tilføje positionen",
+        "added": "Positionen er tilføjet.",
+        "removeFailed": "Kunne ikke fjerne positionen",
+        "removed": "Positionen er fjernet."
+      },
+      "errors": {
+        "pickAsset": "Vælg et aktiv",
+        "enterQuantity": "Indtast en mængde",
+        "quantityPositive": "Mængden skal være over 0",
+        "enterVenue": "Indtast et navn på opbevaringsstedet"
+      }
+    },
+    "overview": {
+      "title": "Portefølje",
+      "lead": "Fire kategorier — fra Stabil til Aggressiv. Hold musen over en skive for at se aktivernes andele.",
+      "add": "Tilføj positioner",
+      "reset": "Nulstil trust",
+      "resetToastTitle": "Nulstil trust åbner en dialog, hvor du skal bekræfte.",
+      "resetToastBody": "Sletter trusten og alle dens positioner. Derefter kan du oprette trusten forfra.",
+      "loadFailed": "Kunne ikke hente porteføljen",
+      "loadFailedBody": "Ruten <code>/api/portfolio</code> gav en fejl.",
+      "trustGone": "Trusten findes ikke længere."
+    },
+    "position": {
+      "summary": "Opsummering",
+      "summaryLine": "<num>{quantity}</num> <id>{asset}</id> opbevaret hos <b>{venue}</b> <muted>({kind})</muted>",
+      "costBasis": "Kostpris",
+      "perUnitShort": "/ enhed",
+      "parValue": "Nominalværdi",
+      "noEntryPrice": "Ingen indgangspris registreret",
+      "totalShort": "i alt",
+      "current": "Aktuel værdi",
+      "noPrice": "Ingen pris",
+      "unpricedNote": "Ikke med i porteføljeværdien — værdien er ukendt",
+      "unrealized": "Urealiseret resultat",
+      "tooltipCost": "Kostpris",
+      "tooltipCurrent": "Aktuel værdi",
+      "weight": "Porteføljevægt",
+      "commentary": "Markedskommentar",
+      "commentaryNote": "Markedskommentar og nyheder for {name} er ikke bygget endnu.",
+      "noneYet": "Ingen positioner endnu."
+    },
+    "price": {
+      "source": {
+        "ftso": "Flare FTSO (på kæden)",
+        "ccxt": "Børs (CCXT)",
+        "coingecko": "CoinGecko",
+        "reference-fallback": "Reference (live nede)",
+        "reference-prices-v0": "Referencepris",
+        "unpriced": "Ingen priskilde"
+      },
+      "realtime": "Realtidspriser",
+      "updatedAt": "· opdateret {time}",
+      "connecting": "· forbinder…",
+      "unpricedBadge": "Uden pris",
+      "unpricedAria": "Uden pris — {count, plural, one {# aktiv} other {# aktiver}} uden priskilde, ikke med i porteføljeværdien",
+      "unpricedOne": "<strong>{count} aktiv har ingen priskilde:</strong> <code>{assets}</code>. Værdien er ukendt, så aktivet er ikke med i porteføljeværdien og ikke i nogen vægt. Fordelingen viser kun resten af porteføljen.",
+      "unpricedOther": "<strong>{count} aktiver har ingen priskilde:</strong> <code>{assets}</code>. Værdierne er ukendt, så aktiverne er ikke med i porteføljeværdien og ikke i nogen vægt. Fordelingen viser kun resten af porteføljen.",
+      "fallbackBadge": "Referencepriser",
+      "fallbackAria": "Priskilde: alle kilder er nede — der bruges referencepriser",
+      "fallbackBody": "<strong>Alle live-priskilder er nede.</strong> Porteføljeværdien er beregnet fra gemte referencepriser (værdier fra okt. 2026). Priserne kan være meget forældede — tjek dem, før du bruger tallene.",
+      "partialBadge": "Delvise referencepriser",
+      "partialAria": "Priskilde: delvist reserve — {count, plural, one {# aktiv} other {# aktiver}} med referencepriser",
+      "partialOne": "<strong>{count} aktiv bruger referencepriser.</strong> Alle live-kilder svigtede for dette aktiv — dets værdi er beregnet fra gemte værdier fra okt. 2026. De andre aktiver er live. Aktive kilder: {sources}.",
+      "partialOther": "<strong>{count} aktiver bruger referencepriser.</strong> Alle live-kilder svigtede for disse aktiver — deres værdi er beregnet fra gemte værdier fra okt. 2026. De andre aktiver er live. Aktive kilder: {sources}.",
+      "divergenceBadge": "Prisafvigelse",
+      "divergenceAria": "Advarsel om prisafvigelse — {count, plural, one {# aktiv} other {# aktiver}} hvor priskilderne er over 2 % uenige",
+      "divergenceOne": "<strong>{count} aktiv med en prisafvigelse over 2 %</strong> mellem FTSO, CCXT og CoinGecko. Porteføljeværdien bruger den primære kilde, men uenigheden kan skyldes uro på markedet eller en fejl i en kilde. Undersøg det, før du bruger tallene.",
+      "divergenceOther": "<strong>{count} aktiver med en prisafvigelse over 2 %</strong> mellem FTSO, CCXT og CoinGecko. Porteføljeværdien bruger den primære kilde, men uenigheden kan skyldes uro på markedet eller en fejl i en kilde. Undersøg det, før du bruger tallene.",
+      "liveBadge": "Live",
+      "liveAria": "Priskilde: live — {count, plural, one {# kilde} other {# kilder}} i brug",
+      "liveBody": "<strong>Alle priser er live.</strong> Aktive kilder: {sources}. Porteføljeværdien følger markedet lige nu."
     }
   }
 }

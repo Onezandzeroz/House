@@ -1,6 +1,7 @@
 "use client";
 
 import { Bot, ShieldAlert, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
 
@@ -66,13 +67,15 @@ export function TrustHeaderStrip({ trust }: TrustHeaderStripProps) {
 function ModeChip({ mode }: { mode: TrustSummary["mode"] }) {
   const meta = TRUST_MODE_META[mode];
   const cls = TONE_CHIP_CLASS[meta.tone];
+  const t = useTranslations("portfolio");
+  const tTerms = useTranslations("terms");
   return (
     <Badge
       variant="outline"
       className={`text-xs uppercase tracking-widest ${cls}`}
-      aria-label={`Operating mode: ${meta.label}`}
+      aria-label={t("header.modeChipAria", { mode: tTerms(`mode.${mode}.name`) })}
     >
-      {meta.label} mode
+      {t("header.modeChip", { mode: tTerms(`mode.${mode}.name`) })}
     </Badge>
   );
 }
@@ -92,15 +95,16 @@ function AiRoleChip({
   aiRole: TrustSummary["aiRole"];
   killSwitchActive: boolean;
 }) {
+  const t = useTranslations("portfolio");
   if (killSwitchActive) {
     return (
       <Badge
         variant="outline"
         className="bg-reject/15 text-reject-foreground border-reject/40 text-xs uppercase tracking-widest"
-        aria-label="AI role: Halted (kill switch active)"
+        aria-label={t("header.haltedAria")}
       >
         <ShieldAlert className="size-3" aria-hidden />
-        Halted
+        {t("header.halted")}
       </Badge>
     );
   }
@@ -109,10 +113,10 @@ function AiRoleChip({
       <Badge
         variant="outline"
         className="bg-operator/15 text-operator border-operator/40 text-xs uppercase tracking-widest house-pulse-operator"
-        aria-label="AI role: Operator (House mode)"
+        aria-label={t("header.aiAria")}
       >
         <Bot className="size-3" aria-hidden />
-        Operator
+        {t("header.aiNone")}
       </Badge>
     );
   }
@@ -120,10 +124,10 @@ function AiRoleChip({
     <Badge
       variant="outline"
       className="bg-allow/15 text-allow-foreground border-allow/40 text-xs uppercase tracking-widest"
-      aria-label="AI role: Advisor"
+      aria-label={t("header.aiAria")}
     >
       <ShieldCheck className="size-3" aria-hidden />
-      Advisor
+      {t("header.aiNone")}
     </Badge>
   );
 }

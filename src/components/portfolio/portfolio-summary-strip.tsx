@@ -25,6 +25,7 @@ import {
 } from "./types";
 import { useAnimatedCounter } from "./use-animated-counter";
 import { useFormat } from "@/hooks/use-format";
+import { useTranslations } from "next-intl";
 
 /**
  * PortfolioSummaryStrip (Task 20 modernization) — the horizontal KPI
@@ -76,9 +77,10 @@ export interface PortfolioSummaryStripProps {
  * DOM's.
  */
 export function PortfolioSummaryStrip({ data }: PortfolioSummaryStripProps) {
+  const t = useTranslations("portfolio");
   return (
     <section
-      aria-label="Portfolio summary"
+      aria-label={t("summaryLabel")}
       className="grid grid-cols-2 gap-3 lg:grid-cols-4"
     >
       <DryPowderCell
@@ -133,6 +135,8 @@ function DryPowderCell({
 }) {
   const meta = DRY_POWDER_STATUS_META[dryPowderStatus];
   const fmt = useFormat();
+  const t = useTranslations("portfolio");
+  const tTerms = useTranslations("terms");
   const targetPct = dryPowderBps / 100;
   const animatedPct = useAnimatedCounter(targetPct, 800, 2);
   const toneClass =
@@ -155,26 +159,31 @@ function DryPowderCell({
             id="strip-dry-powder-label"
             className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
-            Dry powder
+            {t("summary.dryPowder")}
           </span>
           <Snowflake className="size-3.5 text-muted-foreground" aria-hidden />
         </div>
         <p
           className="font-serif text-3xl font-bold tracking-tight house-num house-text-gradient-gold"
-          aria-label={`Dry powder ${fmt.bps(dryPowderBps)}, ${meta.label}`}
+          aria-label={t("summary.dryPowderAria", {
+            value: fmt.bps(dryPowderBps),
+            status: tTerms(`dryPowder.${dryPowderStatus}.label`),
+          })}
         >
           {fmt.decimal(animatedPct, { minDecimals: 2, maxDecimals: 2 })}
           <span className="ml-0.5 text-sm text-muted-foreground">%</span>
         </p>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className={`text-xs ${toneClass}`}>
-            {meta.label}
+            {tTerms(`dryPowder.${dryPowderStatus}.label`)}
           </Badge>
           <span className="text-xs text-muted-foreground">
             {fmt.decimal(dryPowderBps, { maxDecimals: 0 })}{"\u00a0"}bps
           </span>
         </div>
-        <p className="text-xs text-muted-foreground">{meta.note}</p>
+        <p className="text-xs text-muted-foreground">
+          {tTerms(`dryPowder.${dryPowderStatus}.note`)}
+        </p>
       </CardContent>
     </Card>
   );
@@ -192,6 +201,7 @@ function NavCell({ nav, currency }: { nav: string; currency: string }) {
   const navNumber = Number.parseFloat(nav) || 0;
   const animatedNav = useAnimatedCounter(navNumber, 800, 2);
   const display = fmt.money(animatedNav, { cents: false });
+  const t = useTranslations("portfolio");
   return (
     <Card
       aria-labelledby="strip-nav-label"
@@ -203,18 +213,18 @@ function NavCell({ nav, currency }: { nav: string; currency: string }) {
             id="strip-nav-label"
             className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
-            Net asset value
+            {t("summary.nav")}
           </span>
           <Wallet className="size-3.5 text-muted-foreground" aria-hidden />
         </div>
         <p
           className="font-serif text-3xl font-bold tracking-tight house-num house-text-gradient-gold"
-          aria-label={`Net asset value ${display} ${currency}`}
+          aria-label={t("summary.navAria", { value: display, currency })}
         >
           {display}
         </p>
         <p className="text-xs text-muted-foreground">
-          {currency} book currency
+          {t("summary.bookCurrency", { currency })}
         </p>
       </CardContent>
     </Card>
@@ -228,6 +238,7 @@ function NavCell({ nav, currency }: { nav: string; currency: string }) {
  */
 function PositionsCell({ count }: { count: number }) {
   const animatedCount = useAnimatedCounter(count, 600, 0);
+  const t = useTranslations("portfolio");
   return (
     <Card
       aria-labelledby="strip-positions-label"
@@ -239,18 +250,18 @@ function PositionsCell({ count }: { count: number }) {
             id="strip-positions-label"
             className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
-            Positions
+            {t("summary.positions")}
           </span>
           <Info className="size-3.5 text-muted-foreground" aria-hidden />
         </div>
         <p
           className="font-serif text-3xl font-bold tracking-tight house-num text-foreground"
-          aria-label={`${count} positions`}
+          aria-label={t("summary.positionsAria", { count })}
         >
           {Math.round(animatedCount)}
         </p>
         <p className="text-xs text-muted-foreground">
-          Distinct assets held across all sleeves.
+          {t("summary.positionsNote")}
         </p>
       </CardContent>
     </Card>
@@ -278,6 +289,8 @@ function AiRoleCell({
   const modeMeta = TRUST_MODE_META[mode];
   const isOperating = modeMeta.aiOperates || aiRole === "operator";
   const aiOff = aiRole === "advisor-off";
+  const t = useTranslations("portfolio");
+  const tTerms = useTranslations("terms");
 
   // Kill switch overrides everything — trade permission is revoked.
   if (killSwitchActive) {
@@ -292,7 +305,7 @@ function AiRoleCell({
               id="strip-ai-role-label"
               className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
             >
-              AI role
+              {t("summary.ai")}
             </span>
             <ShieldAlert
               className="size-3.5 text-reject-foreground"
@@ -300,17 +313,15 @@ function AiRoleCell({
             />
           </div>
           <p className="font-serif text-3xl font-bold tracking-tight text-reject-foreground">
-            Halted
+            {t("summary.halted")}
           </p>
           <Badge
             variant="outline"
             className="w-fit bg-reject/15 text-reject-foreground border-reject/40 text-xs"
           >
-            Kill switch
+            {t("summary.killSwitch")}
           </Badge>
-          <p className="text-xs text-muted-foreground">
-            Trade permission revoked. No intent executes.
-          </p>
+          <p className="text-xs text-muted-foreground">{t("summary.haltedNote")}</p>
         </CardContent>
       </Card>
     );
@@ -322,7 +333,7 @@ function AiRoleCell({
       ? "bg-primary/15 text-primary border-primary/40"
       : "bg-allow/15 text-allow-foreground border-allow/40";
 
-  const roleLabel = aiOff ? "Off" : isOperating ? "Operator" : "Advisor";
+  const roleLabel = t("summary.aiNone");
 
   const Icon = isOperating ? Bot : ShieldCheck;
   const iconClass = isOperating ? "text-primary" : "text-allow-foreground";
@@ -342,7 +353,7 @@ function AiRoleCell({
             id="strip-ai-role-label"
             className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
-            AI role
+            {t("summary.ai")}
           </span>
           <TooltipProvider delayDuration={200}>
             <Tooltip>
@@ -350,17 +361,13 @@ function AiRoleCell({
                 <button
                   type="button"
                   className="text-muted-foreground transition-colors hover:text-foreground"
-                  aria-label="What does the AI role mean?"
+                  aria-label={t("summary.aiInfoAria")}
                 >
                   <Info className="size-3.5" aria-hidden />
                 </button>
               </TooltipTrigger>
               <TooltipContent side="top" className="max-w-[16rem]">
-                <p className="text-xs leading-relaxed">
-                  Advisor: the AI proposes; the owner / policy gate decides.
-                  Operator: the AI is in House mode and emits intents subject
-                  to the policy gate. The AI never sits on the keys.
-                </p>
+                <p className="text-xs leading-relaxed">{t("summary.aiInfo")}</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -376,15 +383,9 @@ function AiRoleCell({
           </p>
         </div>
         <Badge variant="outline" className={`w-fit text-xs ${chipClass}`}>
-          {modeMeta.name} mode
+          {t("summary.modeChip", { mode: tTerms(`mode.${mode}.name`) })}
         </Badge>
-        <p className="text-xs text-muted-foreground">
-          {isOperating
-            ? "AI proposes intents; policy gates; same grants as Rules."
-            : aiOff
-              ? "AI muted. Read-only."
-              : "AI proposes; owner / policy gate decides."}
-        </p>
+        <p className="text-xs text-muted-foreground">{t("summary.aiNote")}</p>
       </CardContent>
     </Card>
   );

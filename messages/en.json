@@ -417,27 +417,33 @@
     "venueKind": {
       "cex": {
         "name": "Exchange",
-        "hint": "A balance on an exchange, e.g. Binance or Coinbase."
+        "hint": "A balance on an exchange, e.g. Binance or Coinbase.",
+        "short": "CEX"
       },
       "evm-wallet": {
         "name": "EVM wallet",
-        "hint": "A wallet whose keys you hold, on Ethereum or an L2, e.g. Ledger or MetaMask."
+        "hint": "A wallet whose keys you hold, on Ethereum or an L2, e.g. Ledger or MetaMask.",
+        "short": "EVM"
       },
       "solana-wallet": {
         "name": "Solana wallet",
-        "hint": "A wallet whose keys you hold, on Solana, e.g. Phantom or Solflare."
+        "hint": "A wallet whose keys you hold, on Solana, e.g. Phantom or Solflare.",
+        "short": "SOL"
       },
       "stake-defi": {
         "name": "Staking / DeFi",
-        "hint": "A staked or liquidity position, e.g. Lido or Aave."
+        "hint": "A staked or liquidity position, e.g. Lido or Aave.",
+        "short": "DeFi"
       },
       "xrp-wallet": {
         "name": "XRP wallet",
-        "hint": "A wallet whose keys you hold, on XRPL, e.g. cold storage or Xumm."
+        "hint": "A wallet whose keys you hold, on XRPL, e.g. cold storage or Xumm.",
+        "short": "XRP"
       },
       "dex": {
         "name": "DEX",
-        "hint": "A position on an on-chain exchange, e.g. XMagnetic or Uniswap."
+        "hint": "A position on an on-chain exchange, e.g. XMagnetic or Uniswap.",
+        "short": "DEX"
       }
     },
     "positionType": {
@@ -457,7 +463,76 @@
         "name": "Vault",
         "hint": "A share in a yield vault (e.g. Yearn, Beefy)."
       }
-    }
+    },
+    "mode": {
+      "observe": {
+        "name": "Observe",
+        "note": "Look and read. House does not trade in any mode."
+      },
+      "advise": {
+        "name": "Advise",
+        "note": "Advice is shown. The mode is stored, but nothing acts on it yet."
+      },
+      "confirm": {
+        "name": "Confirm",
+        "note": "Not built yet."
+      },
+      "rules": {
+        "name": "Rules",
+        "note": "Not built yet."
+      },
+      "house": {
+        "name": "House",
+        "note": "Not built yet."
+      }
+    },
+    "dryPowder": {
+      "above-target": {
+        "label": "Above target",
+        "note": "Something to use. Ready for a good trade."
+      },
+      "at-target": {
+        "label": "At target",
+        "note": "Healthy. The cushion sits at the line."
+      },
+      "above-floor": {
+        "label": "Above floor",
+        "note": "Below target but above the floor."
+      },
+      "below-floor": {
+        "label": "Below floor",
+        "note": "Outside the principle. Move toward stablecoins."
+      },
+      "critical": {
+        "label": "Critical",
+        "note": "Take risk down. The stable category is under the critical line."
+      }
+    },
+    "assetLine": {
+      "BTC": "Bitcoin · blue-chip reserve asset",
+      "ETH": "Ethereum · dominant smart-contract platform",
+      "SOL": "Solana · high-throughput L1",
+      "XRP": "XRP · institutional payments network",
+      "XLM": "Stellar Lumens · cross-border payments",
+      "FLR": "Flare · on-chain oracle ecosystem",
+      "USDC": "USD Coin · fiat-backed stablecoin",
+      "USDT": "Tether · fiat-backed stablecoin",
+      "RLUSD": "Ripple USD · fiat-backed stablecoin",
+      "DAI": "DAI · crypto-collateralized stablecoin",
+      "FRAX": "FRAX · partially-algorithmic stablecoin",
+      "stETH": "Lido Staked ETH · yield-bearing liquid staking",
+      "rETH": "Rocket Pool ETH · decentralized liquid staking",
+      "cbETH": "Coinbase Wrapped ETH · institutional staking",
+      "WBTC": "Wrapped Bitcoin · ERC-20 BTC representation",
+      "ARB": "Arbitrum · leading Ethereum L2",
+      "OP": "Optimism · Ethereum L2 rollup",
+      "AVAX": "Avalanche · high-speed L1 with subnets",
+      "UNI": "Uniswap · leading DEX governance",
+      "AAVE": "Aave · leading lending protocol",
+      "LDO": "Lido DAO · liquid staking governance",
+      "DOGE": "Dogecoin · speculative meme asset"
+    },
+    "assetLineOther": "{asset} · digital asset"
   },
   "wallets": {
     "optional": "(optional)",
@@ -582,6 +657,178 @@
       "chooseAnother": "Choose another structure",
       "structureIs": "Structure:",
       "changeStructure": "Change structure"
+    }
+  },
+  "portfolio": {
+    "summaryLabel": "Portfolio summary",
+    "summary": {
+      "dryPowder": "Dry powder",
+      "dryPowderAria": "Dry powder {value}, {status}",
+      "nav": "Net asset value",
+      "navAria": "Net asset value {value} {currency}",
+      "bookCurrency": "{currency} book currency",
+      "positions": "Positions",
+      "positionsAria": "{count, plural, one {# position} other {# positions}}",
+      "positionsNote": "Distinct assets held across all categories.",
+      "ai": "AI",
+      "aiNone": "No AI",
+      "aiInfoAria": "What does the AI field mean?",
+      "aiInfo": "House has no AI yet. The advice is calculated from fixed rules, and House does not trade. No trade key is connected and no policy engine is wired in.",
+      "aiNote": "The AI is not built yet. The advice comes from fixed rules.",
+      "halted": "Halted",
+      "killSwitch": "Kill switch: not built yet",
+      "haltedNote": "House does not trade. The kill switch is not built yet.",
+      "modeChip": "Mode: {mode}"
+    },
+    "header": {
+      "modeChip": "Mode: {mode}",
+      "modeChipAria": "Operating mode: {mode}",
+      "halted": "Halted",
+      "haltedAria": "Halted. The kill switch is not built yet.",
+      "aiNone": "No AI",
+      "aiAria": "AI: not built yet"
+    },
+    "pie": {
+      "title": "House Asset Allocation",
+      "live": "Live",
+      "description": "Three rings. The inner one shows the four categories (Stable to Aggressive), the middle one each asset held, and the outer one where each asset is held. Hover an info-card around the pie to open its detail; hover a slice to see its figures.",
+      "centreWord": "bankroll",
+      "clearPin": "Clear pin",
+      "clearPinAria": "Clear pinned slice",
+      "nav": "NAV",
+      "navAria": "Net asset value {value} {currency}",
+      "unpricedOne": "<strong>Net asset value leaves out {count} asset with no price source:</strong> <code>{assets}</code>. Its value is unknown, so it is left out of the net asset value, the category weights and the dry powder.",
+      "unpricedOther": "<strong>Net asset value leaves out {count} assets with no price source:</strong> <code>{assets}</code>. Their values are unknown, so they are left out of the net asset value, the category weights and the dry powder."
+    },
+    "tip": {
+      "ofNav": "of nav",
+      "value": "value",
+      "share": "share",
+      "weight": "weight",
+      "venue": "venue",
+      "asset": "asset",
+      "navContribution": "nav contribution",
+      "ofAsset": "{currency} · {share} of {asset}",
+      "parentOfVenue": "parent: {asset} · {category} sleeve",
+      "ofCategory": "{share} of {category}",
+      "moreVenues": "+{count} more — see info-card.",
+      "moreAssets": "+{count} more — see info-cards.",
+      "assetCount": "{count, plural, one {# asset} other {# assets}}"
+    },
+    "card": {
+      "aria": "{asset} slice — {weight} percent of net asset value",
+      "moreVenues": "+{count} more · {kind}",
+      "advisoryOnly": "{currency} · advisory only"
+    },
+    "empty": {
+      "title": "No positions yet",
+      "unpricedTitle": "Nothing to value yet",
+      "description": "The three-ring donut — categories, assets, venues — will appear here",
+      "whenPriced": "once a price source covers the holdings.",
+      "whenAdded": "once positions are added. Each asset will get its own info-card around the pie.",
+      "body": "The trust has no holdings. Once positions are added, the three-ring pie chart will appear here as the main overview: inner categories, middle assets, outer venues. Each asset in the middle ring will get its own info-card around the pie.",
+      "bodyNamed": "The trust “{name}” has no holdings. Once positions are added, the three-ring pie chart will appear here as the main overview: inner categories, middle assets, outer venues. Each asset in the middle ring will get its own info-card around the pie.",
+      "unpricedOne": "The trust holds {assets}, but no price source covers it, so there is no value to chart. The holding is listed below.",
+      "unpricedOther": "The trust holds {assets}, but no price source covers them, so there is no value to chart. The holdings are listed below."
+    },
+    "panel": {
+      "title": "Manage positions",
+      "lead": "Add or remove real holdings.",
+      "positions": "Positions",
+      "loadFailed": "Could not load positions",
+      "noneYet": "No positions yet. Add your first holding below.",
+      "addTitle": "Add position",
+      "add": "Add position",
+      "asset": "Asset",
+      "pickAssetAria": "Manage positions — pick an asset",
+      "quantity": "Quantity",
+      "venueKind": "Venue kind",
+      "venueKindAria": "Manage positions — venue kind",
+      "venueName": "Venue label",
+      "category": "Sleeve",
+      "pickAssetFirst": "Pick an asset to preview",
+      "reset": "Reset trust",
+      "done": "Done",
+      "at": "on",
+      "noPrice": "no price",
+      "removeAria": "Remove {asset} on {venue}",
+      "countWord": "{count, plural, one {position} other {positions}}",
+      "countNavLabel": "· NAV",
+      "countUnpriced": "· excludes {count, plural, one {# asset} other {# assets}} with no price",
+      "toast": {
+        "exists": "Position already exists",
+        "addFailed": "Could not add position",
+        "added": "Position added.",
+        "removeFailed": "Could not remove position",
+        "removed": "Position removed."
+      },
+      "errors": {
+        "pickAsset": "Pick an asset",
+        "enterQuantity": "Enter a quantity",
+        "quantityPositive": "Quantity must be > 0",
+        "enterVenue": "Enter a venue label"
+      }
+    },
+    "overview": {
+      "title": "Portfolio",
+      "lead": "Four categories — Stable to Aggressive. Hover a slice for each asset's share.",
+      "add": "Add positions",
+      "reset": "Reset trust",
+      "resetToastTitle": "Reset trust opens a confirmation dialog.",
+      "resetToastBody": "Deletes the trust and all its positions. You can then set the trust up again.",
+      "loadFailed": "Could not load the portfolio",
+      "loadFailedBody": "The route <code>/api/portfolio</code> returned an error.",
+      "trustGone": "The trust no longer exists."
+    },
+    "position": {
+      "summary": "Position summary",
+      "summaryLine": "<num>{quantity}</num> <id>{asset}</id> held at <b>{venue}</b> <muted>({kind})</muted>",
+      "costBasis": "Cost basis",
+      "perUnitShort": "/ unit",
+      "parValue": "Par value",
+      "noEntryPrice": "No entry price recorded",
+      "totalShort": "total",
+      "current": "Current valuation",
+      "noPrice": "No price",
+      "unpricedNote": "Left out of NAV — value unknown",
+      "unrealized": "Unrealized P&L",
+      "tooltipCost": "Cost basis",
+      "tooltipCurrent": "Current value",
+      "weight": "Portfolio weight",
+      "commentary": "Market commentary",
+      "commentaryNote": "Market commentary and news for {name} are not built yet.",
+      "noneYet": "No positions yet."
+    },
+    "price": {
+      "source": {
+        "ftso": "Flare FTSO (on-chain)",
+        "ccxt": "Exchange (CCXT)",
+        "coingecko": "CoinGecko",
+        "reference-fallback": "Reference (live down)",
+        "reference-prices-v0": "Reference price",
+        "unpriced": "No price source"
+      },
+      "realtime": "Real-time prices",
+      "updatedAt": "· updated {time}",
+      "connecting": "· connecting…",
+      "unpricedBadge": "Unpriced",
+      "unpricedAria": "Unpriced — {count, plural, one {# held asset} other {# held assets}} with no price source, left out of the net asset value",
+      "unpricedOne": "<strong>{count} held asset has no price source:</strong> <code>{assets}</code>. Its value is unknown, so it is left out of the net asset value and out of every weight. The allocation shown covers only the rest of the book.",
+      "unpricedOther": "<strong>{count} held assets have no price source:</strong> <code>{assets}</code>. Their values are unknown, so they are left out of the net asset value and out of every weight. The allocation shown covers only the rest of the book.",
+      "fallbackBadge": "Fallback prices",
+      "fallbackAria": "Price source: all sources down — using reference prices",
+      "fallbackBody": "<strong>All live price sources are down.</strong> The net asset value is computed from hardcoded reference prices (Oct 2026 values). Prices may be significantly stale — verify before acting.",
+      "partialBadge": "Partial fallback",
+      "partialAria": "Price source: partial fallback — {count, plural, one {# asset} other {# assets}} on reference prices",
+      "partialOne": "<strong>{count} asset using reference prices.</strong> All live sources failed for this asset — its value is computed from hardcoded Oct 2026 values. Other assets are live. Sources active: {sources}.",
+      "partialOther": "<strong>{count} assets using reference prices.</strong> All live sources failed for those assets — their value is computed from hardcoded Oct 2026 values. Other assets are live. Sources active: {sources}.",
+      "divergenceBadge": "Price divergence",
+      "divergenceAria": "Price divergence warning — {count, plural, one {# asset} other {# assets}} with >2% source disagreement",
+      "divergenceOne": "<strong>{count} asset with >2% price divergence</strong> between FTSO, CCXT, and CoinGecko. The net asset value uses the primary source, but the disagreement suggests market dislocation or a feed issue. Investigate before acting.",
+      "divergenceOther": "<strong>{count} assets with >2% price divergence</strong> between FTSO, CCXT, and CoinGecko. The net asset value uses the primary source, but the disagreement suggests market dislocation or a feed issue. Investigate before acting.",
+      "liveBadge": "Live",
+      "liveAria": "Price source: live — {count, plural, one {# source} other {# sources}} active",
+      "liveBody": "<strong>All prices live.</strong> Sources active: {sources}. The net asset value follows the live market."
     }
   }
 }
