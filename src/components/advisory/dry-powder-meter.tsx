@@ -8,6 +8,7 @@ import { Snowflake } from "lucide-react";
 import type { DryPowderMeterProps } from "./types";
 import { useFormat } from "@/hooks/use-format";
 import type { AdvisoryOpinion } from "@/server/domain/advisory";
+import { useTranslations } from "next-intl";
 
 /**
  * DryPowderMeter — the visual dry-powder-discipline meter.
@@ -36,41 +37,39 @@ import type { AdvisoryOpinion } from "@/server/domain/advisory";
 const STATUS_META: Record<
   AdvisoryOpinion["dryPowderStatus"],
   {
-    label: string;
     chip: string;
     bar: string;
-    note: string;
   }
 > = {
   "above-target": {
-    label: "Above target",
+
     chip: "bg-allow/15 text-allow-foreground border-allow/40",
     bar: "bg-allow/70",
-    note: "Deployable cushion. Ready for a good trade.",
+
   },
   "at-target": {
-    label: "At target",
+
     chip: "bg-allow/15 text-allow-foreground border-allow/40",
     bar: "bg-allow/70",
-    note: "Healthy. Cushion at the discipline line.",
+
   },
   "above-floor": {
-    label: "Above floor",
+
     chip: "bg-allow/15 text-allow-foreground border-allow/40",
     bar: "bg-allow/70",
-    note: "Below target but above the 30% floor.",
+
   },
   "below-floor": {
-    label: "Below floor",
+
     chip: "bg-warn/15 text-warn-foreground border-warn/40",
     bar: "bg-warn/70",
-    note: "Outside principle. Trim toward stables.",
+
   },
   critical: {
-    label: "Critical",
+
     chip: "bg-reject/15 text-reject-foreground border-reject/40",
     bar: "bg-reject/70",
-    note: "Force de-risk. Stable sleeve under the critical line.",
+
   },
 };
 
@@ -81,6 +80,8 @@ export function DryPowderMeter({
 }: DryPowderMeterProps) {
   const meta = STATUS_META[dryPowderStatus];
   const fmt = useFormat();
+  const t = useTranslations("advisory");
+  const tTerms = useTranslations("terms");
   const dryPct = dryPowderBps / 100; // 0..100
 
   // Markers for the three principle thresholds. We anchor them to the
@@ -104,22 +105,20 @@ export function DryPowderMeter({
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="text-muted-foreground">
             <Snowflake className="size-3" aria-hidden />
-            dry powder
+            {t("dryPowder.badge")}
           </Badge>
           <Badge variant="outline" className={`gap-1 ${meta.chip}`}>
-            {meta.label}
+            {tTerms(`dryPowder.${dryPowderStatus}.label`)}
           </Badge>
         </div>
         <h3
           id="dry-powder-title"
           className="font-serif text-2xl font-bold tracking-tight"
         >
-          Tør krudt — always ready for a good trade
+          {t("dryPowder.title")}
         </h3>
         <p className="text-sm text-muted-foreground">
-          {meta.note} The stable sleeve is the bankroll&apos;s cushion: it is
-          the powder the House deploys when a regime change or an opportunity
-          arrives.
+          {tTerms(`dryPowder.${dryPowderStatus}.note`)} {t("dryPowder.cushion")}
         </p>
         <Separator className="house-hairline" />
       </CardHeader>
@@ -128,34 +127,36 @@ export function DryPowderMeter({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-1">
             <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Current dry powder
+              {t("dryPowder.current")}
             </span>
             <p className="font-serif text-6xl font-bold tracking-tight house-num text-primary">
               {fmt.decimal(dryPct, { minDecimals: 2, maxDecimals: 2 })}
               <span className="ml-1 text-2xl text-muted-foreground">%</span>
             </p>
             <p className="text-xs text-muted-foreground">
-              <span className="house-num">{fmt.decimal(dryPowderBps, { maxDecimals: 0 })}</span>{"\u00a0"}bps of NAV in
-              the stable sleeve.
+              {t.rich("dryPowder.bpsOfNav", {
+                value: fmt.decimal(dryPowderBps, { maxDecimals: 0 }),
+                bps: (chunks) => <span className="house-num">{chunks}</span>,
+              })}
             </p>
           </div>
 
           <div className="flex flex-col gap-2 sm:items-end">
             <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
               <span>
-                critical{" "}
+                {t("dryPowder.critical")}{" "}
                 <span className="house-num text-reject-foreground">
                   {fmt.bps(principles.dryPowderCriticalBps, { decimals: 0 })}
                 </span>
               </span>
               <span>
-                floor{" "}
+                {t("dryPowder.floor")}{" "}
                 <span className="house-num text-warn-foreground">
                   {fmt.bps(principles.dryPowderFloorBps, { decimals: 0 })}
                 </span>
               </span>
               <span>
-                target{" "}
+                {t("dryPowder.target")}{" "}
                 <span className="house-num text-allow-foreground">
                   {fmt.bps(principles.dryPowderTargetBps, { decimals: 0 })}
                 </span>
@@ -178,19 +179,28 @@ export function DryPowderMeter({
             <Marker
               pct={criticalPct}
               tone="reject"
-              label={`critical ${fmt.bps(principles.dryPowderCriticalBps, { decimals: 0 })}`}
+              label={t("dryPowder.marker", {
+                label: t("dryPowder.critical"),
+                value: fmt.bps(principles.dryPowderCriticalBps, { decimals: 0 }),
+              })}
             />
             {/* Marker: floor. */}
             <Marker
               pct={floorPct}
               tone="warn"
-              label={`floor ${fmt.bps(principles.dryPowderFloorBps, { decimals: 0 })}`}
+              label={t("dryPowder.marker", {
+                label: t("dryPowder.floor"),
+                value: fmt.bps(principles.dryPowderFloorBps, { decimals: 0 }),
+              })}
             />
             {/* Marker: target. */}
             <Marker
               pct={targetPct}
               tone="allow"
-              label={`target ${fmt.bps(principles.dryPowderTargetBps, { decimals: 0 })}`}
+              label={t("dryPowder.marker", {
+                label: t("dryPowder.target"),
+                value: fmt.bps(principles.dryPowderTargetBps, { decimals: 0 }),
+              })}
             />
           </div>
           {/* Scale labels under the bar. */}
@@ -201,9 +211,9 @@ export function DryPowderMeter({
         </div>
 
         <p className="mt-4 text-xs text-muted-foreground">
-          The bar is clamped to {fmt.percent(barMax, { decimals: 0 })} so the three principle markers stay
-          legible. Values above {fmt.percent(barMax, { decimals: 0 })} collapse to the right edge; the
-          numeric readout above is the source of truth.
+          {t("dryPowder.scaleNote", {
+            max: fmt.percent(barMax, { decimals: 0 }),
+          })}
         </p>
       </CardContent>
     </Card>

@@ -35,7 +35,7 @@ const DEAD = [
  * Screens still waiting for their texts. The list gets shorter with every
  * step of phase 0c and is empty when the phase is done.
  */
-const NOT_YET = ["components/house/", "components/advisory/"];
+const NOT_YET = ["components/house/"];
 
 /** The building blocks from the component library (shadcn/ui). */
 const LIBRARY = "components/ui/";

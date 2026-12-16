@@ -830,5 +830,150 @@
       "liveAria": "Price source: live — {count, plural, one {# source} other {# sources}} active",
       "liveBody": "<strong>All prices live.</strong> Sources active: {sources}. The net asset value follows the live market."
     }
+  },
+  "advisory": {
+    "dashboard": {
+      "loadFailed": "Could not load the advisory opinion",
+      "loadFailedBody": "The route <code>/api/advisory</code> returned an error.",
+      "loadFailedNote": "The advisory tab cannot be shown without this data."
+    },
+    "regime": {
+      "label": {
+        "bull": "Bull",
+        "bear": "Bear",
+        "ranging": "Ranging",
+        "transitional": "Transitional"
+      },
+      "titleSuffix": "regime",
+      "observed": "regime · observed",
+      "confidence": "confidence",
+      "posture": {
+        "bull": "Tilt toward balanced / aggressive; reduce dry powder toward the 30% floor.",
+        "bear": "Protective. Raise dry powder above the floor; keep conservative blue-chips only.",
+        "ranging": "Harvest yield; hold neutral posture and let the stable sleeve carry.",
+        "transitional": "Turning point. Hold cushion; do not commit until signals agree."
+      },
+      "direction": {
+        "bull": "bull",
+        "bear": "bear",
+        "neutral": "neutral"
+      },
+      "evidence": "Signal evidence ({count})",
+      "weight": "weight"
+    },
+    "snapshot": {
+      "label": "Bankroll snapshot",
+      "nav": "Net asset value",
+      "markToBook": "mark-to-book",
+      "navNote": "In the book currency. The sum of quantity × price for each position.",
+      "edge": "House edge",
+      "edgeInfoAria": "What is the house edge?",
+      "edgeInfo": "A sum with fixed assumptions: each category is given a set number of points per rebalance, weighted by the category's share of the portfolio. Compared with the {target} bps target (“stable profit”). It is an assumption, not a return to expect.",
+      "edgeAt": "At target.",
+      "edgeAbove": "Above target.",
+      "edgeBelow": "Below target — review posture.",
+      "mode": "Operating mode",
+      "modeQualifier": "foundation",
+      "modeDetail": "Read-only. No execution path. Trade keys not yet connected.",
+      "halted": "Halted. The kill switch is not built yet."
+    },
+    "dryPowder": {
+      "badge": "dry powder",
+      "title": "Tør krudt — always ready for a good trade",
+      "cushion": "The stable category is the portfolio's cushion: the money to use when the market turns or an opportunity shows.",
+      "current": "Current dry powder",
+      "bpsOfNav": "<bps>{value}</bps> bps of net asset value, held in the stable category.",
+      "critical": "critical",
+      "floor": "floor",
+      "target": "target",
+      "marker": "{label} {value}",
+      "scaleNote": "The bar is clamped to {max} so the three principle markers stay legible. Values above {max} collapse to the right edge; the numeric readout above is the source of truth."
+    },
+    "sleeves": {
+      "title": "Sleeve allocation",
+      "lead": "Four sleeves, low to high risk. Current against the regime posture's target. The stable sleeve carries the dry powder; the aggressive sleeve is capped in v1.",
+      "current": "current",
+      "target": "target",
+      "driftUnder": "under target — add",
+      "driftOver": "over target — reduce",
+      "driftAt": "at target",
+      "floor": "floor",
+      "cap": "cap",
+      "floorInfo": "Hard floor. Below this is a breach of the dry-powder principle.",
+      "capInfo": "v1 cap. Above this is a soft breach — the owner should trim the sleeve at the next rebalance.",
+      "assetsHeld": "assets held",
+      "none": "no positions in this sleeve"
+    },
+    "advice": {
+      "action": {
+        "add": {
+          "label": "Add",
+          "line": "Increase allocation to"
+        },
+        "reduce": {
+          "label": "Reduce",
+          "line": "Reduce allocation to"
+        },
+        "hold": {
+          "label": "Hold",
+          "line": "Maintain current allocation to"
+        },
+        "exit": {
+          "label": "Exit",
+          "line": "Divest entirely from"
+        }
+      },
+      "sleeveLine": "{asset} · {category} sleeve",
+      "noteLabel": "Why this advice",
+      "note": {
+        "add": "{name} is {current} of the portfolio, below the target of {target} for the {category} category. {reason} The advice is to increase the position by {delta} ({notional} {currency}), bringing the share inside the mandate's target band. The advice is calculated from fixed rules. No policy engine has checked it, and House does not trade.",
+        "reduce": "{name} has grown to {current} of the portfolio, above the target of {target}. {reason} The advice is to reduce the position by {delta} ({notional} {currency}), bringing it back into the category's target band. The advice is calculated from fixed rules. No policy engine has checked it, and House does not trade.",
+        "hold": "{name} stands at {current}, inside the target band for the {category} category. {reason} No change is advised right now. The advice is calculated from fixed rules, and House does not trade.",
+        "exit": "{name} is advised closed entirely. {reason} The advice is to leave the position ({notional} {currency}). The advice is calculated from fixed rules. No policy engine has checked it, and House does not trade."
+      },
+      "recommendation": "Recommendation",
+      "line": "{verb} {name} by <num>{delta}</num> <muted>({notional} {currency})</muted>",
+      "current": "Current allocation",
+      "target": "Target allocation",
+      "adjustment": "Weight adjustment",
+      "rationale": "Engine rationale",
+      "context": "Market context",
+      "contextNote": "Market context and news for {name} are not built yet.",
+      "none": "No allocation advice available."
+    },
+    "opportunities": {
+      "badge": "opportunities",
+      "within": "within principles",
+      "title": "Opportunities",
+      "lead": "Proposals within the principles. They are calculated from fixed rules; no policy engine has checked them, and they cannot be carried out in House. Review them and decide yourself.",
+      "window": {
+        "now": "now",
+        "this-week": "this week",
+        "this-month": "this month"
+      },
+      "edge": "assumed edge",
+      "confidence": "confidence"
+    },
+    "warnings": {
+      "badge": "outside principles",
+      "title": "Warnings",
+      "lead": "Actions OUTSIDE principles. The owner SHOULD reject whatever the warning flags. Critical warnings mean force-de-risk; warn means a soft breach recoverable at the next rebalance; info means something is worth surfacing but not a breach.",
+      "severity": {
+        "info": "info",
+        "warn": "warn",
+        "critical": "critical"
+      },
+      "countWord": {
+        "info": "info",
+        "warn": "warnings",
+        "critical": "critical"
+      },
+      "remediation": "Remediation",
+      "code": "code"
+    },
+    "summary": {
+      "label": "Bottom line",
+      "asOf": "as of"
+    }
   }
 }

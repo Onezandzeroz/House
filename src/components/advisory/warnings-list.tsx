@@ -7,6 +7,7 @@ import { AlertTriangle, AlertCircle, Info } from "lucide-react";
 
 import type { WarningsListProps } from "./types";
 import type { Warning } from "@/server/domain/advisory";
+import { useTranslations } from "next-intl";
 
 /**
  * WarningsList — outside-principles proposals.
@@ -32,41 +33,34 @@ import type { Warning } from "@/server/domain/advisory";
 const SEVERITY_META: Record<
   Warning["severity"],
   {
-    label: string;
     chip: string;
     border: string; // left-border accent
     icon: React.ComponentType<{ className?: string }>;
     iconClass: string;
-    remediationLabel: string;
   }
 > = {
   info: {
-    label: "info",
     chip: "bg-muted text-muted-foreground border-border",
     border: "border-l-border",
     icon: Info,
     iconClass: "text-muted-foreground",
-    remediationLabel: "Note",
   },
   warn: {
-    label: "warn",
     chip: "bg-warn/15 text-warn-foreground border-warn/40",
     border: "border-l-warn/60",
     icon: AlertCircle,
     iconClass: "text-warn-foreground",
-    remediationLabel: "Remediation",
   },
   critical: {
-    label: "critical",
     chip: "bg-reject/15 text-reject-foreground border-reject/40",
     border: "border-l-reject",
     icon: AlertTriangle,
     iconClass: "text-reject-foreground",
-    remediationLabel: "Remediation",
   },
 };
 
 export function WarningsList({ warnings }: WarningsListProps) {
+  const t = useTranslations("advisory");
   if (warnings.length === 0) return null;
 
   // Sort so critical warnings land first — the owner sees the worst
@@ -95,14 +89,14 @@ export function WarningsList({ warnings }: WarningsListProps) {
       <CardHeader className="gap-3 p-6">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="text-muted-foreground">
-            outside principles
+            {t("warnings.badge")}
           </Badge>
           {criticalCount > 0 && (
             <Badge
               variant="outline"
               className="bg-reject/15 text-reject-foreground border-reject/40"
             >
-              <span className="house-num">{criticalCount}</span> critical
+              <span className="house-num">{criticalCount}</span> {t("warnings.countWord.critical")}
             </Badge>
           )}
           {warnCount > 0 && (
@@ -110,7 +104,7 @@ export function WarningsList({ warnings }: WarningsListProps) {
               variant="outline"
               className="bg-warn/15 text-warn-foreground border-warn/40"
             >
-              <span className="house-num">{warnCount}</span> warn
+              <span className="house-num">{warnCount}</span> {t("warnings.countWord.warn")}
             </Badge>
           )}
           {infoCount > 0 && (
@@ -118,7 +112,7 @@ export function WarningsList({ warnings }: WarningsListProps) {
               variant="outline"
               className="bg-muted text-muted-foreground border-border"
             >
-              <span className="house-num">{infoCount}</span> info
+              <span className="house-num">{infoCount}</span> {t("warnings.countWord.info")}
             </Badge>
           )}
         </div>
@@ -126,14 +120,9 @@ export function WarningsList({ warnings }: WarningsListProps) {
           id="warnings-title"
           className="font-serif text-2xl font-bold tracking-tight"
         >
-          Warnings
+          {t("warnings.title")}
         </CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Actions OUTSIDE principles. The owner SHOULD reject whatever the
-          warning flags. Critical warnings mean force-de-risk; warn means a
-          soft breach recoverable at the next rebalance; info means
-          something is worth surfacing but not a breach.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("warnings.lead")}</p>
         <Separator className="house-hairline" />
       </CardHeader>
 
@@ -162,7 +151,7 @@ export function WarningsList({ warnings }: WarningsListProps) {
                       variant="outline"
                       className={`text-xs ${meta.chip}`}
                     >
-                      {meta.label}
+                      {t(`warnings.severity.${w.severity}`)}
                     </Badge>
                   </header>
 
@@ -172,13 +161,13 @@ export function WarningsList({ warnings }: WarningsListProps) {
 
                   <footer className="mt-auto rounded-md border border-border/40 bg-muted/40 p-3">
                     <div className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                      {meta.remediationLabel}
+                      {t("warnings.remediation")}
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                       {w.remediation}
                     </p>
                     <p className="mt-2 text-xs font-mono text-muted-foreground">
-                      code: <span className="house-num">{w.code}</span>
+                      {t("warnings.code")}: <span className="house-num">{w.code}</span>
                     </p>
                   </footer>
                 </article>

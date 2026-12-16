@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AlertCircle } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -65,6 +66,7 @@ type LoadState =
 
 export function AdvisoryDashboard() {
   const [state, setState] = useState<LoadState>({ kind: "loading" });
+  const t = useTranslations("advisory");
 
   useEffect(() => {
     let cancelled = false;
@@ -100,17 +102,15 @@ export function AdvisoryDashboard() {
     return (
       <Alert variant="destructive">
         <AlertCircle className="size-4" aria-hidden />
-        <AlertTitle>Could not load the advisory opinion</AlertTitle>
+        <AlertTitle>{t("dashboard.loadFailed")}</AlertTitle>
         <AlertDescription>
           <p>
-            The BFF route <code>/api/advisory</code> returned an error.
+            {t.rich("dashboard.loadFailedBody", {
+              code: (chunks) => <code>{chunks}</code>,
+            })}
           </p>
           <p className="mt-1 font-mono text-xs">{state.message}</p>
-          <p className="mt-2 text-xs">
-            This is the only user-visible route. If the advisory engine is
-            broken, the dashboard is broken — fix it before any later phase
-            is staffed.
-          </p>
+          <p className="mt-2 text-xs">{t("dashboard.loadFailedNote")}</p>
         </AlertDescription>
       </Alert>
     );

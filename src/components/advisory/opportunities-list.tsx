@@ -9,6 +9,8 @@ import { Sparkles } from "lucide-react";
 import type { OpportunitiesListProps } from "./types";
 import { useFormat } from "@/hooks/use-format";
 import type { Opportunity } from "@/server/domain/advisory";
+import { useTranslations } from "next-intl";
+import { categoryName } from "@/components/portfolio/portfolio-texts";
 
 /**
  * OpportunitiesList — within-principles proposals.
@@ -32,24 +34,26 @@ import type { Opportunity } from "@/server/domain/advisory";
 
 const WINDOW_META: Record<
   Opportunity["window"],
-  { label: string; chip: string }
+  { chip: string }
 > = {
   now: {
-    label: "now",
+
     chip: "bg-reject/10 text-reject-foreground border-reject/40",
   },
   "this-week": {
-    label: "this week",
+
     chip: "bg-warn/10 text-warn-foreground border-warn/40",
   },
   "this-month": {
-    label: "this month",
+
     chip: "bg-muted text-muted-foreground border-border",
   },
 };
 
 export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
   const fmt = useFormat();
+  const t = useTranslations("advisory");
+  const tTerms = useTranslations("terms");
   if (opportunities.length === 0) return null;
 
   return (
@@ -62,26 +66,22 @@ export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="text-muted-foreground">
             <Sparkles className="size-3" aria-hidden />
-            opportunities
+            {t("opportunities.badge")}
           </Badge>
           <Badge
             variant="outline"
             className="bg-allow/10 text-allow-foreground border-allow/40"
           >
-            <span className="house-num">{opportunities.length}</span> within principles
+            <span className="house-num">{opportunities.length}</span> {t("opportunities.within")}
           </Badge>
         </div>
         <CardTitle
           id="opportunities-title"
           className="font-serif text-2xl font-bold tracking-tight"
         >
-          Opportunities
+          {t("opportunities.title")}
         </CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Within-principles proposals. Each one the policy gate would accept,
-          subject to the normal checks. Review and decide — these are not
-          executable yet.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("opportunities.lead")}</p>
         <Separator className="house-hairline" />
       </CardHeader>
 
@@ -109,7 +109,7 @@ export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
                           variant="outline"
                           className={`text-xs ${win.chip}`}
                         >
-                          {win.label}
+                          {t(`opportunities.window.${opp.window}`)}
                         </Badge>
                         {opp.assetId && (
                           <Badge
@@ -132,14 +132,14 @@ export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
                                     : "bg-reject/10 text-reject-foreground border-reject/40"
                             }`}
                           >
-                            {opp.riskCategory}
+                            {categoryName(tTerms, opp.riskCategory)}
                           </Badge>
                         )}
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-0.5">
                       <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                        expected edge
+                        {t("opportunities.edge")}
                       </span>
                       <p className="font-serif text-2xl font-bold tracking-tight house-num text-allow-foreground">
                         +{fmt.decimal(opp.expectedEdgeBps, { maxDecimals: 0 })}
@@ -156,7 +156,7 @@ export function OpportunitiesList({ opportunities }: OpportunitiesListProps) {
 
                   <footer className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between text-xs uppercase tracking-widest text-muted-foreground">
-                      <span>confidence</span>
+                      <span>{t("opportunities.confidence")}</span>
                       <span className="house-num text-foreground">
                         {fmt.percent(confPct, { decimals: 0 })}
                       </span>

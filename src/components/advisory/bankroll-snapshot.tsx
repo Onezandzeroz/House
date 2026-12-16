@@ -12,6 +12,7 @@ import { Info, ShieldCheck, ShieldAlert } from "lucide-react";
 
 import type { BankrollSnapshotProps } from "./types";
 import { useFormat } from "@/hooks/use-format";
+import { useTranslations } from "next-intl";
 
 /**
  * BankrollSnapshot — three small cards in a row at the top of the
@@ -39,16 +40,9 @@ import { useFormat } from "@/hooks/use-format";
  * stay short so the dry-powder meter below is the visual anchor.
  */
 
-// The foundation API does not yet expose a `mode` field. v0 hardcodes
-// the mode to "Observe (foundation)" because the demo book is in
-// Advise but the UI's role in v0 is still observation-only — no
-// execution path exists. When /api/foundation surfaces a mode, the
-// snapshot reads it from the foundation payload.
-const FOUNDATION_MODE = {
-  name: "Observe",
-  qualifier: "foundation",
-  detail: "Read-only. No execution path. Trade keys not yet connected.",
-};
+// The mode card shows the mode this screen is written for: Observe. The
+// advisory route does not say which mode the trust is in, so the card
+// does not read it from the trust (a known gap, in the interface plan).
 
 export function BankrollSnapshot({
   nav,
@@ -59,6 +53,8 @@ export function BankrollSnapshot({
   // Edge vs the "stable profit" target. Above-target = healthy
   // (emerald); at-target ± 10 bps = healthy; below = warn (amber).
   const fmt = useFormat();
+  const t = useTranslations("advisory");
+  const tTerms = useTranslations("terms");
   const targetEdge = principles.targetHouseEdgeBps;
   const edgeDelta = houseEdgeBps - targetEdge;
   const edgeHealthy =
@@ -72,7 +68,7 @@ export function BankrollSnapshot({
 
   return (
     <section
-      aria-label="Bankroll snapshot"
+      aria-label={t("snapshot.label")}
       className="grid grid-cols-1 gap-4 md:grid-cols-3"
     >
       {/* NAV card. */}
@@ -86,20 +82,20 @@ export function BankrollSnapshot({
               id="snapshot-nav-label"
               className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
             >
-              Net asset value
+              {t("snapshot.nav")}
             </span>
             <Badge
               variant="outline"
               className="border-border bg-muted text-xs text-muted-foreground"
             >
-              mark-to-book
+              {t("snapshot.markToBook")}
             </Badge>
           </div>
           <p className="font-serif text-4xl font-semibold tracking-tight house-num text-primary">
             {fmt.money(nav)}
           </p>
           <p className="text-xs text-muted-foreground">
-            Book currency. Sum of position quantity × reference mark.
+            {t("snapshot.navNote")}
           </p>
         </CardContent>
       </Card>
@@ -115,7 +111,7 @@ export function BankrollSnapshot({
               id="snapshot-edge-label"
               className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
             >
-              House edge
+              {t("snapshot.edge")}
             </span>
             <TooltipProvider delayDuration={200}>
               <Tooltip>
@@ -123,16 +119,14 @@ export function BankrollSnapshot({
                   <button
                     type="button"
                     className="text-muted-foreground transition-colors hover:text-foreground"
-                    aria-label="What is the house edge?"
+                    aria-label={t("snapshot.edgeInfoAria")}
                   >
                     <Info className="size-3.5" aria-hidden />
                   </button>
                 </TooltipTrigger>
                 <TooltipContent side="bottom" className="max-w-[16rem]">
                   <p className="text-xs leading-relaxed">
-                    Expected growth per rebalance cycle, weighted by sleeve
-                    weight. Compared against the {targetEdge} bps target
-                    (&ldquo;stable profit&rdquo;).
+                    {t("snapshot.edgeInfo", { target: targetEdge })}
                   </p>
                 </TooltipContent>
               </Tooltip>
@@ -143,9 +137,9 @@ export function BankrollSnapshot({
             <span className="ml-1 text-base text-muted-foreground">bps</span>
           </p>
           <p className="text-xs text-muted-foreground">
-            {edgeHealthy && "At target posture."}
-            {edgeAbove && "Above target — tilt is paying."}
-            {!edgeHealthy && !edgeAbove && "Below target — review posture."}
+            {edgeHealthy && t("snapshot.edgeAt")}
+            {edgeAbove && t("snapshot.edgeAbove")}
+            {!edgeHealthy && !edgeAbove && t("snapshot.edgeBelow")}
           </p>
         </CardContent>
       </Card>
@@ -165,7 +159,7 @@ export function BankrollSnapshot({
               id="snapshot-mode-label"
               className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
             >
-              Operating mode
+              {t("snapshot.mode")}
             </span>
             {killSwitchActive ? (
               <ShieldAlert
@@ -180,15 +174,13 @@ export function BankrollSnapshot({
             )}
           </div>
           <p className="font-serif text-4xl font-semibold tracking-tight text-primary">
-            {FOUNDATION_MODE.name}
+            {tTerms("mode.observe.name")}
             <span className="ml-2 text-base text-muted-foreground">
-              ({FOUNDATION_MODE.qualifier})
+              ({t("snapshot.modeQualifier")})
             </span>
           </p>
           <p className="text-xs text-muted-foreground">
-            {killSwitchActive
-              ? "Kill switch active. Trade permission revoked."
-              : FOUNDATION_MODE.detail}
+            {killSwitchActive ? t("snapshot.halted") : t("snapshot.modeDetail")}
           </p>
         </CardContent>
       </Card>

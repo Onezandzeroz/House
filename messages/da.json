@@ -830,5 +830,150 @@
       "liveAria": "Priskilde: live — {count, plural, one {# kilde} other {# kilder}} i brug",
       "liveBody": "<strong>Alle priser er live.</strong> Aktive kilder: {sources}. Porteføljeværdien følger markedet lige nu."
     }
+  },
+  "advisory": {
+    "dashboard": {
+      "loadFailed": "Kunne ikke hente rådgivningen",
+      "loadFailedBody": "Ruten <code>/api/advisory</code> gav en fejl.",
+      "loadFailedNote": "Rådfanen kan ikke vises uden disse data."
+    },
+    "regime": {
+      "label": {
+        "bull": "Tyr",
+        "bear": "Bjørn",
+        "ranging": "Sidelæns",
+        "transitional": "Overgang"
+      },
+      "titleSuffix": "marked",
+      "observed": "markedstilstand · observeret",
+      "confidence": "sikkerhed",
+      "posture": {
+        "bull": "Læg vægten mod Balanceret og Aggressiv; bring tør krudt ned mod grænsen på 30 %.",
+        "bear": "Beskyttende. Før tør krudt op over grænsen; behold kun de store, konservative aktiver.",
+        "ranging": "Høst afkast; hold en neutral holdning og lad den stabile kategori bære.",
+        "transitional": "Vendepunkt. Hold puden; vent med at gå ind, indtil signalerne er enige."
+      },
+      "direction": {
+        "bull": "tyr",
+        "bear": "bjørn",
+        "neutral": "neutral"
+      },
+      "evidence": "Signaler ({count})",
+      "weight": "vægt"
+    },
+    "snapshot": {
+      "label": "Øjebliksbillede",
+      "nav": "Porteføljeværdi",
+      "markToBook": "i regnskabsvaluta",
+      "navNote": "I regnskabsvalutaen. Summen af mængde × pris for hver position.",
+      "edge": "Houses fordel",
+      "edgeInfoAria": "Hvad er Houses fordel?",
+      "edgeInfo": "Et regnestykke med faste antagelser: hver kategori har et fast sat antal point pr. genbalancering, vejet med kategoriens andel af porteføljen. Sammenlignet med målet på {target} bps (“stabil profit”). Det er en antagelse, ikke et afkast at forvente.",
+      "edgeAt": "På målet.",
+      "edgeAbove": "Over målet.",
+      "edgeBelow": "Under målet — se på holdningen.",
+      "mode": "Tilstand",
+      "modeQualifier": "grundlag",
+      "modeDetail": "Skærm, ikke handling. House handler ikke, og ingen handelsnøgle er forbundet.",
+      "halted": "Standset. Kill switchen er ikke bygget endnu."
+    },
+    "dryPowder": {
+      "badge": "tør krudt",
+      "title": "Tør krudt — altid parat til en god handel",
+      "cushion": "Den stabile kategori er puden i porteføljen: de penge, der kan bruges, når markedet skifter, eller en mulighed viser sig.",
+      "current": "Tør krudt nu",
+      "bpsOfNav": "<bps>{value}</bps> bps af porteføljeværdien, holdt i den stabile kategori.",
+      "critical": "kritisk",
+      "floor": "grænse",
+      "target": "mål",
+      "marker": "{label} {value}",
+      "scaleNote": "Søjlens skala går til {max}, så de tre mærker kan ses. Værdier over {max} samles ved den højre kant; tallet ovenfor er det, der gælder."
+    },
+    "sleeves": {
+      "title": "Fordeling på kategorier",
+      "lead": "Fire kategorier, fra lav til høj risiko. Nu i forhold til målet for markedstilstandens holdning. Den stabile kategori bærer det tørre krudt; den aggressive er loftet i version 1.",
+      "current": "nu",
+      "target": "mål",
+      "driftUnder": "under målet — tilføj",
+      "driftOver": "over målet — reducér",
+      "driftAt": "på målet",
+      "floor": "grænse",
+      "cap": "loft",
+      "floorInfo": "Hård grænse. Under den er tør-krudt-princippet brudt.",
+      "capInfo": "Loft i version 1. Over det er en blød overskridelse — ejeren bør reducere kategorien ved næste genbalancering.",
+      "assetsHeld": "Aktiver i kategorien",
+      "none": "ingen positioner i denne kategori"
+    },
+    "advice": {
+      "action": {
+        "add": {
+          "label": "Tilføj",
+          "line": "Forøg andelen af"
+        },
+        "reduce": {
+          "label": "Reducér",
+          "line": "Reducér andelen af"
+        },
+        "hold": {
+          "label": "Behold",
+          "line": "Behold den nuværende andel af"
+        },
+        "exit": {
+          "label": "Luk",
+          "line": "Luk hele positionen i"
+        }
+      },
+      "sleeveLine": "{asset} · kategorien {category}",
+      "noteLabel": "Rådets begrundelse",
+      "note": {
+        "add": "{name} udgør {current} af porteføljen, under målet på {target} for kategorien {category}. {reason} Rådet er at forøge positionen med {delta} ({notional} {currency}), så andelen kommer ind i mandatets målband. Rådet er beregnet ud fra faste regler. Ingen policymotor har tjekket det, og House handler ikke.",
+        "reduce": "{name} er vokset til {current} af porteføljen, over målet på {target}. {reason} Rådet er at reducere positionen med {delta} ({notional} {currency}), så den kommer tilbage i kategoriens målband. Rådet er beregnet ud fra faste regler. Ingen policymotor har tjekket det, og House handler ikke.",
+        "hold": "{name} står ved {current}, inden for målbandet for kategorien {category}. {reason} Der anbefales ingen ændring lige nu. Rådet er beregnet ud fra faste regler, og House handler ikke.",
+        "exit": "{name} anbefales lukket helt. {reason} Rådet er at forlade positionen ({notional} {currency}). Rådet er beregnet ud fra faste regler. Ingen policymotor har tjekket det, og House handler ikke."
+      },
+      "recommendation": "Anbefaling",
+      "line": "{verb} {name} med <num>{delta}</num> <muted>({notional} {currency})</muted>",
+      "current": "Andel nu",
+      "target": "Mål",
+      "adjustment": "Ændring",
+      "rationale": "Reglernes begrundelse",
+      "context": "Markedsbaggrund",
+      "contextNote": "Markedsbaggrund og nyheder for {name} er ikke bygget endnu.",
+      "none": "Der er ingen råd at vise."
+    },
+    "opportunities": {
+      "badge": "muligheder",
+      "within": "inden for principperne",
+      "title": "Muligheder",
+      "lead": "Forslag, der ligger inden for principperne. De er beregnet ud fra faste regler; ingen policymotor har tjekket dem, og de kan ikke udføres i House. Se dem igennem og beslut selv.",
+      "window": {
+        "now": "nu",
+        "this-week": "denne uge",
+        "this-month": "denne måned"
+      },
+      "edge": "antaget fordel",
+      "confidence": "sikkerhed"
+    },
+    "warnings": {
+      "badge": "uden for principperne",
+      "title": "Advarsler",
+      "lead": "Handlinger UDEN FOR principperne. Ejeren BØR afvise det, en advarsel peger på. En kritisk advarsel betyder: tag risikoen ned; “advarsel” betyder en blød overskridelse, der kan rettes ved næste genbalancering; “info” betyder noget, der er værd at vide, men ikke en overskridelse.",
+      "severity": {
+        "info": "info",
+        "warn": "advarsel",
+        "critical": "kritisk"
+      },
+      "countWord": {
+        "info": "info",
+        "warn": "advarsler",
+        "critical": "kritiske"
+      },
+      "remediation": "Hvad kan gøres",
+      "code": "kode"
+    },
+    "summary": {
+      "label": "Konklusion",
+      "asOf": "pr."
+    }
   }
 }

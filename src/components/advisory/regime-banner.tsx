@@ -14,6 +14,7 @@ import { ArrowUp, ArrowDown, Minus, ChevronDown } from "lucide-react";
 import type { RegimeBannerProps } from "./types";
 import { useFormat } from "@/hooks/use-format";
 import type { MarketRegime, RegimeSignal } from "@/server/domain/regime";
+import { useTranslations } from "next-intl";
 
 /**
  * RegimeBanner — the hero card at the top of the Advisory Dashboard.
@@ -31,14 +32,8 @@ import type { MarketRegime, RegimeSignal } from "@/server/domain/regime";
  *   - src/server/domain/advisory.ts: AdvisoryOpinion.regime.
  */
 
-// Hardcoded posture sentences per regime — verbatim from the owner
-// direction in Task 6 (paraphrased to English for the technical UI).
-const POSTURE_BY_REGIME: Record<MarketRegime, string> = {
-  bull: "Tilt toward balanced / aggressive; reduce dry powder toward the 30% floor.",
-  bear: "Protective. Raise dry powder above the floor; keep conservative blue-chips only.",
-  ranging: "Harvest yield; hold neutral posture and let the stable sleeve carry.",
-  transitional: "Turning point. Hold cushion; do not commit until signals agree.",
-};
+// The posture sentence of each regime is the owner's direction (Task 6):
+// the texts "advisory.regime.posture.<regime>".
 
 // Regime chip color — emerald for bull, rose for bear, amber for
 // ranging, muted for transitional. Uses the new --allow/--warn/--reject
@@ -46,25 +41,25 @@ const POSTURE_BY_REGIME: Record<MarketRegime, string> = {
 // dashboard.
 const REGIME_CHIP: Record<
   MarketRegime,
-  { label: string; chip: string; ring: string }
+  { chip: string; ring: string }
 > = {
   bull: {
-    label: "Bull",
+
     chip: "bg-allow/15 text-allow-foreground border-allow/40",
     ring: "from-allow/20",
   },
   bear: {
-    label: "Bear",
+
     chip: "bg-reject/15 text-reject-foreground border-reject/40",
     ring: "from-reject/20",
   },
   ranging: {
-    label: "Ranging",
+
     chip: "bg-warn/15 text-warn-foreground border-warn/40",
     ring: "from-warn/20",
   },
   transitional: {
-    label: "Transitional",
+
     chip: "bg-muted text-muted-foreground border-border",
     ring: "from-muted/20",
   },
@@ -72,6 +67,7 @@ const REGIME_CHIP: Record<
 
 // Signal direction chip + icon.
 function DirectionChip({ direction }: { direction: RegimeSignal["direction"] }) {
+  const t = useTranslations("advisory");
   if (direction === "bull") {
     return (
       <Badge
@@ -79,7 +75,7 @@ function DirectionChip({ direction }: { direction: RegimeSignal["direction"] }) 
         className="gap-1 bg-allow/10 text-allow-foreground border-allow/40"
       >
         <ArrowUp className="size-3" aria-hidden />
-        bull
+        {t(`regime.direction.${direction}`)}
       </Badge>
     );
   }
@@ -90,7 +86,7 @@ function DirectionChip({ direction }: { direction: RegimeSignal["direction"] }) 
         className="gap-1 bg-reject/10 text-reject-foreground border-reject/40"
       >
         <ArrowDown className="size-3" aria-hidden />
-        bear
+        {t(`regime.direction.${direction}`)}
       </Badge>
     );
   }
@@ -100,15 +96,17 @@ function DirectionChip({ direction }: { direction: RegimeSignal["direction"] }) 
       className="gap-1 bg-muted text-muted-foreground border-border"
     >
       <Minus className="size-3" aria-hidden />
-      neutral
+      {t(`regime.direction.${direction}`)}
     </Badge>
   );
 }
 
 export function RegimeBanner({ regime }: RegimeBannerProps) {
   const chip = REGIME_CHIP[regime.regime];
-  const posture = POSTURE_BY_REGIME[regime.regime];
   const fmt = useFormat();
+  const t = useTranslations("advisory");
+  const label = t(`regime.label.${regime.regime}`);
+  const posture = t(`regime.posture.${regime.regime}`);
   // Written with its sign: "63 %".
   const confidencePct = fmt.percent(regime.confidence * 100, { decimals: 0 });
   const observedAt =
@@ -130,7 +128,7 @@ export function RegimeBanner({ regime }: RegimeBannerProps) {
       <CardHeader className="relative gap-4 p-6">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="text-muted-foreground">
-            regime · observed
+            {t("regime.observed")}
           </Badge>
           <Badge variant="outline" className="text-muted-foreground">
             <code className="font-mono text-xs">
@@ -145,8 +143,8 @@ export function RegimeBanner({ regime }: RegimeBannerProps) {
               id="regime-banner-title"
               className="font-serif text-5xl font-bold tracking-tight text-primary sm:text-6xl"
             >
-              {chip.label}
-              <span className="text-muted-foreground"> regime</span>
+              {label}
+              <span className="text-muted-foreground"> {t("regime.titleSuffix")}</span>
             </h2>
             <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               {posture}
@@ -158,13 +156,13 @@ export function RegimeBanner({ regime }: RegimeBannerProps) {
               variant="outline"
               className={`${chip.chip} px-3 py-1 text-xs`}
             >
-              {chip.label}
+              {label}
             </Badge>
             <Badge
               variant="outline"
               className="px-3 py-1 text-xs border-border bg-muted text-muted-foreground"
             >
-              confidence{" "}
+              {t("regime.confidence")}{" "}
               <span className="house-num text-foreground">
                 {confidencePct}
               </span>
@@ -192,7 +190,7 @@ export function RegimeBanner({ regime }: RegimeBannerProps) {
               <AccordionTrigger className="text-sm font-medium hover:no-underline">
                 <span className="flex items-center gap-2">
                   <ChevronDown className="size-3.5 text-muted-foreground" />
-                  Signal evidence ({regime.signals.length})
+                  {t("regime.evidence", { count: regime.signals.length })}
                 </span>
               </AccordionTrigger>
               <AccordionContent className="pt-2">
@@ -215,7 +213,7 @@ export function RegimeBanner({ regime }: RegimeBannerProps) {
                       </div>
                       <div className="flex items-center gap-2 sm:flex-col sm:items-end sm:gap-1">
                         <span className="text-xs uppercase tracking-wider text-muted-foreground">
-                          weight
+                          {t("regime.weight")}
                         </span>
                         <span className="house-num text-sm text-foreground">
                           {fmt.decimal(signal.weight, { minDecimals: 2, maxDecimals: 2 })}

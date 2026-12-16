@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 
 import type { AdvisorySummaryProps } from "./types";
 import { useFormat } from "@/hooks/use-format";
+import { useTranslations } from "next-intl";
 
 /**
  * AdvisorySummary — the closing one-liner of the Advisory Dashboard.
@@ -22,6 +23,7 @@ import { useFormat } from "@/hooks/use-format";
 
 export function AdvisorySummary({ summary, asOf }: AdvisorySummaryProps) {
   const fmt = useFormat();
+  const t = useTranslations("advisory");
   const asOfString =
     asOf instanceof Date ? asOf.toISOString() : String(asOf);
   return (
@@ -36,17 +38,17 @@ export function AdvisorySummary({ summary, asOf }: AdvisorySummaryProps) {
             id="advisory-summary-title"
             className="text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
-            Bottom line
+            {t("summary.label")}
           </span>
           <p className="font-serif text-base font-medium italic leading-snug tracking-tight">
-            &ldquo;{summary}&rdquo;
+            “{summary}”
           </p>
         </div>
         <Badge
           variant="outline"
           className="self-start border-border bg-muted text-muted-foreground sm:self-auto"
         >
-          as of{" "}
+          {t("summary.asOf")}{" "}
           <span className="house-num text-foreground">
             {fmt.utcStamp(asOfString)}
           </span>

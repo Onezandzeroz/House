@@ -19,6 +19,7 @@ import {
 import type { SleeveAllocationProps } from "./types";
 import { useFormat } from "@/hooks/use-format";
 import type { RiskCategory, Sleeve } from "@/server/domain/bankroll";
+import { useTranslations } from "next-intl";
 
 /**
  * SleeveAllocation — the four sleeve cards (Stable / Conservative /
@@ -43,7 +44,6 @@ import type { RiskCategory, Sleeve } from "@/server/domain/bankroll";
 const SLEEVE_META: Record<
   RiskCategory,
   {
-    name: string;
     icon: React.ComponentType<{ className?: string }>;
     tint: string; // left-border accent
     barFrom: string; // progress bar gradient start
@@ -51,28 +51,28 @@ const SLEEVE_META: Record<
   }
 > = {
   stable: {
-    name: "Stable",
+
     icon: Snowflake,
     tint: "border-l-allow/60",
     barFrom: "from-allow/50",
     barTo: "to-allow/80",
   },
   conservative: {
-    name: "Conservative",
+
     icon: ShieldCheck,
     tint: "border-l-primary/60",
     barFrom: "from-primary/50",
     barTo: "to-primary/80",
   },
   balanced: {
-    name: "Balanced",
+
     icon: Scale,
     tint: "border-l-warn/60",
     barFrom: "from-warn/50",
     barTo: "to-warn/80",
   },
   aggressive: {
-    name: "Aggressive",
+
     icon: Flame,
     tint: "border-l-reject/60",
     barFrom: "from-reject/50",
@@ -88,6 +88,7 @@ const SLEEVE_ORDER: RiskCategory[] = [
 ];
 
 export function SleeveAllocation({ sleeves }: SleeveAllocationProps) {
+  const t = useTranslations("advisory");
   // Sort sleeves in canonical order (stable → aggressive) so the grid
   // is stable across renders regardless of how the API returns them.
   const sorted = [...sleeves].sort(
@@ -102,13 +103,9 @@ export function SleeveAllocation({ sleeves }: SleeveAllocationProps) {
           id="sleeve-allocation-title"
           className="font-serif text-2xl font-bold tracking-tight"
         >
-          Sleeve allocation
+          {t("sleeves.title")}
         </h2>
-        <p className="text-sm text-muted-foreground">
-          Four sleeves, low to high risk. Current vs the regime posture
-          target. The stable sleeve carries the dry powder; the aggressive
-          sleeve is capped in v1.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("sleeves.lead")}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -125,6 +122,8 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
   const Icon = meta.icon;
   const currentPct = sleeve.currentWeightBps / 100;
   const fmt = useFormat();
+  const t = useTranslations("advisory");
+  const tTerms = useTranslations("terms");
   const targetPct = sleeve.targetWeightBps / 100;
   const floorPct = sleeve.floorBps ? sleeve.floorBps / 100 : null;
   const capPct = sleeve.capBps ? sleeve.capBps / 100 : null;
@@ -141,10 +140,10 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
         : "reject";
   const driftLabel =
     driftBps > 500
-      ? "under target — add"
+      ? t("sleeves.driftUnder")
       : driftBps < -500
-        ? "over target — reduce"
-        : "at target";
+        ? t("sleeves.driftOver")
+        : t("sleeves.driftAt");
 
   // Bar max — same as the dry powder meter so the two are visually
   // consistent. 60% gives the 4-sleeve view enough headroom without
@@ -162,14 +161,14 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
       aria-labelledby={`sleeve-${sleeve.category}-title`}
     >
       <CardHeader className="gap-2 p-5">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Icon className="size-4 text-muted-foreground" aria-hidden />
             <h3
               id={`sleeve-${sleeve.category}-title`}
               className="font-serif text-lg font-semibold tracking-tight"
             >
-              {meta.name}
+              {tTerms(`category.${sleeve.category}`)}
             </h3>
           </div>
           <Badge
@@ -193,7 +192,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
         <div className="flex items-end justify-between gap-2">
           <div className="flex flex-col gap-0.5">
             <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              current
+              {t("sleeves.current")}
             </span>
             <p className="font-serif text-3xl font-bold tracking-tight house-num">
               {fmt.decimal(currentPct, { minDecimals: 2, maxDecimals: 2 })}
@@ -205,7 +204,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
           </div>
           <div className="flex flex-col items-end gap-0.5">
             <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              target
+              {t("sleeves.target")}
             </span>
             <p className="font-mono text-sm text-muted-foreground house-num">
               {fmt.decimal(targetPct, { minDecimals: 2, maxDecimals: 2 })}
@@ -226,20 +225,20 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
               aria-hidden
             />
             {floorMarkerPct !== null && (
-              <SleeveMarker pct={floorMarkerPct} tone="warn" label="floor" />
+              <SleeveMarker pct={floorMarkerPct} tone="warn" label={t("sleeves.floor")} />
             )}
             <SleeveMarker
               pct={targetMarkerPct}
               tone="allow"
-              label="target"
+              label={t("sleeves.target")}
             />
             {capMarkerPct !== null && (
-              <SleeveMarker pct={capMarkerPct} tone="reject" label="cap" />
+              <SleeveMarker pct={capMarkerPct} tone="reject" label={t("sleeves.cap")} />
             )}
           </div>
           <div className="mt-1.5 flex justify-between text-xs uppercase tracking-wider text-muted-foreground">
-            <span>0%</span>
-            <span className="house-num">{barMax}%</span>
+            <span>{fmt.percent(0, { decimals: 0 })}</span>
+            <span className="house-num">{fmt.percent(barMax, { decimals: 0 })}</span>
           </div>
         </div>
 
@@ -253,14 +252,11 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
                     variant="outline"
                     className="bg-warn/5 text-warn-foreground border-warn/40 text-xs"
                   >
-                    floor {fmt.bps(sleeve.floorBps, { decimals: 0 })}
+                    {t("sleeves.floor")} {fmt.bps(sleeve.floorBps, { decimals: 0 })}
                   </Badge>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-[14rem]">
-                  <p className="text-xs leading-relaxed">
-                    Hard floor. Below this is a breach of the dry-powder
-                    principle.
-                  </p>
+                  <p className="text-xs leading-relaxed">{t("sleeves.floorInfo")}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -273,14 +269,11 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
                     variant="outline"
                     className="bg-reject/5 text-reject-foreground border-reject/40 text-xs"
                   >
-                    cap {fmt.bps(sleeve.capBps, { decimals: 0 })}
+                    {t("sleeves.cap")} {fmt.bps(sleeve.capBps, { decimals: 0 })}
                   </Badge>
                 </TooltipTrigger>
                 <TooltipContent side="top" className="max-w-[14rem]">
-                  <p className="text-xs leading-relaxed">
-                    v1 cap. Above this is a soft breach — the owner should
-                    trim the sleeve at the next rebalance.
-                  </p>
+                  <p className="text-xs leading-relaxed">{t("sleeves.capInfo")}</p>
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -290,7 +283,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
         {/* Assets. */}
         <div className="flex flex-col gap-1">
           <span className="text-xs uppercase tracking-widest text-muted-foreground">
-            assets held
+            {t("sleeves.assetsHeld")}
           </span>
           {sleeve.assets.length > 0 ? (
             <p className="font-mono text-xs text-foreground">
@@ -298,7 +291,7 @@ function SleeveCard({ sleeve }: { sleeve: Sleeve }) {
             </p>
           ) : (
             <p className="font-mono text-xs text-muted-foreground">
-              no positions in this sleeve
+              {t("sleeves.none")}
             </p>
           )}
         </div>
